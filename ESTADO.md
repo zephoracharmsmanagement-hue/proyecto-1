@@ -720,6 +720,56 @@ cambia textos.
 - Pruebas: `regresion.js` (portada y Marvel), `mas-vendidos.js` (ranking) y
   `paginas.js` (cuenta piezas enlazadas, no enlaces). Suite en verde.
 
+## Mejoras del celular — desplegado el 2026-11-28, 11:19 a. m. (PR #71)
+
+De Clarity (21–28 nov) y de los pedidos de la semana: casi todo el tráfico es
+de celular y dentro de Instagram/Facebook; en el pago la mitad se va al empezar
+el formulario; en Marvel se tocaba mucho lo agotado. Parte de la maqueta ya
+estaba en vivo (resumen corto arriba, PR #66; «Tu pago no pasó» con salidas,
+PR #67). Esto es lo que faltaba. Rama `claude/mejoras-celular`.
+
+- **«Avísame cuando llegue»** (`netlify/functions/avisame.mjs`, almacén de Blobs
+  `avisame`): lo agotado ya no manda a WhatsApp, abre una ventana corta
+  (`abrirAvisame()` en `tienda.js`) con el celular y una casilla de permiso
+  **sin marcar** —permiso solo para avisar de esa pieza—, y debajo una pieza
+  parecida que sí hay. El encargo por WhatsApp sigue como enlace dentro de la
+  ventana. **La función solo guarda la lista; no le escribe a nadie.** El
+  mensaje lo mandará otra automatización con plantilla aprobada. La lista se
+  lee con `GET /.netlify/functions/avisame` y la cabecera
+  `x-zephora-automation-key` (la misma clave de `registrar-venta`): devuelve
+  los avisos por pieza.
+  - `LLEGADA` en `tienda.js` (hoy `null`): cuando el propietario confirme una
+    fecha, ahí va el texto («Llega alrededor del…») y a qué piezas aplica. Sin
+    eso no se promete ninguna fecha.
+- **Campañas (Marvel y las demás con `data-agotadas-final`):** lo agotado queda
+  junto, abajo, bajo un rótulo («Agotadas por ahora…»), cada una con su botón
+  «Avísame cuando llegue». Lo disponible va primero, con «Última unidad» /
+  «Últimas 2» de la disponibilidad en vivo (eso ya existía).
+- **Pago (`checkout.html`):**
+  - Nombre y apellido en una fila también en el celular.
+  - La ciudad se pide en **un solo campo** con buscador (`iniciarLugar()`); al
+    elegir, llena `#depto` y `#ciudad`, que siguen en la página (plegados) y son
+    lo que lee el pedido: `crear-pago`, las pasarelas y la guía reciben lo
+    mismo de siempre. «¿No aparece? Elegir por departamento» deja los dos
+    selectores de antes, con su «Otro municipio…».
+  - Medios de pago compactos: una línea cada uno, la explicación larga solo en
+    el elegido. Siguen siendo cuatro opciones (no se juntaron Addi y
+    Sistecrédito en una: cada uno tiene su tope y su aviso).
+  - Barra fija abajo en el celular con el total y «Pagar» (`#pagar-fijo`). No es
+    otro botón de cobro: toca `#confirmar`. Se quita cuando ese ya está a la
+    vista y mientras se escribe en un campo.
+  - El correo se sigue pidiendo (la maqueta no lo traía): lo necesitan Wompi y
+    el comprobante.
+- **«Tu pago no pasó» (`gracias.html`):** ahora ofrece también Sistecrédito, y
+  si un crédito no aprobó ofrece el otro (antes escondía los dos).
+- **No se construyó, a propósito:**
+  - «Tus piezas siguen apartadas 30 minutos» con contador: hoy un pago
+    rechazado libera las piezas enseguida. Mantenerlas apartadas es una
+    decisión del propietario (ver la nota de la sesión): mientras tanto la
+    pantalla no promete un apartado que no existe.
+  - «Te escribimos en 15 minutos»: no hay automatización que lo cumpla todavía.
+- **Pruebas:** `pruebas/mejoras-celular.js` (nueva, en `correr.sh`).
+
 ## Sistecrédito reactivado — desplegado el 2026-11-27, 2:51 p. m. (PR #70)
 
 Estuvo en pausa del 2026-10-23 al 2026-11-27 porque su integración no funcionaba.
