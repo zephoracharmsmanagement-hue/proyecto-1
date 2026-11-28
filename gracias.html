@@ -244,7 +244,10 @@ function pintarFallo(ref,fallo){
       :'Los que mejor funcionan desde el celular',esc(cop(s.anticipado)),true);
   if(s.contraentrega) h+=salida('contraentrega','Pagar al recibir','Contraentrega: confirmas ahora y pagas en efectivo al mensajero',
     esc(cop(s.contraentrega))+(extraContra>0?'<small>envío '+esc(cop(extraContra))+'</small>':''));
-  if(s.addi&&!credito) h+=salida('addi','Pagar a cuotas con Addi','Hasta 3 cuotas sin interés, solo con tu cédula','3 × '+esc(cop(Math.ceil(s.addi/3))));
+  /* Los dos créditos (2026-11-28, con Sistecrédito de vuelta): si uno no
+     aprobó, se ofrece el otro; el que acaba de decir que no, no. */
+  if(s.addi&&fallo!=='ADDI') h+=salida('addi','Pagar a cuotas con Addi','Hasta 3 cuotas sin interés, solo con tu cédula','3 × '+esc(cop(Math.ceil(s.addi/3))));
+  if(s.sistecredito&&fallo!=='SISTECREDITO') h+=salida('sistecredito','Pagar a cuotas con Sistecrédito','Con tu crédito Sistecrédito y tu cédula',esc(cop(s.sistecredito)));
   h+=salida('wa','Que me ayuden por WhatsApp','Te respondemos y lo cerramos por ahí','');
   h+='<p class="fallo-otro"><a href="checkout.html">Cambiar mis datos o mi pedido</a></p>';
   let caja=document.getElementById('fallo');

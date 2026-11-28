@@ -558,7 +558,7 @@ function itemVit(id){
     +(marca?'<span class="vit-marca'+(fuera?'':' vit-marca--pocas')+'">'+marca+'</span>':'')
     +(f?'<img src="assets/'+f+VFOTO+'" alt="" width="96" height="96" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'">':'<span class="vit-nof"></span>')
     +'<span class="vit-n">'+escHTML(d.n)+'</span><small>'+cop(d.p)+'</small>'
-    +(fuera?'<a class="vit-add vit-avisa" href="'+escHTML(waEncargo(d.n))+'" target="_blank" rel="noopener">Avísame</a>'
+    +(fuera?'<button type="button" class="vit-add vit-avisa" data-avisame="'+id+'">Avísame</button>'
      :esB?'<button type="button" class="vit-add" data-vit-talla="'+id+'">Elegir talla</button>'
          +'<div class="vit-tallas tallas-row" data-para="'+id+'" hidden></div>'
          :'<button type="button" class="vit-add" data-add="'+id+'">Agregar</button>')
@@ -862,6 +862,102 @@ function waEncargo(nombre){
     '¿Me pueden avisar cuándo vuelve o pedirlo por encargo?');
 }
 
+/* ── «Avísame cuando llegue» (2026-11-28) ─────────────────────────────────
+   Al tocar una pieza agotada se abre una ventana corta: el celular, una
+   casilla de permiso SIN marcar (Ley 1581: es un permiso para avisar de esa
+   pieza, nada más) y, debajo, algo parecido que sí hay. Se guarda en
+   avisame.mjs; el mensaje de WhatsApp lo manda después otra automatización.
+   Antes lo agotado mandaba a WhatsApp («Pedir por encargo»): en Marvel hubo
+   ~130 toques sobre piezas agotadas en una semana y casi ninguno escribió.
+   El encargo por WhatsApp sigue, como enlace dentro de la ventana.
+
+   LLEGADA: cuándo vuelve lo agotado, si el propietario lo confirma. Con null
+   no se promete ninguna fecha. `ids`: a qué piezas aplica (sin ids, a todas). */
+const LLEGADA=null;
+const llegadaDe=id=>LLEGADA&&(!LLEGADA.ids||LLEGADA.ids.indexOf(id)>=0)?LLEGADA.texto:'';
+const fotoPieza=id=>'assets/'+((CAT&&CAT.fotos&&CAT.fotos[id])||id+'.webp');
+/* Algo del mismo grupo que sí se puede llevar hoy: primero lo que más se
+   parece por nombre («Iron Man» → «Casco Iron Man»), luego lo que más hay. */
+function parecidaA(id){
+  const g=CAT&&CAT.grupos?CAT.grupos[id]:null, d=CH[id];
+  if(!g||!d) return null;
+  const pal=d.n.toLowerCase().split(/[^a-záéíóúñ]+/).filter(w=>w.length>3);
+  const cand=DATA.charms.filter(x=>x.id!==id&&CAT.grupos[x.id]===g&&!agotado(x.id)&&real(x.id));
+  if(!cand.length) return null;
+  const pts=x=>pal.filter(w=>x.n.toLowerCase().indexOf(w)>=0).length;
+  return cand.sort((a,b)=>(pts(b)-pts(a))||((unidades(b.id)||0)-(unidades(a.id)||0)))[0];
+}
+function cerrarAvisame(){
+  const v=document.getElementById('avs'); if(!v) return;
+  v.classList.remove('is-on'); document.documentElement.classList.remove('avs-abierta');
+  setTimeout(()=>{ v.hidden=true; },220);
+  if(cerrarAvisame.vuelve&&cerrarAvisame.vuelve.focus) cerrarAvisame.vuelve.focus();
+}
+function abrirAvisame(id,desde){
+  const d=CH[id]||PU[id]; if(!d) return;
+  let v=document.getElementById('avs');
+  if(!v){
+    v=document.createElement('div'); v.id='avs'; v.className='avs'; v.hidden=true;
+    v.innerHTML='<div class="avs-velo" data-avs-x></div><div class="avs-hoja" role="dialog" aria-modal="true" aria-labelledby="avs-n"></div>';
+    document.body.appendChild(v);
+    v.addEventListener('click',e=>{
+      if(e.target.closest('[data-avs-x]')){ cerrarAvisame(); return; }
+      const ag=e.target.closest('[data-avs-add]');
+      if(ag){ sumarCharm(ag.dataset.avsAdd); cerrarAvisame(); }
+    });
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!v.hidden) cerrarAvisame(); });
+  }
+  const llega=llegadaDe(id), par=parecidaA(id), u=par?unidades(par.id):null;
+  v.querySelector('.avs-hoja').innerHTML=
+    '<button class="avs-x" type="button" data-avs-x aria-label="Cerrar">✕</button>'
+    +'<div class="avs-pieza"><img src="'+escHTML(fotoPieza(id))+'" alt="" width="84" height="84" onerror="this.style.visibility=\'hidden\'">'
+    +'<div><span class="avs-estado">Agotado por ahora</span><b class="avs-n" id="avs-n">'+escHTML(d.n)+'</b>'
+    +(llega?'<span class="avs-llega">'+escHTML(llega)+'</span>':'')+'</div></div>'
+    +'<form class="avs-form" novalidate>'
+    +'<p class="avs-t">Te avisamos por WhatsApp apenas llegue</p>'
+    +'<label class="avs-campo" for="avs-cel">Tu celular'
+    +'<input id="avs-cel" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="17" placeholder="300 000 0000" required></label>'
+    +'<input class="avs-web" type="text" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">'
+    +'<label class="avs-permiso"><input id="avs-ok" type="checkbox">'
+    +'<span>Acepto que Zephora me escriba por WhatsApp solo para avisarme de esta pieza.</span></label>'
+    +'<p class="avs-error" role="alert" hidden></p>'
+    +'<button class="avs-btn" type="submit">Avísame</button>'
+    +'<a class="avs-encargo" data-wa="encargo" target="_blank" rel="noopener" href="'+escHTML(waEncargo(d.n))+'">o pídela por encargo por WhatsApp</a>'
+    +'</form>'
+    +'<div class="avs-listo" hidden><b>Listo.</b> Te avisamos por WhatsApp apenas llegue «'+escHTML(d.n)+'».</div>'
+    +(par?'<div class="avs-hay"><span class="avs-hay-t">Mientras tanto, sí hay</span><div class="avs-hay-f">'
+      +'<img src="'+escHTML(fotoPieza(par.id))+'" alt="" width="56" height="56" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
+      +'<span><b>'+escHTML(par.n)+'</b><small>'+cop(par.p)+(u===1?' · <i>última</i>':u===2?' · <i>últimas 2</i>':'')+'</small></span>'
+      +'<button type="button" class="avs-add" data-avs-add="'+escHTML(par.id)+'">Agregar</button></div></div>':'');
+  const f=v.querySelector('.avs-form'), err=v.querySelector('.avs-error'), cel=v.querySelector('#avs-cel'), okc=v.querySelector('#avs-ok');
+  const falla=m=>{ err.textContent=m; err.hidden=false; };
+  f.addEventListener('submit',e=>{
+    e.preventDefault(); err.hidden=true;
+    let c=cel.value.replace(/\D/g,''); if(c.length===12&&c.indexOf('57')===0) c=c.slice(2);
+    if(!/^3\d{9}$/.test(c)){ falla('Escribe tu celular: 10 dígitos que empiezan por 3.'); cel.focus(); return; }
+    if(!okc.checked){ falla('Marca la casilla para que podamos escribirte.'); okc.focus(); return; }
+    const b=f.querySelector('.avs-btn'); b.disabled=true; b.textContent='Guardando…';
+    fetch('/.netlify/functions/avisame',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({id:id,celular:c,acepta:true,web:f.querySelector('.avs-web').value,pagina:location.pathname.split('/').pop()||'index.html'})})
+      .then(r=>r.json().catch(()=>({})).then(j=>({ok:r.ok,j:j})))
+      .then(r=>{
+        if(!r.ok) throw new Error((r.j&&r.j.error)||'');
+        f.hidden=true; v.querySelector('.avs-listo').hidden=false;
+      })
+      .catch(x=>{ b.disabled=false; b.textContent='Avísame';
+        falla(x&&x.message?x.message:'No pudimos guardarlo. Intenta de nuevo o escríbenos por WhatsApp.'); });
+  });
+  cerrarAvisame.vuelve=desde||null;
+  v.hidden=false; void v.offsetWidth; v.classList.add('is-on');
+  document.documentElement.classList.add('avs-abierta');
+  setTimeout(()=>{ try{ cel.focus({preventScroll:true}); }catch(_){ } },260);
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-avisame]'); if(!a) return;
+  e.preventDefault(); e.stopPropagation();
+  abrirAvisame(a.dataset.avisame,a);
+},true);
+
 /* Etiqueta de disponibilidad. Solo dice "últimas unidades" cuando de verdad
    quedan 1 o 2: no se inventa urgencia donde no la hay. */
 function etiquetaStock(p,id){
@@ -1038,13 +1134,16 @@ function pintarTarjetas(){
     if(sinStock){
       b.setAttribute('aria-disabled','true');
       b.textContent='Agotado';
+      /* Antes: enlace «Pedir por encargo» a WhatsApp. Ahora abre la ventana
+         de «Avísame», que guarda el celular con permiso (el encargo por
+         WhatsApp sigue dentro de la ventana). */
       if(!enc){
-        enc=document.createElement('a');
-        enc.className='pc-encargo'; enc.dataset.wa='encargo';
-        enc.textContent='Pedir por encargo';
+        enc=document.createElement('button');
+        enc.type='button'; enc.className='pc-encargo';
+        enc.textContent='Avísame cuando llegue';
         pie.appendChild(enc);
       }
-      enc.href=waEncargo((esBrazalete?PU[id]:CH[id]).n);
+      enc.dataset.avisame=id;
     }else{
       b.removeAttribute('aria-disabled');
       if(enc) enc.remove();
@@ -3227,6 +3326,23 @@ function agotadasAlFinal(){
     cs.forEach((el,i)=>{ if(el.dataset.orden==null) el.dataset.orden=i; });
     cs.sort((a,b)=>(agotado(a.dataset.id)-agotado(b.dataset.id))||(a.dataset.orden-b.dataset.orden))
       .forEach(el=>g.appendChild(el));
+  });
+  /* Lo agotado queda junto y con su rótulo (2026-11-28): quien baja ve
+     primero lo que se puede llevar hoy, y lo que no hay se presenta como lo
+     que es —«te avisamos cuando llegue»—, no como tarjetas grises sueltas. */
+  document.querySelectorAll('.agot-rotulo').forEach(r=>r.remove());
+  const vistas=new Set();
+  document.querySelectorAll('[data-agotadas-final],[data-agotadas-a]').forEach(g0=>{
+    const g=g0.dataset.agotadasA?document.querySelector(g0.dataset.agotadasA):g0;
+    if(!g||vistas.has(g)) return; vistas.add(g);
+    const fuera=[...g.children].filter(el=>el.matches('.pc')&&agotado(el.dataset.id));
+    if(!fuera.length) return;
+    /* Las que llegaron de otra rejilla se juntan con las agotadas de esta. */
+    fuera.forEach(el=>g.appendChild(el));
+    const r=document.createElement('div'); r.className='agot-rotulo';
+    const cuando=fuera.map(el=>llegadaDe(el.dataset.id)).filter(Boolean)[0];
+    r.innerHTML='<b>'+escHTML(cuando||'Agotadas por ahora')+'</b><span>Toca «Avísame cuando llegue» y te escribimos por WhatsApp.</span>';
+    g.insertBefore(r,fuera[0]);
   });
 }
 
