@@ -2211,3 +2211,66 @@ body:not(.sel-vacia) #dock-send::after{content:' →'}
   .bfb-cara,.bfb-v{transition:none}
   .bfb-cinta span{animation:none}
 }
+
+/* ── «Avísame cuando llegue» (2026-11-28): hoja desde abajo en celular,
+   ventana centrada en computador. ── */
+.avs{position:fixed;inset:0;z-index:150;display:flex;align-items:flex-end;justify-content:center}
+.avs[hidden]{display:none}
+.avs-velo{position:absolute;inset:0;background:rgba(42,31,46,.55);opacity:0;transition:opacity .2s}
+.avs-hoja{position:relative;width:100%;max-width:440px;max-height:92vh;max-height:92dvh;overflow:auto;background:#fff;
+  border-radius:20px 20px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:14px;transform:translateY(24px);opacity:0;transition:transform .22s,opacity .22s;
+  font-family:Jost,system-ui,sans-serif;color:var(--ink)}
+.avs.is-on .avs-velo{opacity:1}
+.avs.is-on .avs-hoja{transform:none;opacity:1}
+.avs-abierta{overflow:hidden}
+.avs-x{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;color:var(--gris);font-size:18px;cursor:pointer}
+.avs-pieza{display:flex;gap:14px;align-items:center;padding-right:36px}
+.avs-pieza img{width:84px;height:84px;flex:0 0 84px;object-fit:contain;background:var(--rose-soft);border-radius:12px}
+.avs-pieza div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.avs-estado{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--pagar)}
+.avs-n{font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;font-weight:600;line-height:1.05}
+.avs-llega{font-size:14px;color:var(--gris)}
+.avs-form{display:flex;flex-direction:column;gap:12px;margin:0}
+.avs-form[hidden]{display:none}
+.avs-t{margin:0;font-size:17px;font-weight:600;line-height:1.3}
+.avs-campo{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--gris)}
+.avs-campo input{height:48px;border:1px solid var(--silver);border-radius:10px;padding:0 14px;font:inherit;font-size:16px;color:var(--ink);background:#fff}
+.avs-campo input:focus{outline:2px solid var(--plum);outline-offset:1px;border-color:var(--plum)}
+.avs-web{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.avs-permiso{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4;color:var(--gris);cursor:pointer}
+.avs-permiso input{width:22px;height:22px;margin:0;flex:0 0 22px;accent-color:var(--plum)}
+.avs-error{margin:0;font-size:13.5px;color:#9a2f45}
+.avs-error[hidden]{display:none}
+.avs-btn{height:52px;border:0;border-radius:26px;background:var(--wa);color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.avs-btn:disabled{opacity:.7;cursor:default}
+.avs-encargo{align-self:center;font-size:13px;color:var(--plum);padding:6px 4px}
+.avs-listo{font-size:15px;line-height:1.5;background:var(--rose-soft);border-radius:12px;padding:14px 16px}
+.avs-listo[hidden]{display:none}
+.avs-hay{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.avs-hay-t{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gris)}
+.avs-hay-f{display:flex;align-items:center;gap:12px}
+.avs-hay-f img{width:56px;height:56px;flex:0 0 56px;object-fit:contain;background:var(--rose-soft);border-radius:10px}
+.avs-hay-f span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:14px}
+.avs-hay-f b{font-weight:500}
+.avs-hay-f small{font-size:13px;color:var(--ink)}
+.avs-hay-f i{font-style:normal;color:var(--pagar)}
+.avs-add{height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--plum);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+@media(min-width:700px){
+  .avs{align-items:center}
+  .avs-hoja{border-radius:16px;padding-bottom:22px}
+}
+/* El botón de lo agotado en la tarjeta: antes era un enlace. */
+button.pc-encargo{grid-column:1/-1;justify-self:stretch;justify-content:center;width:100%;min-height:44px;padding:0 10px;
+  background:#fff;border:1px solid var(--plum);border-radius:2px;color:var(--plum);font:inherit;font-size:12.5px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;white-space:normal;line-height:1.25;cursor:pointer}
+/* Con «Avísame» al lado, el botón gris de «Agotado» sobra: la etiqueta de la tarjeta ya lo dice. */
+.pc.is-out .pc-add[aria-disabled="true"]:has(~ button.pc-encargo){display:none}
+button.vit-avisa{font:inherit;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.avs-velo,.avs-hoja{transition:none}}
+
+/* Rótulo que separa lo agotado al final de una rejilla de campaña. */
+.agot-rotulo{grid-column:1/-1;margin:14px 0 2px;padding:14px 16px;border:1px dashed var(--silver);border-radius:12px;
+  display:flex;flex-direction:column;gap:3px;background:#fff}
+.agot-rotulo b{font-size:15px;font-weight:600;color:var(--ink)}
+.agot-rotulo span{font-size:13.5px;color:var(--gris);line-height:1.4}
