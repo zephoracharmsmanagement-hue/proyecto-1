@@ -10,8 +10,7 @@ deshacer sin querer**.
 Pedido del propietario: vender el empaque (bolsa, caja y sobre) en la página. Dos
 kits al mismo precio, uno para brazalete y otro para charm. Decisiones suyas del
 30-nov: los $300.000 se miden sobre las joyas ya con la promo y sin el kit; a lo
-sumo un kit por joya; 10 unidades de cada uno; fotos en fondo blanco (las pidió
-a la Sesión 4; las de hoy, `assets/kit-empaque-*.webp`, son provisionales).
+sumo un kit por joya; 10 unidades de cada uno; fotos en fondo blanco (`assets/kit-empaque-*.webp`, de la Sesión 4, aprobadas por él: bolsa, caja, tarjeta con sobre y papel de seda).
 
 - **La regla vive en un solo sitio:** `EMPAQUE` en tienda.js (escrita como JSON)
   → `extraer_catalogo.py` → `reglas.kitEmpaque` en catalogo.json → `_precios.js`.

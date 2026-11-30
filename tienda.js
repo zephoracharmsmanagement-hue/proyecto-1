@@ -502,9 +502,9 @@ let emp=[];
    kit no se ofrece: en stock.json van en 0, las unidades viven en los ajustes. */
 let EMP_DISP=null;
 const EMP_N={}; EMPAQUE.items.forEach(x=>{ EMP_N[x.id]=x.n; });
-const EMP_QUE={'empaque-brazalete':'Bolsa, caja y sobre','empaque-charm':'Bolsa, cajita y sobre'};
+const EMP_QUE={'empaque-brazalete':'Bolsa, caja, tarjeta y papel de seda','empaque-charm':'Bolsa, cajita, tarjeta y papel de seda'};
 const empCorto=id=>EMP_N[id].replace('Kit de empaque ','Kit ');
-const empFoto=id=>'assets/kit-'+id+'.webp?v=20261130';
+const empFoto=id=>'assets/kit-'+id+'.webp?v=20261130b';
 const EMP_REBAJADO=Math.round(EMPAQUE.precio*(100-EMPAQUE.pct)/100);
 /* Lo que cuesta cada kit según lo que sumen las joyas (ya con la promo). */
 const empPrecio=subtotal=>subtotal>=EMPAQUE.desde?EMP_REBAJADO:EMPAQUE.precio;
