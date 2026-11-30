@@ -56,7 +56,10 @@ IDS_DINAMICOS = {'fx-gal', 'fx-pts', 'sin-res', 'aviso-corto'}  # aviso-corto lo
 # existen (las estrellas no existen sin reseñas, por ejemplo).
 # Si se agrega aquí uno que se use sin comprobar, la página se queda sin
 # carrito en silencio: cada uno de estos va con su `if(el)` en tienda.js.
-IDS_OPCIONALES = {'pq-mas', 'b-mas', 'b-mas-wrap', 'pp-estrellas', 'pp-vendidas', 'pp-compra', 'pp-agotado',
+IDS_OPCIONALES = {# 2026-11-30: de Black Friday, campañas y «Avísame»; tienda.js los busca con
+                  # guarda y las fichas en vivo funcionan sin ellos (pruebas/paginas.js).
+                  'avs', 'bfb', 'cp-kit', 'destacadas', 'piezas', 'promo-esc', 'tot-ahorro',
+                  'pq-mas', 'b-mas', 'b-mas-wrap', 'pp-estrellas', 'pp-vendidas', 'pp-compra', 'pp-agotado',
                   'pp-encargo', 'pp-desc', 'rp-resumen', 'rp-lista', 'rp-form', 'rp-escribir',
                   # Solo en la portada (EN_PORTADA) y en coleccion-mas-vendidos.html.
                   'charms', 'mv-aviso', 'mv-relleno', 'mv-relleno-sec', 'mv-vendidas',

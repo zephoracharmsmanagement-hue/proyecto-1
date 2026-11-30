@@ -681,6 +681,15 @@
         "20": 8
       }
     },
+    "pulsera-spider-man": {
+      "tipo": "pulsera",
+      "precio": 88000,
+      "tallas": {
+        "18": 0,
+        "19": 0,
+        "20": 0
+      }
+    },
     "pulsera-mono-rosa-con-cadena": {
       "tipo": "pulsera",
       "precio": 98000,
