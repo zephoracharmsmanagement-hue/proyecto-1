@@ -124,7 +124,7 @@ export default async (req) => {
      que hace que una reseña diga «Compra verificada» (resenas.mjs). n8n lo
      manda en el mensaje de entrega. */
   const enlacesResena = evento === 'entregado'
-    ? [...new Set((pedido.lineas || []).map(l => l.id))]
+    ? [...new Set((pedido.lineas || []).filter(l => !l.empaque).map(l => l.id))]
       .map(id => ({ producto: id, url: enlaceResena(referencia, id) })).filter(e => e.url)
     : undefined;
 

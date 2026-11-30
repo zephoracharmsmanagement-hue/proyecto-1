@@ -74,6 +74,10 @@ function carritoDe(registro) {
     if (l.id === 'empaque') return;
     const it = items[l.id];
     if (!it) return;                      /* pieza retirada del catálogo */
+    /* El kit de empaque (2026-11-30) no se reanuda: su precio depende de lo
+       que sumen las joyas, que aquí pueden haberse recortado. La clienta lo
+       vuelve a agregar en el carrito si lo quiere. */
+    if (it.tipo === 'empaque') return;
     if (it.tipo === 'pulsera') {
       /* Una línea de brazalete puede traer `unidades` desde que se pueden
          llevar varios (2026-11-23): dos iguales son una línea con 2. */

@@ -48,7 +48,8 @@ export async function calcularRanking() {
     return libres ? libres[id] || 0 : it.stock || 0;
   };
   const disp = {};
-  Object.keys(items).forEach(id => { const n = libresDe(id); if (n >= MINIMO_LIBRES) disp[id] = n; });
+  /* El kit de empaque no es una pieza: no entra al ranking. */
+  Object.keys(items).filter(id => items[id].tipo !== 'empaque').forEach(id => { const n = libresDe(id); if (n >= MINIMO_LIBRES) disp[id] = n; });
 
   const pedidos = (await listar()) || [];
   const unidades = {};

@@ -672,6 +672,16 @@
         "20": 2
       }
     },
+    "empaque-brazalete": {
+      "tipo": "empaque",
+      "precio": 30000,
+      "stock": 0
+    },
+    "empaque-charm": {
+      "tipo": "empaque",
+      "precio": 30000,
+      "stock": 0
+    },
     "pulsera-avengers": {
       "tipo": "pulsera",
       "precio": 88000,

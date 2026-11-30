@@ -120,7 +120,8 @@ export default async (req) => {
   try {
     /* `pago` aquí es solo para que leerPedido no se queje: el medio real va
        aparte. calcular() no se usa: el total es lo que de verdad se cobró. */
-    pedido = leerPedido({ charms: cuerpo.charms, base: cuerpo.base, bases: cuerpo.bases, pago: 'anticipado' });
+    pedido = leerPedido({ charms: cuerpo.charms, base: cuerpo.base, bases: cuerpo.bases, empaques: cuerpo.empaques,
+      pago: 'anticipado' });
   } catch (e) {
     if (e instanceof PedidoInvalido) return responder(400, { error: e.message });
     throw e;

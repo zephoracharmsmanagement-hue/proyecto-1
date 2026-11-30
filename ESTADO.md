@@ -5,6 +5,47 @@ aquí y sigue con el [`README.md`](README.md), que documenta cómo funciona el
 sitio; este archivo cuenta **en qué punto está y qué decisiones no hay que
 deshacer sin querer**.
 
+## Kit de empaque a la venta — rama `claude/kit-empaque`, SIN desplegar (2026-11-30)
+
+Pedido del propietario: vender el empaque (bolsa, caja y sobre) en la página. Dos
+kits al mismo precio, uno para brazalete y otro para charm. Decisiones suyas del
+30-nov: los $300.000 se miden sobre las joyas ya con la promo y sin el kit; a lo
+sumo un kit por joya; 10 unidades de cada uno; fotos en fondo blanco (las pidió
+a la Sesión 4; las de hoy, `assets/kit-empaque-*.webp`, son provisionales).
+
+- **La regla vive en un solo sitio:** `EMPAQUE` en tienda.js (escrita como JSON)
+  → `extraer_catalogo.py` → `reglas.kitEmpaque` en catalogo.json → `_precios.js`.
+  Cambiar precio, umbral o porcentaje es cambiar esa línea y correr el extractor.
+- **No es una pieza.** No cuenta para «paga 3, lleva 1», ni para el envío gratis
+  de la contraentrega, ni para el descuento de suscriptora, ni tiene oferta de
+  temporada. `calcular()` lo devuelve aparte (`empaque`, `empaqueLista`,
+  `empaqueRebajado`) y `subtotal` sigue siendo solo joyas.
+- **El pedido lo lleva en `empaques`** (lista de ids; dos iguales, dos veces).
+  No `empaque`: ese campo fue el Empaque Premium retirado el 13-sep y sigue
+  llegando en `false`. `leerPedido()` rechaza kits desconocidos, pedidos de solo
+  kits y más kits que joyas; `{soloInventario:true}` (ajustar-inventario) deja
+  mover kits solos.
+- **En las líneas del pedido** (`detallar()`), el kit va al final con `precio` =
+  lo cobrado, `lista` = sin rebaja y `empaque:true`: correo, hoja y Addi suman
+  bien sin saber de kits.
+- **Inventario:** `empaque-brazalete` y `empaque-charm` están en stock.json con
+  `tipo:"empaque"` y 0 unidades; las unidades se cargan DESPUÉS del deploy con
+  `ajustar-inventario {motivo:"reposición", empaques:[id × n]}`. Se apartan y se
+  venden como cualquier unidad. `disponibilidad` los entrega aparte, en
+  `empaques`; el catálogo de Meta, el ranking y «vendidas» los saltan.
+- **En la página:** el bloque «¿Es para regalo? Llévalo en su empaque» lo crea
+  `pintarEmpaque()` dentro de la hoja del carrito (no está en el HTML: ninguna
+  página generada cambió). Solo se ofrece con disponibilidad real y unidades.
+  checkout.html lo pinta en el resumen y lo manda a crear-pago.
+- **Lo que NO hace (a propósito, por ahora):** el kit no viaja en los enlaces
+  `?p=` (bot, rescate) ni se reanuda con un pago caído (`reanudar` lo salta); no
+  tiene página propia ni sale en la portada; la hoja de inventario no tiene aún
+  sus filas de producto.
+- **Al desplegar:** cargar 10 y 10; avisar a la Sesión 3 (el prompt del bot
+  prohíbe hoy ofrecer empaque de pago, y `disponibilidad` trae el campo nuevo
+  `empaques`); en anuncios no se nombra la marca del empaque.
+- Pruebas: `pruebas/kit-empaque.js` (en `correr.sh`).
+
 ## Fichas de las 6 piezas Marvel del pedido de Black Friday — rama `claude/fichas-marvel-doomsday`, SIN fusionar
 
 Pedido del propietario (2026-11-14): «Prepara las fichas, aunque aún faltan los

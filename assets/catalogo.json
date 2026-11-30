@@ -886,6 +886,21 @@
    "hasta": "2026-11-30",
    "charms": 20,
    "brazaletes": 10
+  },
+  "kitEmpaque": {
+   "precio": 30000,
+   "desde": 300000,
+   "pct": 50,
+   "items": [
+    {
+     "id": "empaque-brazalete",
+     "n": "Kit de empaque para brazalete"
+    },
+    {
+     "id": "empaque-charm",
+     "n": "Kit de empaque para charm"
+    }
+   ]
   }
  }
 }

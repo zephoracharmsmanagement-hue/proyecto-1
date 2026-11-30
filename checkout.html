@@ -85,6 +85,7 @@ button{font-family:inherit}
 /* La pieza que sale gratis por la promo: precio tachado y GRATIS
    resaltado, como pidió el propietario. */
 .rrow-p--gratis{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}
+.rrow-p--reb{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2}.rrow-p--reb s{font-size:12px;color:var(--gris-suave)}.rrow-p--reb b{font-weight:600}
 .rrow-p--gratis s{font-size:12px;color:var(--gris-suave)}
 .rrow-p--gratis b{font-size:12.5px;font-weight:700;letter-spacing:.08em;color:#fff;
   background:var(--bien);border-radius:3px;padding:2px 7px;margin-top:2px}
@@ -748,11 +749,15 @@ function leerCarrito(){
     .filter(b=>b&&b.id&&CAT.precios[b.id]&&(CAT.pulseras||[]).indexOf(b.id)!==-1)
     .slice(0,MAX_BRAZALETES).map(b=>({id:b.id,talla:b.talla||null}));
   if(!bases.length&&!charms.length) return null;
+  /* Los kits de empaque (2026-11-30): solo los que existen y, a lo sumo, uno
+     por joya; el servidor rechaza lo que pase de ahí. */
+  const KE=(CAT.reglas.kitEmpaque||{}).items||[];
+  const empaques=(Array.isArray(d.empaques)?d.empaques:[]).filter(id=>KE.some(x=>x.id===id)).slice(0,bases.length+charms.length);
   /* empaque siempre false: el Empaque Premium se retiró el 2026-09-13 y hay
      carritos guardados hasta una semana antes que todavía lo traen puesto. Sin
      interfaz que lo muestre ni casilla que lo quite, heredarlo sería cobrar
      $40.000 que la clienta no puede ver. Se pisa aquí, en la puerta. */
-  return {base:bases[0]||null,bases:bases,charms:charms,empaque:false,
+  return {base:bases[0]||null,bases:bases,charms:charms,empaque:false,empaques:empaques,
     pago:['contraentrega','addi','sistecredito'].includes(d.pago)?d.pago:'anticipado'};
 }
 /* ——— el carrito puede llegar en el enlace ———
@@ -802,7 +807,7 @@ function carritoDeUrl(){
   if(!bases.length&&!charms.length) return null;
   /* Igual que arriba: el «e=1» de los correos de recuperación ya enviados se
      lee y se descarta. */
-  return {base:bases[0]||null,bases:bases,charms:charms,empaque:false,
+  return {base:bases[0]||null,bases:bases,charms:charms,empaque:false,empaques:[],
     pago:['contraentrega','addi','sistecredito'].includes(q.get('pago'))?q.get('pago'):'anticipado'};
 }
 
@@ -820,7 +825,7 @@ function limpiarUrl(){
 function guardarCarrito(){
   try{
     localStorage.setItem(LLAVE,JSON.stringify({v:1,base:basesDe(carrito)[0]||null,bases:basesDe(carrito),charms:carrito.charms,
-      empaque:false,pago:carrito.pago,cuando:Date.now()}));
+      empaques:empaquesDe(carrito),empaque:false,pago:carrito.pago,cuando:Date.now()}));
   }catch(_){}
 }
 
@@ -836,6 +841,10 @@ function guardarCarrito(){
 const MAX_BRAZALETES=10;
 const basesDe=c=>(!c?[]:Array.isArray(c.bases)?c.bases:(c.base?[c.base]:[]));
 const nPiezasDe=c=>c.charms.length+basesDe(c).length;
+/* Los kits de empaque del carrito; nunca más que joyas. No son piezas: no
+   cuentan para la promo, el envío ni el descuento de suscriptora. Mismas
+   reglas que _precios.js (`reglas.kitEmpaque`), que es quien cobra. */
+const empaquesDe=c=>(c&&Array.isArray(c.empaques)?c.empaques:[]).slice(0,c?nPiezasDe(c):0);
 function gratisDe(c){
   const P=CAT.reglas.promo;
   const piezas=c.charms.map(id=>({id:id,p:CAT.precios[id]}));
@@ -865,11 +874,17 @@ function calcular(c){
   const contraLibre=R.contraentregaGratisDesde>0&&nPiezas>=R.contraentregaGratisDesde;
   const gratis=alcanza&&(!R.envioGratisSoloAnticipado||pe==='anticipado'||contraLibre);
   const envio=(subtotal<=0||gratis)?0:R.envio[pe];
+  /* El kit de empaque: su precio depende de lo que sumen las joyas. */
+  const K=R.kitEmpaque||null, nEmp=K?empaquesDe(c).length:0;
+  const empReb=!!K&&nEmp>0&&subtotal>=K.desde;
+  const empU=!K?0:(subtotal>=K.desde?Math.round(K.precio*(100-K.pct)/100):K.precio);
+  const empaque=nEmp*empU;
   /* Después de la promo y del envío, como en crear-pago. */
-  const descSusc=(DESC_SUSC>0&&nPiezas>=DESC_MIN&&subtotal+envio>DESC_SUSC)?DESC_SUSC:0;
+  const descSusc=(DESC_SUSC>0&&nPiezas>=DESC_MIN&&subtotal+empaque+envio>DESC_SUSC)?DESC_SUSC:0;
   return {brutoC:brutoC,brutoB:brutoB,descuento:Math.round(desc),nGratis:libres.length,
     subtotal:Math.round(subtotal),envio:envio,gratis:gratis,alcanza:alcanza,descSusc:descSusc,
-    total:Math.round(subtotal+envio-descSusc)};
+    empaque:empaque,empaqueLista:K?nEmp*K.precio:0,empaqueRebajado:empReb,empaqueUnidad:empU,nEmpaques:nEmp,
+    total:Math.round(subtotal+empaque+envio-descSusc)};
 }
 
 /* La foto de una pieza sale del catálogo, no del id: un anillo se llama
@@ -903,6 +918,14 @@ function lineas(c){
     if(g) out.push({id:id,n:CAT.nombres[id]+(g>1?' ×'+g:''),m:(/^anillo-/.test(id)?'Anillo · Plata 925':'Charm · Plata 925'),
       p:CAT.precios[id]*g, gratis:true});
   });
+  /* Los kits de empaque, al final, con su precio de verdad (y el de lista
+     tachado si quedaron rebajados). */
+  const K=CAT.reglas.kitEmpaque, ce={};
+  if(K){ empaquesDe(c).forEach(id=>{ ce[id]=(ce[id]||0)+1; });
+    const t=calcular(c);
+    K.items.forEach(x=>{ const n=ce[x.id]; if(!n) return;
+      out.push({id:x.id,n:x.n.replace('Kit de empaque ','Kit ')+(n>1?' ×'+n:''),m:'Empaque de regalo',
+        p:t.empaqueUnidad*n,lista:t.empaqueRebajado?K.precio*n:0,foto:'assets/kit-'+x.id+'.webp',empaque:true}); }); }
   return out;
 }
 
@@ -924,6 +947,7 @@ function pintarResumen(){
     return '<div class="rrow">'+img+'<span class="rrow-n">'+esc(l.n)
       +'<small>'+esc(l.m)+'</small></span>'
       +(l.gratis?'<span class="rrow-p rrow-p--gratis"><s>'+cop(l.p)+'</s><b>GRATIS</b></span>'
+        :l.lista?'<span class="rrow-p rrow-p--reb"><s>'+cop(l.lista)+'</s><b>'+cop(l.p)+'</b></span>'
         :'<span class="rrow-p">'+cop(l.p)+'</span>')+'</div>';
   }).join('');
 
@@ -931,6 +955,8 @@ function pintarResumen(){
   h+='<div class="tot-row"><span>Subtotal</span><b>'+cop(t.brutoC+t.brutoB)+'</b></div>';
   if(t.descuento>0) h+='<div class="tot-row save"><span>'+(t.nGratis>1?t.nGratis+' piezas gratis':'Pieza gratis')
     +' · promo</span><b>− '+cop(t.descuento)+'</b></div>';
+  if(t.nEmpaques) h+='<div class="tot-row"><span>'+(t.nEmpaques>1?t.nEmpaques+' kits de empaque':'Kit de empaque')
+    +(t.empaqueRebajado?' · −'+CAT.reglas.kitEmpaque.pct+' %':'')+'</span><b>'+cop(t.empaque)+'</b></div>';
   h+=t.gratis
     ? '<div class="tot-row ok"><span>Envío</span><b>Gratis</b></div>'
     : '<div class="tot-row"><span>Envío ('+(c.pago==='contraentrega'?'contraentrega':'anticipado')+')</span><b>'+cop(t.envio)+'</b></div>';
@@ -1448,6 +1474,7 @@ async function confirmar(){
 
   const cuerpo={
     base:basesDe(carrito)[0]||null, bases:basesDe(carrito), charms:carrito.charms,
+    empaques:empaquesDe(carrito),
     pago:carrito.pago, cliente:datos(),
     fbp:cookie('_fbp'), fbc:cookie('_fbc'),
     via:viaWa()?'wa':''

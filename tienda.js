@@ -135,6 +135,13 @@ const cop=n=>'$'+Math.round(n).toLocaleString('es-CO').replace(/,/g,'.');
    extraer_catalogo.py copia PROMO a catalogo.json, de donde cobra
    _precios.js: este objeto es la fuente. */
 const PROMO={tramos:[[4,1],[6,2]]};
+/* Kit de empaque (2026-11-30, pedido del propietario): bolsa, caja y sobre; uno
+   para brazalete y otro para charm, al mismo precio. No es una pieza: no cuenta
+   para la promo ni para el envío. Cuando las joyas —ya con la promo— llegan a
+   `desde`, cada kit baja `pct` %. A lo sumo un kit por joya. Va escrito como
+   JSON a propósito: herramientas/extraer_catalogo.py lo lee tal cual y lo deja
+   en catalogo.json (`reglas.kitEmpaque`), que es con lo que cobra _precios.js. */
+const EMPAQUE={"precio":30000,"desde":300000,"pct":50,"items":[{"id":"empaque-brazalete","n":"Kit de empaque para brazalete"},{"id":"empaque-charm","n":"Kit de empaque para charm"}]};
 const cuantasGratis=n=>PROMO.tramos.reduce((g,t)=>n>=t[0]?t[1]:g,0);
 /* El tramo de la barra en el que va: de qué pieza a qué pieza (1…4, después
    5…7), si ya lo completó y si llegó al máximo de la promo. */
@@ -489,6 +496,56 @@ const hdDe=src=>{ const m=/assets\/([^/?]+)\.webp/.exec(src||''); return m&&FOTO
    iguales van dos veces. Antes era un solo `base`, que cada talla nueva
    reemplazaba. El tope es el mismo cortafuegos de _precios.js. */
 let bases=[], sel=[];
+/* Los kits de empaque elegidos: ids de EMPAQUE.items, uno por unidad. */
+let emp=[];
+/* Cuántos kits hay de verdad (de /disponibilidad → `empaques`). Sin ese dato el
+   kit no se ofrece: en stock.json van en 0, las unidades viven en los ajustes. */
+let EMP_DISP=null;
+const EMP_N={}; EMPAQUE.items.forEach(x=>{ EMP_N[x.id]=x.n; });
+const EMP_QUE={'empaque-brazalete':'Bolsa, caja y sobre','empaque-charm':'Bolsa, cajita y sobre'};
+const empCorto=id=>EMP_N[id].replace('Kit de empaque ','Kit ');
+const empFoto=id=>'assets/kit-'+id+'.webp?v=20261130';
+const EMP_REBAJADO=Math.round(EMPAQUE.precio*(100-EMPAQUE.pct)/100);
+/* Lo que cuesta cada kit según lo que sumen las joyas (ya con la promo). */
+const empPrecio=subtotal=>subtotal>=EMPAQUE.desde?EMP_REBAJADO:EMPAQUE.precio;
+const empHay=id=>(EMP_DISP&&typeof EMP_DISP[id]==='number')?EMP_DISP[id]:0;
+const empPuestos=id=>emp.filter(x=>x===id).length;
+/* El bloque «Llévalo en su empaque» de la hoja. Se crea aquí —no está en el
+   HTML— para que ninguna de las ~180 páginas generadas tenga que cambiar. */
+let empUlt={piezas:0,subtotal:0};
+function pintarEmpaque(piezas,subtotal){
+  empUlt={piezas:piezas,subtotal:subtotal};
+  const extras=document.querySelector('#sheet .sheet-extras'); if(!extras) return;
+  let caja=document.getElementById('emp-of');
+  const hayAlguno=EMPAQUE.items.some(x=>empHay(x.id)>0||empPuestos(x.id)>0);
+  if(!piezas||!hayAlguno){ if(caja) caja.hidden=true; return; }
+  if(!caja){
+    caja=document.createElement('section'); caja.id='emp-of'; caja.className='emp-of';
+    caja.setAttribute('aria-label','Kit de empaque');
+    extras.parentNode.insertBefore(caja,extras);
+    caja.addEventListener('click',e=>{
+      const b=e.target.closest('[data-emp-add]'); if(!b||b.disabled) return;
+      emp.push(b.dataset.empAdd); tocado=true; render();
+    });
+  }
+  caja.hidden=false;
+  const reb=subtotal>=EMPAQUE.desde, lleno=emp.length>=piezas;
+  let h='<div class="emp-h"><b>¿Es para regalo? Llévalo en su empaque</b></div>'
+    +(reb?'<p class="emp-nota emp-nota--ok">Tu compra pasa de '+cop(EMPAQUE.desde)+': cada kit te queda en '+cop(EMP_REBAJADO)+'.</p>'
+         :'<p class="emp-nota">Te faltan <b>'+cop(EMPAQUE.desde-subtotal)+'</b> en joyas para llevarlo en <b>'+cop(EMP_REBAJADO)+'</b>.</p>');
+  EMPAQUE.items.forEach(x=>{
+    const puestos=empPuestos(x.id), quedan=empHay(x.id)-puestos;
+    const precio=reb?'<s>'+cop(EMPAQUE.precio)+'</s> <b>'+cop(EMP_REBAJADO)+'</b> <em>−'+EMPAQUE.pct+'&nbsp;%</em>':'<b>'+cop(EMPAQUE.precio)+'</b>';
+    const boton=quedan<=0&&!puestos?'<span class="emp-chip">Agotado</span>'
+      :(lleno||quedan<=0)?(puestos?'<span class="emp-chip emp-chip--ok">✓ En tu pedido</span>':'')
+      :'<button type="button" class="emp-add" data-emp-add="'+x.id+'" aria-label="Agregar '+escHTML(x.n)+'">'+(puestos?'Agregar otro':'Agregar')+'</button>';
+    h+='<div class="emp-it"><img src="'+empFoto(x.id)+'" alt="" width="58" height="58" loading="lazy" decoding="async">'
+      +'<div class="emp-t"><span class="emp-n">'+escHTML(empCorto(x.id))+'</span><small>'+EMP_QUE[x.id]+'</small>'
+      +'<span class="emp-p">'+precio+'</span></div>'+boton+'</div>';
+  });
+  if(lleno) h+='<p class="emp-tope">Va un kit por cada joya de tu pedido.</p>';
+  caja.innerHTML=h;
+}
 const MAX_BRAZALETES=10;
 const basesDe=id=>bases.filter(b=>b.id===id);
 const nBase=(id,talla)=>bases.filter(b=>b.id===id&&b.talla===talla).length;
@@ -1724,6 +1781,8 @@ function render(){
       if(g) body.appendChild(fila(id,CH[id].n+(g>1?' ×'+g:''),(/^anillo-/.test(id)?'Anillo · Plata 925':'Charm · Plata 925'),CH[id].p*g,quitar,true));
     });
   }
+  /* A lo sumo un kit de empaque por joya: al quitar piezas, sobran kits. */
+  if(emp.length>bases.length+sel.length) emp.length=bases.length+sel.length;
 
   const nC=sel.length;
   const brutoC=sel.reduce((s,id)=>s+CH[id].p,0);
@@ -1744,7 +1803,27 @@ function render(){
   const contraLibre=CONTRA_GRATIS_DESDE>0&&piezas>=CONTRA_GRATIS_DESDE;
   const libre=alcanza&&(!LIBRE_SOLO_ANTICIPADO||pago==='anticipado'||contraLibre);
   const envio=(subtotal<=0||libre)?0:ENVIO[pago];
-  const total=subtotal+envio;
+  /* Los kits de empaque no son mercancía para la promo ni para el envío: se
+     suman aparte, al precio que les toque según lo que sumen las joyas. */
+  const empU=empPrecio(subtotal), empTot=emp.length*empU;
+  const total=subtotal+envio+empTot;
+  { const cE={}; emp.forEach(id=>{ cE[id]=(cE[id]||0)+1; });
+    Object.keys(cE).forEach(id=>{
+      const n=cE[id], r=document.createElement('div'); r.className='srow srow--emp';
+      r.innerHTML='<img src="'+empFoto(id)+'" alt="">'
+        +'<div class="srow-n">'+escHTML(empCorto(id))+(n>1?' ×'+n:'')+'<small>'+EMP_QUE[id]+'</small></div>'
+        +'<span class="srow-p">'+(empU<EMPAQUE.precio?'<s>'+cop(EMPAQUE.precio*n)+'</s> ':'')+cop(empU*n)+'</span>'
+        +'<button class="srow-x" type="button" aria-label="Quitar '+escHTML(EMP_N[id])+'">✕</button>';
+      r.querySelector('.srow-x').onclick=()=>{ emp.splice(emp.lastIndexOf(id),1); render(); };
+      body.appendChild(r);
+    });
+    let fe=document.getElementById('row-emp');
+    if(!fe){ const env=$('#v-ship').parentNode; fe=document.createElement('div'); fe.className='tot-row'; fe.id='row-emp';
+      fe.innerHTML='<span id="l-emp"></span><span id="v-emp"></span>'; env.parentNode.insertBefore(fe,env); }
+    fe.hidden=!emp.length;
+    if(emp.length){ $('#l-emp').textContent=emp.length>1?emp.length+' kits de empaque':'Kit de empaque'; $('#v-emp').textContent=cop(empTot); }
+  }
+  pintarEmpaque(piezas,subtotal);
 
   $('#l-b').textContent=!bases.length ? 'Brazalete'
     : bases.length>1 ? bases.length+' brazaletes'
@@ -1849,7 +1928,8 @@ function render(){
   pintarTarjetas();
   pintarLetras();
   estadoVit();
-  const estPromo={piezas:piezas,nGratis:nGratis,total:total,ahorro:desc,gratis:gratisLista};
+  /* Las escaleras de la promo hablan de las joyas: «Vas en $X» va sin el kit. */
+  const estPromo={piezas:piezas,nGratis:nGratis,total:subtotal+envio,ahorro:desc,gratis:gratisLista};
   pintarKitCampana(estPromo);
   pintarBannerBF();
   pintarEscaleraPortada(estPromo);
@@ -2068,7 +2148,7 @@ function guardar(){
       /* `bases` es la lista; `base` —el primero— se sigue escribiendo para un
          checkout.html que el navegador tenga guardado de antes del 2026-11-23:
          lee solo ese campo y vería el carrito sin brazalete. */
-      v:1, base:bases[0]||null, bases:bases, charms:sel,
+      v:1, base:bases[0]||null, bases:bases, charms:sel, empaques:emp,
       /* Siempre false. El Empaque Premium se retiró el 2026-09-13 y este
          campo se mantiene para pisar lo que quedó guardado de antes: un
          carrito de ayer trae empaque:true y, sin interfaz que lo muestre,
@@ -2118,7 +2198,7 @@ function delEnlace(){
     for(var i=0;i<n&&s.length<MAX_CHARMS;i++) s.push(id);
   });
   if(!bs.length&&!s.length) return false;
-  bases=bs; sel=s; tocado=true;
+  bases=bs; sel=s; emp=[]; tocado=true;
   /* El parámetro «e» (empaque) se ignora desde que se retiró el Premium.
      Los correos de recuperación enviados antes siguen trayéndolo. */
   if(q.get('pago')==='contraentrega'){
@@ -2179,6 +2259,7 @@ function recuperar(){
   if(!d.cuando||Date.now()-d.cuando>7*24*3600*1000) return;
   bases=guardadas.filter(b=>b&&b.id&&PU[b.id]).slice(0,MAX_BRAZALETES).map(b=>({id:b.id,talla:b.talla||null}));
   if(Array.isArray(d.charms)) sel=d.charms.filter(id=>CH[id]);
+  if(Array.isArray(d.empaques)) emp=d.empaques.filter(id=>EMP_N[id]).slice(0,bases.length+sel.length);
   if(d.pago==='contraentrega'){
     const b=document.querySelector('.pbtn[data-pago="contraentrega"]');
     if(b) b.click();          // click para que el grupo de radio quede coherente
@@ -3469,10 +3550,12 @@ fetch('.netlify/functions/disponibilidad',{cache:'no-cache'})
     const m={};
     (d.piezas||[]).concat(d.brazaletes||[]).forEach(x=>{ if(x&&x.id) m[x.id]=x; });
     DISP=m;
+    EMP_DISP={}; (d.empaques||[]).forEach(x=>{ if(x&&x.id) EMP_DISP[x.id]=x.disponible; });
     /* La vitrina se dibuja una sola vez con inventario; con el dato real hay
        que volver a dibujarla, porque esconde las piezas agotadas. */
     vitConStock=false;
     alLlegarInventario();
+    pintarEmpaque(empUlt.piezas,empUlt.subtotal);
     ordenarMarvel();
     /* Señal de que ya manda el dato real, como `con-stock` lo es del conteo.
        Las pruebas esperan por esta y no por aquella: desde que las etiquetas

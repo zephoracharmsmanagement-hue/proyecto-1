@@ -124,6 +124,7 @@ export function filas(libres, origen = ORIGEN_POR_DEFECTO) {
   const salida = [];
 
   Object.entries(items).forEach(([id, it]) => {
+    if (it.tipo === 'empaque') return;   // el kit de empaque no va al catálogo de Meta
     const anillo = modeloAnillo(id);
     const tipo = it.tallas ? 'brazalete' : anillo ? 'anillo' : 'charm';
 
