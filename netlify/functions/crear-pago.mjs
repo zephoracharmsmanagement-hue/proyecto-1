@@ -26,9 +26,9 @@
  * sistecredito-enlace y el resultado llega a sistecredito-aviso.
  */
 import crypto from 'node:crypto';
-import { leerPedido, comprobarInventario, calcular, detallar, cop,
-  PedidoInvalido, SinInventario, fotos } from './_precios.js';
-import { reservar, confirmar, liberar } from './_inventario.mjs';
+import { leerPedido, comprobarInventario, skusDeInventario, calcular, detallar, cop,
+  PedidoInvalido, SinInventario, fotos, brazaletesDe } from './_precios.js';
+import { reservar, confirmar, liberar, disponibles } from './_inventario.mjs';
 import { anotarVenta } from './_hoja.mjs';
 import { guardar, marcar } from './_pedidos.mjs';
 import { pedidoRecibido, avisoTienda } from './_correo.js';
@@ -220,7 +220,7 @@ function agenteCliente(headers) {
    cuenta productos, no unidades de inventario. */
 function contenidosDe(pedido) {
   const cuenta = {};
-  if (pedido.base) cuenta[pedido.base.id] = (cuenta[pedido.base.id] || 0) + 1;
+  brazaletesDe(pedido).forEach(b => { cuenta[b.id] = (cuenta[b.id] || 0) + 1; });
   pedido.charms.forEach(id => { cuenta[id] = (cuenta[id] || 0) + 1; });
   return Object.entries(cuenta).map(([id, quantity]) => ({ id, quantity }));
 }
@@ -258,7 +258,10 @@ export default async (req) => {
         throw new PedidoInvalido(`Para pagar con ${addi ? 'Addi' : 'Sistecrédito'} necesitamos tu cédula (solo números)`);
       }
     }
-    comprobarInventario(pedido);
+    /* Con lo que hay disponible ahora, no con el último conteo: es la misma
+       cuenta que le mostró la página. Si el almacén no responde, `disponibles`
+       devuelve null y se revisa contra el conteo. */
+    comprobarInventario(pedido, await disponibles(skusDeInventario(pedido)));
     cuentas = calcular(pedido);
   } catch (e) {
     if (e instanceof PedidoInvalido) return responder(400, { error: e.message });
@@ -346,7 +349,7 @@ export default async (req) => {
     referencia: ref,
     total: cuentas.total,
     pago: medio || pedido.pago,
-    piezas: pedido.charms.length + (pedido.base ? 1 : 0),
+    piezas: pedido.charms.length + brazaletesDe(pedido).length,
     ciudad: `${cliente.ciudad}, ${cliente.depto}`,
     /* Queda escrito si las unidades se apartaron de verdad o si la reserva se
        saltó por lo que fuera. Al conciliar un sobreventa, esto es lo primero

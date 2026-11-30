@@ -163,12 +163,12 @@ async function llenarDatos(p, d) {
       'los datos y el botón de pagar están en la misma página');
 
     /* Los medios de pago van todos a la vista (2026-11-20): antes la
-       contraentrega quedaba escondida tras «Cambiar». Sistecrédito, en pausa,
-       no se muestra. */
+       contraentrega quedaba escondida tras «Cambiar». Sistecrédito volvió el
+       2026-11-27 y es la cuarta. */
     const medios = await p.evaluate(() => [...document.querySelectorAll('#ops-pago .op')]
       .filter(o => o.offsetParent !== null).map(o => o.querySelector('input').value));
-    ok(JSON.stringify(medios) === JSON.stringify(['anticipado', 'contraentrega', 'addi']),
-      'Wompi, contraentrega y Addi se ven de entrada, sin «Cambiar»; Sistecrédito en pausa no aparece', medios.join(', '));
+    ok(JSON.stringify(medios) === JSON.stringify(['anticipado', 'contraentrega', 'addi', 'sistecredito']),
+      'Wompi, contraentrega, Addi y Sistecrédito se ven de entrada, sin «Cambiar»', medios.join(', '));
     ok(!(await p.locator('#cambiar-pago').isVisible()) && await p.evaluate(() => document.querySelector('#ops-pago input[name="pago"]:checked').value === 'anticipado')
       && /Pagar ahora/i.test(await p.locator('#pago-elegido-tx').textContent()),
       'y viene marcada la que eligió en el carrito');
@@ -238,11 +238,46 @@ async function llenarDatos(p, d) {
       { charms: ['iron-man', 'stitch', 'mickey-mouse', 'hulk', 'minnie-mouse'], base: true, tramos: 2, llenos: 2, dice: /tienes 2 piezas GRATIS en este pedido/i },
       { charms: ['iron-man', 'stitch', 'mickey-mouse', 'hulk', 'minnie-mouse', 'ariel'], base: true, tramos: 2, llenos: 2, dice: /tienes 2 piezas GRATIS en este pedido/i },
     ];
+    /* Las fotos del resumen salen de catalogo.json, no del id: un anillo
+       (`anillo-…-t6`) y los charms cuyo archivo no coincide con el id salían
+       con una letra en vez de la foto (propietario, 2026-11-25). */
+    {
+      const CATF = require(path.join(__dirname, '..', 'assets', 'catalogo.json'));
+      const raros = Object.keys(CATF.precios).filter(id => CATF.fotos[id] && CATF.fotos[id] !== id + '.webp' && !CATF.pulseras.includes(id));
+      const anillo = raros.find(id => /^anillo-/.test(id)), otro = raros.find(id => !/^anillo-/.test(id));
+      const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+      await ponerCarrito(p, { base: null, charms: [anillo, otro].filter(Boolean), empaque: false, pago: 'anticipado' });
+      await p.goto(BASE + '/checkout.html', { waitUntil: 'networkidle' });
+      await p.waitForTimeout(600);
+      const corto = await p.evaluate(() => [...document.querySelectorAll('#rc-fotos > *')].map(e => e.tagName === 'IMG' && e.naturalWidth > 0));
+      await p.evaluate(() => document.getElementById('res-bar').click());
+      await p.waitForTimeout(900);
+      const lista = await p.evaluate(() => [...document.querySelectorAll('#res-lineas .rrow')].map(r => { const i = r.querySelector('img'); return !!i && i.naturalWidth > 0; }));
+      ok(!!anillo && corto.length === lista.length && corto.length >= 1 && corto.every(Boolean) && lista.every(Boolean),
+        'un anillo y un charm con foto de otro nombre salen con su foto en el resumen corto y en la lista', `${anillo}, ${otro}: ${JSON.stringify([corto, lista])}`);
+      await p.close();
+    }
     for (const k of casos) {
       const p = await b.newPage({ viewport: { width: 390, height: 844 } });
       p.on('pageerror', e => errores.push(e.message));
       await ponerCarrito(p, { base: k.base ? { id: BRZ.id, talla: BRZ.talla } : null, charms: k.charms, empaque: false, pago: 'anticipado' });
       await p.goto(BASE + '/checkout.html', { waitUntil: 'networkidle' });
+      await p.waitForTimeout(300);
+      /* Al llegar, en celular, manda el resumen corto (2026-11-25): fotos,
+         cuentas y total a la vista, y el formulario sin tener que bajar. La
+         escalera de la promo queda para cuando se baja (barra pegada arriba). */
+      const corto = await p.evaluate(() => { const c = document.getElementById('res-corto').getBoundingClientRect(), n = document.getElementById('nombre').getBoundingClientRect(),
+        f = document.getElementById('rc-fotos');
+        return { visible: c.height > 0 && c.top >= 0 && c.bottom <= innerHeight, fotos: f.children.length, cabe: f.scrollWidth <= f.clientWidth + 1,
+          total: document.getElementById('rc-total').textContent, barra: document.getElementById('res-total').textContent, titulo: document.getElementById('res-t').textContent,
+          cuentas: document.getElementById('rc-totales').textContent, nombreALaVista: n.top > 0 && n.bottom <= innerHeight,
+          dto: getComputedStyle(document.getElementById('dto')).display }; });
+      const nPz = k.charms.length + (k.base ? 1 : 0);
+      ok(corto.visible && corto.total === corto.barra && corto.fotos >= 1 && corto.fotos <= 5 && corto.cabe && /Subtotal/.test(corto.cuentas) && /Envío/.test(corto.cuentas)
+        && corto.titulo === 'Tu pedido · ' + nPz + (nPz === 1 ? ' pieza' : ' piezas'),
+        `${nPz} pieza(s): al llegar se ve el resumen corto, con fotos, cuentas y el mismo total`, `${corto.titulo} · ${corto.fotos} fotos · ${corto.total}`);
+      ok(corto.nombreALaVista && corto.dto === 'none', 'y el campo «Nombre» queda a la vista sin bajar');
+      await p.evaluate(() => scrollTo(0, 420));
       await p.waitForTimeout(300);
       const r = await p.evaluate(() => {
         const d = document.querySelector('#dto'), caja = d.getBoundingClientRect();
@@ -489,6 +524,93 @@ async function llenarDatos(p, d) {
     await p.close();
   }
 
+  // ——— 3a · El pago no pasó: salidas de un toque ———
+  out.push('\n3a · «Tu pago no pasó»: otras salidas, con los datos ya puestos');
+  {
+    /* De los pedidos reales (2026-11-25): 17 de 26 clientas con un pago
+       rechazado no volvieron, y ninguna de las que volvieron cambió de medio.
+       La página de resultado les ofrecía un solo camino, de vuelta al
+       formulario. Ahora pone las salidas a un toque, cada una con su precio, y
+       todas llegan al botón de siempre con los datos puestos. */
+    const PR = require(path.join(RAIZ, 'netlify', 'functions', '_precios.js'));
+    for (const [w, h, nombre] of [[390, 844, 'celular'], [1366, 768, 'computador']]) {
+      for (const charms of [['mickey-mouse'], ['mickey-mouse', 'stitch']]) {
+        const ctx = await b.newContext({ viewport: { width: w, height: h } });
+        const p = await ctx.newPage();
+        p.on('pageerror', e => errores.push(e.message));
+        const cap = [];
+        await interceptar(p, cap);
+        await p.route('https://checkout.wompi.co/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<p>pasarela</p>' }));
+        /* Wompi dice que el banco rechazó el PSE. */
+        await p.route('**/v1/transactions/**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify({ data: { status: 'DECLINED', reference: (cap[0] && cap[0].respuesta.referencia) || 'ZC-X', amount_in_cents: ((cap[0] && cap[0].respuesta.total) || 0) * 100, payment_method_type: 'PSE' } }) }));
+        await ponerCarrito(p, { base: null, charms, empaque: false, pago: 'anticipado' });
+        await p.goto(BASE + '/checkout.html', { waitUntil: 'networkidle' });
+        await p.waitForTimeout(400);
+        await llenarDatos(p, DATOS);
+        await p.click('#confirmar');
+        await p.waitForTimeout(900);
+        await p.goto(BASE + '/gracias.html?id=tx-prueba&env=prod', { waitUntil: 'networkidle' });
+        await p.waitForTimeout(700);
+
+        const ant = PR.calcular(PR.leerPedido({ charms, pago: 'anticipado' })), con = PR.calcular(PR.leerPedido({ charms, pago: 'contraentrega' }));
+        const v = await p.evaluate(() => ({ titulo: document.getElementById('titulo').textContent, entrada: document.getElementById('entrada').textContent,
+          salidas: [...document.querySelectorAll('#fallo .salida')].map(a => ({ k: a.dataset.salida, href: a.getAttribute('href'), tx: a.textContent.replace(/\s+/g, ' '),
+            visible: a.getBoundingClientRect().height >= 44 && a.getBoundingClientRect().right <= innerWidth + 1 })),
+          viejo: !document.querySelector('.btns').hidden, primeraALaVista: (() => { const r = document.querySelector('#fallo .salida').getBoundingClientRect(); return r.top > 0 && r.bottom <= innerHeight; })(),
+          carrito: !!localStorage.getItem('zephora.carrito.v1'), desborda: document.documentElement.scrollWidth > innerWidth + 1,
+          foto: (() => { const i = document.querySelector('.fallo-ped img'); return !!i && i.naturalWidth > 0; })() }));
+        const de = k => v.salidas.find(s => s.k === k) || { tx: '', href: '' };
+        const caso = `${nombre}, ${charms.length} pieza(s)`;
+        ok(v.titulo === 'Tu pago no pasó' && /No se te cobró nada/.test(v.entrada) && /PSE/.test(v.entrada) && !v.viejo,
+          `${caso}: dice que no se cobró nada y qué medio falló`, v.entrada);
+        ok(v.salidas.length >= 3 && v.salidas.every(s => s.visible) && !v.desborda && v.carrito && v.foto && (h < 800 || v.primeraALaVista),
+          'las salidas se ven completas, con la foto del pedido, y el carrito sigue intacto', v.salidas.map(s => s.k).join(', '));
+        ok(de('anticipado').tx.includes(cop(ant.total)) && de('anticipado').href === 'checkout.html?retomar=anticipado',
+          `«Pagar con Nequi o tarjeta» muestra ${cop(ant.total)}, lo que cobraría el servidor`, de('anticipado').tx);
+        ok(de('contraentrega').tx.includes(cop(con.total)) && (con.envio > 0) === /envío/.test(de('contraentrega').tx),
+          `«Pagar al recibir» muestra ${cop(con.total)}${con.envio ? ' y dice cuánto es el envío' : ', sin recargo'}`, de('contraentrega').tx);
+        ok(/^https:\/\/wa\.me\//.test(de('wa').href) && decodeURIComponent(de('wa').href).includes(cap[0].respuesta.referencia),
+          'WhatsApp abre con la referencia del pedido ya escrita');
+        ok((ant.total >= 50000) === !!de('addi').href, 'Addi solo se ofrece dentro de sus topes');
+
+        /* Un toque en «Pagar al recibir»: llega al botón con todo puesto. */
+        await p.click('#fallo .salida[data-salida="contraentrega"]');
+        await p.waitForLoadState('networkidle');
+        await p.waitForTimeout(900);
+        const c = await p.evaluate(() => { const bt = document.getElementById('confirmar').getBoundingClientRect(), av = document.getElementById('retomar-aviso');
+          return { pago: (document.querySelector('#ops-pago input:checked') || {}).value, nombre: document.getElementById('nombre').value, dir: document.getElementById('direccion').value,
+            boton: document.getElementById('confirmar').textContent.trim(), botonALaVista: bt.top >= 0 && bt.bottom <= innerHeight + 400,
+            aviso: av.hidden ? '' : av.textContent, url: location.search, rojos: document.querySelectorAll('.campo.mal').length }; });
+        ok(c.pago === 'contraentrega' && c.nombre === DATOS.nombre && c.dir === DATOS.direccion && c.rojos === 0,
+          'al tocar «Pagar al recibir» vuelve al pago con sus datos puestos y contraentrega elegida', JSON.stringify([c.pago, c.nombre]));
+        ok(c.boton.includes(cop(con.total)) && /ya están puestos/.test(c.aviso) && !/retomar/.test(c.url),
+          `y el botón dice «Confirmar pedido · ${cop(con.total)}», con el aviso de que solo falta confirmar`, c.boton);
+        /* El pedido no se crea solo: hace falta ese último toque. */
+        ok(cap.length === 1, 'llegar ahí no crea ningún pedido: falta el toque de confirmar');
+        await p.click('#confirmar');
+        await p.waitForTimeout(900);
+        ok(cap.length === 2 && cap[1].pedido.pago === 'contraentrega' && !cap[1].respuesta.error && cap[1].respuesta.total === con.total
+          && cap[1].respuesta.referencia !== cap[0].respuesta.referencia,
+          'un toque más y el pedido contraentrega queda creado, con referencia nueva y el total del servidor', cap[1] && JSON.stringify(cap[1].respuesta).slice(0, 90));
+        await ctx.close();
+      }
+    }
+    /* Sin lo que dejó el checkout (otro navegador, otra pestaña) se muestra
+       la pantalla de antes, que no depende de nada guardado. */
+    const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+    p.on('pageerror', e => errores.push(e.message));
+    await p.route('**/v1/transactions/**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
+      body: JSON.stringify({ data: { status: 'DECLINED', reference: 'ZC-261125-ABCDEF12', amount_in_cents: 8400000, payment_method_type: 'PSE' } }) }));
+    await p.goto(BASE + '/gracias.html?id=tx-otra&env=prod', { waitUntil: 'networkidle' });
+    await p.waitForTimeout(600);
+    const v = await p.evaluate(() => ({ titulo: document.getElementById('titulo').textContent, fallo: !!document.getElementById('fallo'),
+      reintentar: !!document.querySelector('.btns a[href="checkout.html"]'), botones: !document.querySelector('.btns').hidden }));
+    ok(v.titulo === 'El pago no se completó' && !v.fallo && v.reintentar && v.botones,
+      'sin datos guardados en esta pestaña sigue saliendo la pantalla de antes, con «Intentar de nuevo»', v.titulo);
+    await p.close();
+  }
+
   // ——— 3b · Addi, entre los pagos principales ———
   out.push('\n3b · Addi: tercera opción, va a Addi con la cédula');
   {
@@ -627,13 +749,25 @@ async function llenarDatos(p, d) {
     });
     const enlace = await cargar('sistecredito-enlace.mjs');
 
-    /* Sistecrédito EN PAUSA (2026-10-23): mientras SISTE_PAUSADO=true en
-       checkout.html, la opción se ve pero deshabilitada y la portada no lo
-       anuncia. Eso se prueba con la página real. El flujo completo se sigue
-       probando abajo con una copia del checkout reactivado, para que el día que
-       se quite la pausa no haya que reescribir nada. */
+    /* Sistecrédito estuvo en pausa del 2026-10-23 al 2026-11-27. Activo, la
+       página real lo ofrece y la portada lo anuncia; eso es lo que se exige.
+       Si algún día se vuelve a pausar (SISTE_PAUSADO=true), fallan las dos
+       comprobaciones de abajo a propósito: pausarlo es una decisión, no un
+       descuido. El bloque `if (pausado)` queda para ese día. */
     const htmlCheckout = require('fs').readFileSync(path.join(__dirname, '..', 'checkout.html'), 'utf8');
     const pausado = /const SISTE_PAUSADO=true;/.test(htmlCheckout);
+    ok(/const SISTE_PAUSADO=false;/.test(htmlCheckout), 'Sistecrédito está activo en checkout.html (SISTE_PAUSADO=false)');
+    {
+      const q = await b.newPage({ viewport: { width: 390, height: 844 } });
+      q.on('pageerror', e => errores.push(e.message));
+      await q.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
+      const anuncia = await q.evaluate(() => [...document.querySelectorAll('.cuotas-fila[data-siste-checkout], .pe-pie')]
+        .filter(el => el.querySelector('.siste-logo, .mp-siste') && el.offsetParent !== null).length);
+      ok(anuncia >= 1, 'activo: la portada vuelve a anunciar Sistecrédito', anuncia + ' visibles');
+      const css = require('fs').readFileSync(path.join(__dirname, '..', 'tienda.css'), 'utf8');
+      ok(!/\.pp-siste,\s*\.cuotas-fila\[data-siste-checkout\]/.test(css), 'y tienda.css ya no esconde la línea de Sistecrédito de las fichas');
+      await q.close();
+    }
     if (pausado) {
       const q = await b.newPage({ viewport: { width: 390, height: 844 } });
       q.on('pageerror', e => errores.push(e.message));
@@ -752,6 +886,57 @@ async function llenarDatos(p, d) {
     ok(await p.evaluate(() => localStorage.getItem('zephora.carrito.v1') === null),
       'el carrito se vacía al confirmar, para no repetir el pedido sin querer');
     await p.close();
+  }
+
+  // ——— 4c · varios brazaletes en un pedido (2026-11-23) ———
+  out.push('\n4c · Dos brazaletes iguales y otro distinto, de punta a punta');
+  {
+    /* Hasta el 2026-11-23 el carrito guardaba un solo brazalete. Aquí se mira el
+       recorrido entero con tres: lo que muestra la página, lo que manda, lo que
+       cobra el servidor y cómo quedan las líneas del pedido. Las piezas salen
+       del inventario: un modelo con 2 unidades de una talla y otro con alguna. */
+    const INVJ = require(path.join(RAIZ, 'assets', 'stock.json')).items;
+    const PR = require(path.join(RAIZ, 'netlify', 'functions', '_precios.js'));
+    let duo = null;
+    for (const id of CAT.pulseras) {
+      const ts = INVJ[id] && INVJ[id].tallas, k = ts && Object.keys(ts).find(x => ts[x] >= 2);
+      if (k) { duo = { id, talla: k }; break; }
+    }
+    const otroId = CAT.pulseras.find(id => duo && id !== duo.id && INVJ[id] && INVJ[id].tallas
+      && Object.values(INVJ[id].tallas).some(x => x > 0));
+    const otro = otroId ? { id: otroId, talla: Object.keys(INVJ[otroId].tallas).find(x => INVJ[otroId].tallas[x] > 0) } : null;
+    ok(!!duo && !!otro, 'el inventario tiene con qué probarlo (un brazalete con 2 de una talla y otro modelo)');
+    if (duo && otro) {
+      const bases = [duo, duo, otro];
+      const esperado = PR.calcular(PR.leerPedido({ bases, charms: ['mickey-mouse'], pago: 'contraentrega' }));
+      const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+      p.on('pageerror', e => errores.push(e.message));
+      const cap = [];
+      await interceptar(p, cap);
+      await ponerCarrito(p, { base: duo, bases, charms: ['mickey-mouse'], empaque: false, pago: 'contraentrega' });
+      await p.goto(BASE + '/checkout.html', { waitUntil: 'networkidle' });
+      await p.waitForTimeout(500);
+      await llenarDatos(p, DATOS);
+      await p.check('#ops-pago input[value="contraentrega"]');
+      await p.waitForTimeout(200);
+      const enPantalla = await p.locator('#res-total').textContent();
+      ok(enPantalla === cop(esperado.total), `el resumen muestra el total de calcular() con los tres brazaletes (${cop(esperado.total)})`, enPantalla);
+      await p.click('#confirmar');
+      await p.waitForTimeout(900);
+      const c0 = cap[0];
+      ok(c0 && Array.isArray(c0.pedido.bases) && c0.pedido.bases.length === 3 && c0.pedido.base && c0.pedido.base.id === duo.id,
+        'la página manda los tres en `bases` (y el primero en `base`, la forma de antes)', c0 && JSON.stringify(c0.pedido.bases));
+      ok(c0 && c0.codigo === 200 && c0.respuesta.total === esperado.total,
+        'el servidor cobra ese mismo total', c0 && `${c0.codigo} · ${c0.respuesta.total || c0.respuesta.error}`);
+      const ls = (c0 && c0.respuesta.lineas) || [];
+      const deDuo = ls.filter(l => l.id === duo.id);
+      ok(deDuo.length === 1 && deDuo[0].unidades === 2 && String(deDuo[0].talla) === duo.talla,
+        'los dos iguales quedan en una sola línea del pedido, con unidades 2', JSON.stringify(deDuo));
+      ok(ls.reduce((s, l) => s + l.unidades, 0) === 4 && ls.reduce((s, l) => s + (l.gratis || 0), 0) === esperado.gratis.length,
+        'el pedido guarda las 4 piezas y la gratis que le toca');
+      ok(p.url().includes('gracias.html'), 'y termina en la página de confirmación', p.url());
+      await p.close();
+    }
   }
 
   // ——— 4a2 · estudio de conversión (2026-11-20): +57, reintento con datos, un solo InitiateCheckout ———

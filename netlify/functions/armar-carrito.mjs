@@ -66,7 +66,7 @@
  * hace nunca es devolver un enlace con un precio inventado: si el cálculo falla,
  * falla la respuesta.
  */
-import { leerPedido, comprobarInventario, calcular, detallar, cop,
+import { leerPedido, comprobarInventario, skusDeInventario, calcular, detallar, cop,
   PedidoInvalido, SinInventario } from './_precios.js';
 import { disponibles, _interno as inv } from './_inventario.mjs';
 import { comoUrl } from './_carrito.mjs';
@@ -118,7 +118,8 @@ export default async (req) => {
   let pedido, cuentas;
   try {
     pedido = leerPedido(cuerpo);
-    comprobarInventario(pedido);
+    /* Con el inventario vivo, igual que `crear-pago` (2026-11-27). */
+    comprobarInventario(pedido, await disponibles(skusDeInventario(pedido)));
     cuentas = calcular(pedido);
   } catch (e) {
     if (e instanceof PedidoInvalido) return responder(400, { error: e.message });
@@ -151,7 +152,7 @@ export default async (req) => {
   console.log(JSON.stringify({
     evento: 'armar_carrito',
     total: cuentas.total,
-    piezas: pedido.charms.length + (pedido.base ? 1 : 0),
+    piezas: pedido.charms.length + pedido.bases.length,
     disponibilidad: faltan === null ? 'sin-lectura' : 'real',
     lineas: lineas.map(l => ({ id: l.id, talla: l.talla, unidades: l.unidades })),
   }));
@@ -167,7 +168,7 @@ export default async (req) => {
     descuento: cuentas.descuento,
     envio: cuentas.envio,
     envioGratis: cuentas.envioGratis,
-    piezas: pedido.charms.length + (pedido.base ? 1 : 0),
+    piezas: pedido.charms.length + pedido.bases.length,
     /* Con nombre legible: el bot tiene que poder repetirle a la clienta qué
        lleva el pedido sin traducir identificadores por su cuenta. */
     lineas: lineas.map(l => ({

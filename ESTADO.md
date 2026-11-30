@@ -11,6 +11,15 @@ Pedido del propietario (2026-11-14): «Prepara las fichas, aunque aún faltan lo
 videos». La mercancía no ha llegado. El 15-nov eligió cómo se muestran: «ponerlas
 como próximamente». **No fusionar hasta que él lo diga.**
 
+> **2026-11-30: la mercancía llegó y las seis salen a la venta.** `PRONTO` quedó
+> vacío (el mecanismo se conserva) y la rama trae `main` al día (ventana
+> «Avísame», Sistecrédito, mejoras de celular). Las unidades **no** van en
+> stock.json: se cargan después del deploy con `ajustar-inventario`
+> («reposición»), para que queden también en la hoja; hasta ese momento las seis
+> se ven «Agotado». Lo de «Próximamente» que sigue abajo queda como historia.
+> Pendiente aparte: la ficha del Brazalete Spider-Man (sin foto ni precio aún) y
+> los videos de las seis.
+
 - **«Próximamente» (15-nov):** los seis id están en `PRONTO` de tienda.js. Para
   `agotado()` cuentan como sin unidades aunque el inventario no haya cargado (no
   se venden nunca), pero dicen «Próximamente» en la tarjeta, la vitrina, la
@@ -55,6 +64,200 @@ como próximamente». **No fusionar hasta que él lo diga.**
 - **Por confirmar con el propietario:** el precio; los nombres («Casco Loki»,
   «Viuda Negra», «Araña»); y el material de Loki y Casco Loki, que en la foto
   son dorados y la tarjeta dice «Plata 925» como todos los charms.
+
+## El pago revisa el inventario vivo, no el último conteo — desplegado el 2026-11-27 (PR #69)
+
+Falla encontrada el 2026-11-27 (Black Friday): la página mostraba disponibles piezas que el pago
+rechazaba con «se agotó». `comprobarInventario()` (`_precios.js`) leía solo `assets/stock.json`
+—el último conteo a mano—, mientras `/disponibilidad` y `reservar()` cuentan conteo + ajustes −
+vendido − apartado. Una pieza en 0 en el conteo y repuesta con un ajuste (Cadena Hamsa y Ojo, +3)
+quedaba bloqueada en `crear-pago` y en `armar-carrito` (el bot).
+
+- `comprobarInventario(pedido, libres)`: `libres` es lo que devuelve `disponibles()` de
+  `_inventario.mjs` para los skus de `skusDeInventario(pedido)`. Con eso revisa contra el
+  inventario vivo; sin eso (el almacén no respondió) sigue con el conteo, como antes.
+- `crear-pago.mjs` y `armar-carrito.mjs` la llaman así. **No se tocó `stock.json`.**
+- Al revés ya estaba cubierto: una pieza con conteo pero vendida la frenaba `reservar()`; ahora la
+  frena además la revisión, con el mismo mensaje.
+- Lo vigila `pruebas/inventario.js` (bloque «El pago revisa contra el inventario vivo»).
+- Pendiente aparte: qué pasa si un pago llega después de vencido su apartado de 30 minutos.
+
+## «Tu pago no pasó» con salidas de un toque — desplegado el 2026-11-25 (PR #67)
+
+Primer paso de «arreglemos el pago» (propietario, 2026-11-25). De los 102 intentos web reales:
+«Pagar ahora» termina pagado el 37 % de las veces (contraentrega 92 %, Addi 60 %); tras un pago
+rechazado 17 de 26 clientas no volvieron, y ninguna de las que volvieron cambió de medio. La
+pantalla de antes ofrecía un solo camino, «Intentar de nuevo», de vuelta al formulario.
+
+- **`gracias.html`, `pintarFallo()`:** cuando Wompi, Addi o Sistecrédito rechazan, sale «Tu pago
+  no pasó», «No se te cobró nada», el pedido en una línea y las salidas, cada una con lo que
+  costaría: «Pagar con Nequi o tarjeta», «Pagar al recibir» (con el envío a la vista si lo hay),
+  «Pagar a cuotas con Addi» (solo dentro de sus topes y si no fue Addi quien rechazó) y WhatsApp
+  con la referencia escrita.
+- **Aquí no se crea ningún cobro.** Cada salida lleva a `checkout.html?retomar=<pago>`: el pago
+  deja esa forma elegida, los datos ya están (salen de `zephora.pedido` en `sessionStorage`) y la
+  clienta cae en el botón de siempre, con el aviso «Tus datos ya están puestos». Ese toque es la
+  confirmación —también para quien eligió contraentrega— y sigue habiendo un solo sitio que crea
+  pedidos (`confirmar()` → `crear-pago`).
+- **Los precios de las salidas no se calculan en `gracias.html`:** `confirmar()` guarda en
+  `zephora.pedido` un bloque `salidas` (lo que da `calcular()` con cada forma de pago) y las
+  `piezas`. Sin eso —quien abre el enlace en otro navegador— sale la pantalla de antes.
+- **Sin confirmar:** no se sabe si a Wompi se puede llegar con el medio ya elegido; por eso el
+  botón dice «Nequi o tarjeta» y es la clienta quien lo escoge allá.
+- Lo vigila `pruebas/checkout.js` §3a, en celular y computador, hasta crear el pedido
+  contraentrega con el servidor de verdad.
+- Diagnóstico completo y lo que sigue (aviso por WhatsApp, elegir medio antes de Wompi, Nequi sin
+  salir de la tienda): notas de la sesión de tienda, `sesion2-arreglar-el-pago-diagnostico-2026-11-25.md`.
+
+## Pago en celular con resumen corto y aviso «Agregado» sin «Ir a pagar» — desplegado el 2026-11-25 (PR #66)
+
+Salió de leer Clarity el 2026-11-25 (3 días, 57 vistas de `checkout.html`): un tercio se iba sin
+bajar y lo más tocado de la página era «Ver pedido». El propietario eligió la maqueta B y pidió
+quitar el «Ir a pagar» del aviso («¿no se siente el cliente acosado?»).
+
+- **`#res-corto` en `checkout.html`, solo en celular y al llegar:** «Tu pedido · N piezas», las
+  fotos en fila (hasta 5, y «+N»), las cuentas y el total, con el campo «Nombre» a la vista. Va en
+  el flujo de la página, no pegado: al bajar queda la barra de siempre con el total y la escalera
+  de la promo, que **ya no se muestra al llegar** (el propietario lo sabe). «Ver detalle» abre la
+  lista completa y esconde el corto. En computador no cambia nada. Lo vigila `pruebas/checkout.js`.
+- **Fotos del resumen:** salen de `CAT.fotos` (`fotoDe()`), no del id. Los anillos (`anillo-…-t6`)
+  y Lilo y Stitch, WALL-E y Jack y Sally salían con una letra en vez de la foto, también en la
+  lista de «Ver detalle» que ya estaba en vivo.
+- **Aviso «✓ Agregado»** (`avisoAgregado()` en `tienda.js`): sin «Ir a pagar» (en Clarity se tocó
+  2 veces en ~550 «Agregar») y dura 2,6 s. En las grillas solo sale con una noticia —al completar
+  un tramo de la promo, «ya tienes 1 pieza GRATIS»—; en la ficha, las sugerencias y los kits se
+  conserva siempre. Lo vigila `pruebas/campanas.js`.
+- **El envío por zonas va aparte**, en `claude/envio-por-zonas` (PR #65), para el 1 de diciembre:
+  los anuncios de Black Friday dicen «envío gratis pagando en línea» sin condición y no se pueden
+  editar sin perder la prueba social. Esa rama trae estas dos mejoras también; al publicarla hay
+  que traerle `main` primero.
+
+## Banner de Black Friday en la portada y arreglo del kit Marvel — desplegado el 2026-11-23 (PR #64)
+
+Pedido del propietario (2026-11-23): «en los banners principales, tener algo de Black Friday… un
+video, así como los tiene Pandora o Swarovski». Eligió dos de tres maquetas y que se turnaran.
+
+- **`#bfb` en `index.html`**, antes del banner de siempre. Dos caras que se turnan **cada 6 s**
+  (decisión del propietario; 5 no daban para leer y llegar al botón): A, video de las joyas a
+  pantalla completa con «−20 % en charms / −10 % en brazaletes»; C, «BLACK FRIDAY» con el video
+  visto dentro de las letras, la promo de piezas gratis, tres charms con existencias y una cinta.
+  Se detiene con el mouse encima, unos segundos después de tocarlo y con la pestaña oculta. Con
+  «reducir movimiento» queda la cara A quieta y sin video.
+- **Los números y la fecha salen de `OFERTA`** (`tienda.js`), y `data-hasta` tiene que ser la misma
+  fecha: lo exige `pruebas/banner-bf.js`. Al vencer, un guion en línea y `tienda.js` quitan la
+  sección y vuelve `.hbanner` (CSS: `.bfb ~ .hbanner{display:none}`). Las fotos de `.hbanner`
+  quedaron con `loading="lazy"` para que no se descarguen mientras está oculto.
+- **El video no está en git**: `media/bf-portada-celular-v1.mp4` (1,7 MB, 9 tomas) y
+  `media/bf-portada-escritorio-v1.mp4` (1,3 MB), en Netlify Blobs (`herramientas/subir_media.mjs`).
+  Son tomas originales del propietario (carpeta `videos-pauta-2026-11-21/originales`), sin IA.
+  Se pide uno solo según el ancho, apenas se pinta el banner (guion en línea de `index.html`; el propietario vio que esperando a la carga completa parecía trabado), y no se
+  pide con ahorro de datos. Lo que se ve al entrar es su primer cuadro
+  (`assets/bf-portada-*.webp`). **Hay que subirlos a Blobs antes de publicar**; sin ellos se ve la
+  portada quieta, sin error.
+- **Al retirar la oferta (1-dic):** borrar la sección `#bfb` y su guion de `index.html`, el bloque
+  «Banner de Black Friday» de `tienda.css` y de `tienda.js` (y la llamada `pintarBannerBF()` en
+  `render`), `pruebas/banner-bf.js` y su nombre en `correr.sh`, y devolver
+  `fetchpriority="high"` a la primera foto de `.hbanner`.
+- **Kit de Marvel:** la caja `#cp-kit` lleva `data-base` y el manejador de «Elegir» de las tarjetas
+  la tomaba por una (`closest('.pc')` daba null): cualquier toque fuera del botón reventaba desde
+  el PR #61. Ahora ese manejador solo actúa dentro de una `.pc`, y tocar el título, el texto o una
+  casilla del kit baja a los destacados. Lo cubre `pruebas/campanas.js`.
+
+## Varios brazaletes por pedido — rama `claude/varios-brazaletes`, en vista previa: NO desplegado
+
+Pedido del propietario (2026-11-23). Una clienta quiso dos Mano de Hamsa talla 18 y hubo que
+cerrarle la venta por WhatsApp: el carrito guardaba **un solo brazalete** (`base`) y cada talla
+nueva reemplazaba a la anterior.
+
+- **La forma del pedido.** Ahora lleva `bases`, una lista de `{id, talla}` en el orden en que se
+  eligieron; dos iguales van dos veces. `base` —el primero, o `null`— **se sigue escribiendo y
+  aceptando**: lo mandan el formulario de ventas manuales de n8n, el bot (`armar_carrito`) y los
+  carritos guardados en el navegador de antes. Si llegan los dos campos, manda `bases`. Tope: 10
+  (`MAX_BRAZALETES`, cortafuegos como `MAX_CHARMS`).
+- **Regla para quien toque el servidor:** un pedido se recorre con `brazaletesDe(pedido)`
+  (`_precios.js`), **nunca con `pedido.base`**. Leer solo el primero es cobrar, apartar o despachar
+  un brazalete de menos sin que nada dé error.
+- **Cobro (`_precios.js`).** `calcular()` suma todos; para la promo, los brazaletes van después de
+  los charms y en su orden (a igual precio sale gratis un charm antes que un brazalete, y entre dos
+  brazaletes iguales, el primero). `detallar()` da **una línea por modelo y talla**; dos iguales
+  son una línea con `unidades: 2` y el precio de las dos, porque la hoja de inventario casa filas
+  por referencia + id + talla y dos líneas iguales se pisarían. Los pedidos ya guardados no
+  cambian: se guardan por `lineas`, no por `base`.
+- **Inventario.** `comprobarInventario()` ahora compara cuántos se piden de cada talla con cuántos
+  quedan (antes solo miraba que la talla tuviera alguno, que con un brazalete bastaba).
+  `_inventario.itemsDe()` aparta cada talla; `reanudar` reconstruye todos los brazaletes desde las
+  líneas (antes se quedaba con el primero) y recorta a lo que queda.
+- **Enlaces (`_carrito.mjs`, tienda.js, checkout.html).** Un trozo por brazalete; dos iguales, dos
+  trozos: `p=a@18,a@18,b@19,charm*2`. La expresión regular no cambió. Antes «ganaba el primero».
+- **En la tienda.** Cada talla es un interruptor: tocarla agrega ese brazalete y volver a tocarla
+  lo quita; **ya no reemplaza** al que hubiera (cambiar de talla son dos toques: la nueva y
+  desmarcar la vieja). «Elegido ✓» ya no quita el brazalete: abre las tallas. La tarjeta dice
+  «Elegido ✓ · 17 y 19» o «· 18 ×2». En el carrito va un renglón por brazalete, la ✕ quita uno, y
+  «+ Llevar otro igual» suma otro de la misma talla mientras queden unidades. Al cargar el
+  inventario se recorta lo que pase de las existencias de una talla.
+- **Página de pago.** Tiene sus propias copias de `gratisDe`/`calcular`/`lineas`; las tres
+  entienden la lista. Manda `bases` y `base` a `crear-pago`.
+- **Ventas manuales y ajustes** (`registrar-venta`, `ajustar-inventario`): aceptan `bases` además
+  de `base`; cada brazalete pide su talla.
+- **Lo que no se tocó:** el kit de la página Marvel sigue teniendo una sola casilla de brazalete
+  (con dos, cuenta las piezas bien pero dibuja el primero); `pedido-envio` usa la misma caja
+  aunque vayan varios; y la documentación de automatizaciones (`API-REANUDAR.md`, el esquema del
+  bot, el formulario de n8n) sigue describiendo un solo `base` —funciona, pero la Sesión 3 debe
+  actualizarla y decidir si el bot ofrece varios—.
+- **Pruebas:** `pruebas/varios-brazaletes.js` (servidor, tienda, enlace y pago) y la sección 4c de
+  `pruebas/checkout.js` (tres brazaletes de punta a punta).
+
+## Kit arriba y paso al pago en la página Marvel — rama `claude/marvel-kit-y-pago`, en vista previa: NO desplegado
+
+Pedido del propietario (2026-11-22), tras ver la maqueta. Sale de Clarity sobre `campana-marvel.html`
+(291 visitas en 3 días, 80 % desde el navegador de Instagram o Facebook): el 37 % se iba después de
+los destacados y solo el 42 % llegaba al combo; ~150 toques en «Agregar» contra 2 en «Comprar»; la
+ficha se abría y se cerraba sin usar «Agregar a mi pulsera».
+
+- **Kit en el primer pantallazo (`#cp-kit`, solo campañas con brazalete): «escalera de regalos».**
+  El propietario vio variantes y escogió esta (2026-11-22) porque la promo de 6 piezas quedaba por
+  fuera. Seis casillas que se llenan con lo que ella agrega: tres charms, el brazalete (GRATIS),
+  otro charm y un sexto charm (GRATIS). El mensaje dice cuánto falta para el siguiente regalo con
+  los números del carrito (`render()` se los pasa a `pintarKitCampana()`): con 3 charms «elige la
+  talla de tu brazalete: te sale GRATIS»; con 4 piezas «agrega 2 más: pagas 1 y la otra es GRATIS»;
+  con 5, «agrega 1 más y también te sale GRATIS»; con 6, total y ahorro. El botón es «Elegir por
+  mí» (pide la talla y completa hasta 3 charms con los primeros disponibles de `data-charms`),
+  «Elegir talla e ir a pagar» (ya tiene 3 charms) o «Ir a pagar». La casilla del brazalete solo
+  dice GRATIS si es de verdad la pieza de menor valor. El HTML llega con la escalera vacía y **sin
+  precios escritos** (`kit_de_campana()` en `gen_colecciones.py`). El párrafo del encabezado se
+  esconde en estas páginas (`.cp-hero--kit`). **Cambia una decisión del 20-nov:** ya no caben los
+  5 destacados en el primer pantallazo del celular; caben el kit y 3 o 4 (2 a 360 px).
+- **Barra fija (toda la tienda):** con piezas dice «Tienes N piezas…», el total con «Ver pedido»
+  como enlace y el botón grande «Ir a pagar →» (antes «N piezas», «Ver detalle» y «Comprar»). Solo
+  CSS y texto: `.dock-info` pasa a `display:contents`. Vacía, queda como estaba.
+- **Carrito (toda la tienda):** sobre el total, «Te ahorras $X · N pieza(s) gratis» (`#tot-ahorro`).
+  Cuenta solo la promo, no el descuento de temporada.
+- **Ficha emergente (toda la tienda):** «Agregar a mi pulsera» sube bajo el precio, en color de
+  compra. En celular quedaba a ~1.200 px, fuera de la pantalla.
+- `#tot-ahorro` y el cambio de sitio del botón de la ficha los hace `retoquesDePago()` en tienda.js,
+  una vez, para no regenerar las ~190 páginas que copian el andamiaje de la portada. Si algún día se
+  regenera todo, se pueden pasar al HTML de index.html y quitar de ahí.
+- **Escalera general en la portada y en el carrito (2026-11-22, pedido del propietario tras ver la
+  de Marvel):** en `index.html`, `#promo-esc` reemplaza el párrafo de «Promoción activa»; en el
+  carrito (toda la tienda), las seis casillas reemplazan las barritas de `#hoja-dto`. Sin brazalete
+  fijo: las piezas que la promo regala de verdad (`gratisLista`) van en la cuarta y la sexta
+  casilla (`escCasillas()` en tienda.js). Las páginas de producto y kits.html conservan la caja de
+  texto de la promo.
+- **Escalera compacta en producto, colecciones e «Inicial y signo» (2026-11-22, rama
+  `claude/pestanas-y-producto`, en vista previa: NO desplegado):** en la página de una pieza la
+  caja de texto de la promo pasa a ser la escalera con ESTA pieza a medio tono
+  (`pintarEscaleraProducto()`, se arma en el navegador: las páginas de producto no se
+  regeneraron). En las tres colecciones y en campana-inicial-signo.html va la compacta sin pieza
+  (`ESC_COMPACTA` en gen_colecciones.py + `pintarEscalerasSimples()`). Kits y checkout, sin
+  escalera a propósito.
+- **Fotos rotas en las escaleras (corregido en la misma rama):** se pintaban antes de que llegara
+  catalogo.json y no se repintaban; en producción se veía en campana-marvel.html al llegar con
+  charms de otra colección en el carrito. Las firmas de repintado ahora incluyen `!!CAT`.
+- **Regalo y WhatsApp como pestañas (misma rama):** en celular (<760 px) son dos pestañas de 30 px
+  pegadas al borde derecho, sobre la barra, regalo encima de WhatsApp; ya no tapan los «Agregar».
+  En computador siguen redondos. Resuelve el pendiente del ícono de WhatsApp.
+- En la barra, el aviso de «una más» pasó a «N piezas · ¡1 más GRATIS!»: con «Tienes» delante se
+  cortaba a 375 px.
 
 ## Black Friday 2026 — precios y oferta — desplegado el 2026-11-21 (PR #59)
 
@@ -518,31 +721,85 @@ cambia textos.
 - Pruebas: `regresion.js` (portada y Marvel), `mas-vendidos.js` (ranking) y
   `paginas.js` (cuenta piezas enlazadas, no enlaces). Suite en verde.
 
-## ⏸ Sistecrédito EN PAUSA — desde el 2026-10-23
+## Mejoras del celular — 2026-11-28 (NO desplegado: espera el «deploy» del propietario)
 
-La integración no está funcionando y el propietario lo está arreglando con
-Sistecrédito. Mientras tanto:
+De Clarity (21–28 nov) y de los pedidos de la semana: casi todo el tráfico es
+de celular y dentro de Instagram/Facebook; en el pago la mitad se va al empezar
+el formulario; en Marvel se tocaba mucho lo agotado. Parte de la maqueta ya
+estaba en vivo (resumen corto arriba, PR #66; «Tu pago no pasó» con salidas,
+PR #67). Esto es lo que faltaba. Rama `claude/mejoras-celular`.
 
-- **Checkout:** «Pagar con Sistecrédito» se ve, pero deshabilitado, con «No
-  disponible por el momento» (y la sugerencia de Addi si aplica).
-  `SISTE_PAUSADO=true` en `checkout.html`; reutiliza el mecanismo del mínimo,
-  así que quien llega con `?pago=sistecredito` o lo tenía elegido vuelve a
+- **«Avísame cuando llegue»** (`netlify/functions/avisame.mjs`, almacén de Blobs
+  `avisame`): lo agotado ya no manda a WhatsApp, abre una ventana corta
+  (`abrirAvisame()` en `tienda.js`) con el celular y una casilla de permiso
+  **sin marcar** —permiso solo para avisar de esa pieza—, y debajo una pieza
+  parecida que sí hay. El encargo por WhatsApp sigue como enlace dentro de la
+  ventana. **La función solo guarda la lista; no le escribe a nadie.** El
+  mensaje lo mandará otra automatización con plantilla aprobada. La lista se
+  lee con `GET /.netlify/functions/avisame` y la cabecera
+  `x-zephora-automation-key` (la misma clave de `registrar-venta`): devuelve
+  los avisos por pieza.
+  - `LLEGADA` en `tienda.js` (hoy `null`): cuando el propietario confirme una
+    fecha, ahí va el texto («Llega alrededor del…») y a qué piezas aplica. Sin
+    eso no se promete ninguna fecha.
+- **Campañas (Marvel y las demás con `data-agotadas-final`):** lo agotado queda
+  junto, abajo, bajo un rótulo («Agotadas por ahora…»), cada una con su botón
+  «Avísame cuando llegue». Lo disponible va primero, con «Última unidad» /
+  «Últimas 2» de la disponibilidad en vivo (eso ya existía).
+- **Pago (`checkout.html`):**
+  - Nombre y apellido en una fila también en el celular.
+  - La ciudad se pide en **un solo campo** con buscador (`iniciarLugar()`); al
+    elegir, llena `#depto` y `#ciudad`, que siguen en la página (plegados) y son
+    lo que lee el pedido: `crear-pago`, las pasarelas y la guía reciben lo
+    mismo de siempre. «¿No aparece? Elegir por departamento» deja los dos
+    selectores de antes, con su «Otro municipio…».
+  - Medios de pago compactos: una línea cada uno, la explicación larga solo en
+    el elegido. Siguen siendo cuatro opciones (no se juntaron Addi y
+    Sistecrédito en una: cada uno tiene su tope y su aviso).
+  - Barra fija abajo en el celular con el total y «Pagar» (`#pagar-fijo`). No es
+    otro botón de cobro: toca `#confirmar`. Se quita cuando ese ya está a la
+    vista y mientras se escribe en un campo.
+  - El correo se sigue pidiendo (la maqueta no lo traía): lo necesitan Wompi y
+    el comprobante.
+- **«Tu pago no pasó» (`gracias.html`):** ahora ofrece también Sistecrédito, y
+  si un crédito no aprobó ofrece el otro (antes escondía los dos).
+- **No se construyó, a propósito:**
+  - «Tus piezas siguen apartadas 30 minutos» con contador: hoy un pago
+    rechazado libera las piezas enseguida. Mantenerlas apartadas es una
+    decisión del propietario (ver la nota de la sesión): mientras tanto la
+    pantalla no promete un apartado que no existe.
+  - «Te escribimos en 15 minutos»: no hay automatización que lo cumpla todavía.
+- **Pruebas:** `pruebas/mejoras-celular.js` (nueva, en `correr.sh`).
+
+## Sistecrédito reactivado — 2026-11-27 (NO desplegado: espera el «deploy» del propietario)
+
+Estuvo en pausa del 2026-10-23 al 2026-11-27 porque su integración no funcionaba.
+Sistecrédito le confirmó al propietario que activó el comercio, y el 27-nov se
+comprobó con las llaves de producción y `_sistecredito.mjs` de main: crear la
+transacción sin modo de pruebas responde bien, queda `Pending` y trae la URL de
+pago; consultarla devuelve `Pending` con el valor correcto. Las dos referencias
+de esa comprobación (`PRUEBA-SISTE-…`) no existen como pedidos y vencen solas.
+
+- **Checkout:** `SISTE_PAUSADO=false` en `checkout.html`. «Pagar con Sistecrédito»
+  vuelve como cuarta opción (desde $50.000, pide cédula). El interruptor se
+  queda: con `true` la opción desaparece y quien la traía elegida vuelve a
   «Pagar ahora».
-- **Portada y fichas:** no se anuncia. Un bloque «EN PAUSA» en `tienda.css`
-  oculta la fila del recuadro de cuotas, la línea «o a cuotas con tu crédito»
-  de las 143 fichas y el párrafo de medios de pago (`:has(.mp-siste)`). La frase
-  «Addi o Sistecrédito a cuotas» de la franja de garantías sigue: es texto
-  plano repetido en todas las páginas, y el checkout ya avisa en el momento de
-  elegir.
-- **Bot de WhatsApp:** dice que está en pausa y ofrece Addi (n8n `3beca3e2`,
-  copia en `automatizaciones/n8n/prompt-asesora.md`).
-- `pruebas/checkout.js` §3c prueba la pausa con la página real y el flujo
-  completo con una copia reactivada.
+- **Portada y fichas:** se borró de `tienda.css` el bloque que lo escondía (la
+  fila del recuadro de cuotas, «o a cuotas con tu crédito» de las fichas y el
+  párrafo de medios de pago). Para pausarlo otra vez hay que reponerlo: está en
+  el historial de `tienda.css`, 2026-10-23.
+- **Bot de WhatsApp:** su texto todavía dice que está en pausa. Lo cambia la
+  Sesión 3 al tiempo con el despliegue (el párrafo de Sistecrédito está en el
+  historial de `prompt-asesora.md`, versión `e9838f6b`); la copia del
+  repositorio se actualiza cuando ellos publiquen.
+- **Pruebas:** `pruebas/checkout.js` §3 exige los cuatro medios a la vista y §3c
+  exige que esté activo, que la portada lo anuncie y recorre el flujo completo
+  con la página real.
+- Las funciones del servidor y las variables de Netlify no se tocaron.
 
-**Para reactivarlo:** `SISTE_PAUSADO=false` en `checkout.html`, borrar el bloque
-«EN PAUSA» de `tienda.css` y devolverle al bot el párrafo de Sistecrédito (está
-en el historial de `prompt-asesora.md`, versión `e9838f6b`). Las funciones del
-servidor no se tocaron.
+**Pendiente — la primera venta real:** cuando entre, confirmar que llegó el
+correo «PAGADO — despachar», que se descontó el inventario y que el `Purchase`
+aparece una sola vez en el píxel `2005297310144764` (el único desde el 10-nov).
 
 ## Sistecrédito como medio de pago — DESPLEGADO el 2026-10-16 (PR #29, `9554ce8`)
 
@@ -588,7 +845,7 @@ Aprobado por el propietario el 2026-10-15.
 1. **La primera venta real con Sistecrédito.** Todo lo probado fue en modo de
    pruebas. Cuando entre, confirmar que llegó el correo «PAGADO — despachar»,
    que se descontó el inventario y que el `Purchase` aparece una sola vez en
-   el píxel `1029982529813994`.
+   el píxel `2005297310144764` (el `1029982529813994` de entonces ya no se usa).
 2. **Logo en vector.** El de `assets/pagos/sistecredito.webp` sale de un PNG de
    288×35 px a doble tamaño; en pantallas muy nítidas se ve un poco suave. Si
    llega el SVG o el AI original, se cambia.

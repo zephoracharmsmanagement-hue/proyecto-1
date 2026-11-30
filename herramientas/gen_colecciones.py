@@ -187,6 +187,8 @@ console.log(JSON.stringify({
   dos: cop(dos.total),
   tres: cop(tres.total),
   ahorroTres: cop(tres.descuento),
+  tresNum: tres.total,
+  cuotaTres: cop(Math.ceil(tres.total / 3)),
   ahorroDos: cop(dos.descuento),
   tercerCharm: cop(tres.total - dos.total),
   contraentrega: cop(calcular({base, charms: charms.slice(0, 3), pago: 'contraentrega'}).total),
@@ -220,6 +222,36 @@ def escalones(base, p, ir='#piezas'):
     <button type="button" class="col-paso col-paso--best" data-ir="{ir}" data-aviso="Elige 3 charms: con el brazalete son 4 piezas y la de menor valor te sale gratis."><span class="col-paso-n">+ 3 charms · 4 piezas</span><b>{tres}</b>
       <span class="col-paso-ahorro">una GRATIS · ahorras {ahorro}</span><span class="col-paso-ir">Elegir mis 3 charms</span></button>
   </div>'''.format(base=base, ir=ir, sola=p['pulseraSola'], dos=p['dos'], tres=p['tres'], ahorro=p['ahorroTres'])
+
+
+# ── El kit de la campaña, en el primer pantallazo ───────────────────────────
+#
+# 2026-11-22, de Clarity: el 37 % de quien llega a campana-marvel.html se va
+# después de los destacados y solo el 42 % ve el combo, que es donde está la
+# promo. Esta tarjeta la sube arriba del todo. Aquí se escribe con los precios
+# de calcular() y los tres primeros charms; tienda.js (pintarKitCampana) la
+# repinta con los precios de hoy y las existencias en vivo, y le pone la
+# talla. El marcado de los dos lados tiene que ser el mismo.
+
+# La escalera compacta (2026-11-22): la misma de la página de producto, sin
+# «esta pieza». Va en las colecciones y en las campañas sin brazalete fijo;
+# tienda.js (pintarEscalerasSimples) la llena con el carrito. Sin llaves: se
+# pega tal cual dentro de las plantillas con .format().
+ESC_COMPACTA = '  <div class="promo-caja promo-esc promo-esc--pp promo-esc--col" data-esc-simple><p class="promo-caja-t">✨ Hasta <b>2 piezas GRATIS</b> · la de menor valor</p><div class="cpk-s" aria-hidden="true"><span class="cpk-c"><b>+</b>Pieza</span><span class="cpk-c"><b>+</b>Pieza</span><span class="cpk-c"><b>+</b>Pieza</span><span class="cpk-c free"><b>GRATIS</b>la 4.ª</span><span class="cpk-c"><b>+</b>Pieza</span><span class="cpk-c free"><b>GRATIS</b>la 6.ª</span></div><p class="cpk-m" aria-live="polite">Con 4 piezas, <b>1 te sale GRATIS</b>. Con 6, <b>2 GRATIS</b>.</p></div>\n'
+
+
+def kit_de_campana(html, base, charms, p):
+    # Desde la «escalera de regalos» (2026-11-22) la tarjeta llega vacía y no
+    # lleva precios escritos: los pone tienda.js con el carrito de cada quien.
+    charm = '<span class="cpk-c"><b>+</b>Charm</span>'
+    return ('  <div class="cp-kit" id="cp-kit" data-base="%s" data-charms="%s">'
+            '<div class="cpk-tx"><span class="cpk-e">Arma tu kit · hasta 2 piezas GRATIS</span>'
+            '<b class="cpk-n">Tú eliges los charms, nosotros regalamos</b></div>'
+            '<div class="cpk-s" aria-hidden="true">%s<span class="cpk-c free"><b>GRATIS</b>Brazalete</span>'
+            '%s<span class="cpk-c free"><b>GRATIS</b>Charm</span></div>'
+            '<p class="cpk-m" aria-live="polite">Con 3 charms, el <b>brazalete te sale GRATIS</b>.<br>Con 5, <b>otro charm GRATIS</b>.</p>'
+            '<button type="button" class="btn btn--pagar cpk-b cpk-b--sec" data-kitc-armar>Elegir por mí</button></div>\n') % (
+        base, ','.join(charms), charm * 3, charm)
 
 
 # ── La página ───────────────────────────────────────────────────────────────
@@ -269,6 +301,7 @@ PAGINA = '''<!DOCTYPE html>
     <a class="btn btn--ghost" href="#combo">Armar el combo</a>
   </div>
   <p class="col-envio">Envío <b>GRATIS</b> a toda Colombia pagando en línea · contraentrega disponible</p>
+  <div class="promo-caja promo-esc promo-esc--pp promo-esc--col" data-esc-simple><p class="promo-caja-t">✨ Hasta <b>2 piezas GRATIS</b> · la de menor valor</p><div class="cpk-s" aria-hidden="true"><span class="cpk-c"><b>+</b>Pieza</span><span class="cpk-c"><b>+</b>Pieza</span><span class="cpk-c"><b>+</b>Pieza</span><span class="cpk-c free"><b>GRATIS</b>la 4.ª</span><span class="cpk-c"><b>+</b>Pieza</span><span class="cpk-c free"><b>GRATIS</b>la 6.ª</span></div><p class="cpk-m" aria-live="polite">Con 4 piezas, <b>1 te sale GRATIS</b>. Con 6, <b>2 GRATIS</b>.</p></div>
 </section>
 
 <!-- 2 · EL COMBO. Los precios salen de calcular(), no están escritos: los
@@ -909,6 +942,7 @@ MV_CUERPO = '''<section class="col-hero wrap" id="top">
   <h1>Las piezas que más se llevan</h1>
   <p class="col-entrada">Ordenadas por unidades vendidas de verdad, contadas de los pedidos
   de la tienda. Solo aparecen las que tienen 3 unidades o más disponibles.</p>
+  <div class="promo-caja promo-esc promo-esc--pp promo-esc--col" data-esc-simple><p class="promo-caja-t">✨ Hasta <b>2 piezas GRATIS</b> · la de menor valor</p><div class="cpk-s" aria-hidden="true"><span class="cpk-c"><b>+</b>Pieza</span><span class="cpk-c"><b>+</b>Pieza</span><span class="cpk-c"><b>+</b>Pieza</span><span class="cpk-c free"><b>GRATIS</b>la 4.ª</span><span class="cpk-c"><b>+</b>Pieza</span><span class="cpk-c free"><b>GRATIS</b>la 6.ª</span></div><p class="cpk-m" aria-live="polite">Con 4 piezas, <b>1 te sale GRATIS</b>. Con 6, <b>2 GRATIS</b>.</p></div>
 </section>
 
 <!-- Lo llena tienda.js («Más vendidos») desde netlify/functions/mas-vendidos:
@@ -1019,11 +1053,11 @@ PAGINA_CAMPANA = '''<!DOCTYPE html>
 
 {header}
 
-<section class="cp-hero wrap" id="top">
+<section class="cp-hero wrap{hero_kit}" id="top">
   <span class="eyebrow">{eyebrow}</span>
   <h1>{titulo}</h1>
   <p>{texto}</p>
-</section>
+{kit}</section>
 
 <!-- 1 · LAS DEL ANUNCIO, en el primer pantallazo. -->
 <section class="cp-sec wrap" id="destacadas" aria-label="Las del anuncio">
@@ -1196,6 +1230,7 @@ def generar_campana_inicial_signo(c, html, cat, escribir):
         resenas=b['resenas'], pagos=b['pagos'], confianza=b['confianza'], chrome=b['chrome'],
         # La foto del primer pantallazo no espera: con loading="lazy" se
         # quedaba en blanco un momento.
+        hero_kit='', kit=ESC_COMPACTA,
         tarjeta_letras='\n'.join('    ' + t for t in tarjetas(html, ['letras'])).replace(
             ' loading="lazy"', ' fetchpriority="high"', 1),
         tarjetas_resto='\n'.join('    ' + t for t in tarjetas(html, signos)),
@@ -1243,6 +1278,7 @@ def generar_campana(c, html, escribir):
         tarjeta_base='\n'.join('      ' + t for t in tarjetas(html, [c['base']])),
         tarjetas_resto='\n'.join('    ' + t for t in tarjetas(html, resto)),
         n_resto=len(resto), escalera=escalones(c['base'], p, '#piezas'),
+        hero_kit=' cp-hero--kit', kit=kit_de_campana(html, c['base'], c['destacados'] + resto, p),
         contraentrega=p['contraentrega'], pie=pie_campana(c['eyebrow']),
     )
     pagina = solo_tema(pagina, c['eyebrow'])

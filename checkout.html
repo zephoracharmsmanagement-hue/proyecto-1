@@ -141,6 +141,10 @@ button{font-family:inherit}
 .aval-e{display:flex;gap:1px;flex:0 0 auto}
 
 .res-editar{display:inline-block;margin-top:12px;font-size:12.5px}
+/* Quien vuelve de un pago que no pasó: sus datos ya están, solo confirma. */
+.retomar-aviso{margin:0 0 14px;padding:10px 13px;border-radius:3px;background:#e9f5f0;border:1px solid #c6e5d9;
+  color:#1a6049;font-size:13.5px;line-height:1.45}
+.retomar-aviso[hidden]{display:none}
 
 /* ——— paneles ——— */
 .panel{background:var(--white);border:1px solid var(--line);border-radius:3px;
@@ -182,6 +186,40 @@ button{font-family:inherit}
 .op-t .precio{margin-left:auto;font-size:14px;white-space:nowrap}
 .op-d{margin:4px 0 0;font-size:12.5px;color:#6d6070;line-height:1.5}
 .op:has(input:checked){border-color:var(--pagar);box-shadow:0 0 0 1px var(--pagar)}
+/* Compacto (2026-11-28): cada medio dice lo suyo en una línea; la explicación
+   larga solo se abre en el que está elegido. Los avisos de tope se ven siempre. */
+.op-c{display:block;margin:3px 0 0;font-size:13px;color:#6d6070;line-height:1.4}
+.op:not(:has(input:checked)) .op-d:not(.op-tope){display:none}
+.op:has(input:checked) .op-c{display:none}
+.dos--par{grid-template-columns:1fr 1fr;gap:10px}
+/* Ciudad en un solo campo. */
+.campo--lugar{position:relative}
+.campo--lugar[hidden]{display:none}
+.lugar-lista{list-style:none;margin:-3px 0 0;padding:4px 0;border:1px solid var(--line);border-radius:3px;background:#fff;
+  box-shadow:0 10px 26px rgba(42,31,46,.14);max-height:264px;overflow:auto;position:absolute;left:0;right:0;z-index:30}
+.lugar-lista[hidden]{display:none}
+.lugar-lista li{padding:12px 14px;font-size:15px;line-height:1.3;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lugar-lista li small{font-size:13px;color:#6d6070}
+.lugar-lista li.is-act,.lugar-lista li:hover{background:var(--rose-soft)}
+.lugar-manual{align-self:flex-start;background:none;border:0;padding:8px 0;margin:-2px 0 -6px;font:inherit;font-size:13px;color:var(--plum);
+  text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:36px}
+/* Los selectores siguen en la página (los llena el navegador y los lee el
+   pedido), pero fuera de la vista mientras se use el buscador. */
+.geo-oculto{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Barra fija del celular. */
+.pagar-fijo{display:none}
+@media(max-width:899px){
+  .pagar-fijo:not([hidden]){position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;align-items:center;gap:12px;
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);
+    box-shadow:0 -6px 18px rgba(42,31,46,.1);transform:translateY(110%);transition:transform .2s}
+  .pagar-fijo.is-on{transform:none}
+  .pf-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .pf-tx b{font-size:18px;font-weight:600;line-height:1.2}
+  .pf-tx small{font-size:12px;color:var(--wa);font-weight:500;line-height:1.3}
+  .pagar-fijo .btn{flex:0 1 auto;min-height:48px;padding:0 18px;font-size:14px;letter-spacing:.04em;white-space:nowrap;max-width:50%;overflow:hidden;text-overflow:ellipsis}
+  body.con-pagar-fijo{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){.pagar-fijo{transition:none}}
 .op-logos{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
 /* La autorizacion no es una opcion de compra: se ve mas discreta que las
    tarjetas de envio y pago para que no compita con ellas ni parezca un paso
@@ -239,7 +277,25 @@ button{font-family:inherit}
 /* En el celular el resumen pegado arriba ocupaba un tercio de la pantalla
    mientras se llenan los datos. Al bajar queda compacto: total y escalera del
    descuento, sin el texto, que ya se leyó al entrar. */
+.res-corto{display:none}
 @media(max-width:759px){
+  /* Al llegar: la barra solo titula y el resumen corto va debajo, en el flujo
+     de la página. Al bajar (.is-compacto) vuelve la barra de siempre —total y
+     escalera de la promo— y el corto ya quedó atrás. */
+  .res-corto{display:block;background:var(--white);border-bottom:1px solid var(--line);padding:2px 16px 12px}
+  .res-corto[hidden]{display:none}
+  .rc-fotos{display:flex;gap:8px;margin:0 0 10px}
+  .rc-fotos img,.rc-fotos .rc-nof,.rc-fotos .rc-mas{flex:0 1 54px;min-width:0;width:54px;height:auto;aspect-ratio:1;border:1px solid var(--line);
+    border-radius:3px;background:#fff}
+  .rc-fotos img{object-fit:contain;padding:3px}
+  .rc-fotos .rc-nof,.rc-fotos .rc-mas{display:grid;place-items:center;font-size:15px;color:var(--gris)}
+  .rc-fotos .rc-mas{font-size:13.5px;background:#fbf9fa}
+  .res-corto .susc-ck{display:none}
+  .rc-fin{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}
+  .rc-fin span{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink)}
+  .rc-fin b{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:500;line-height:1.1}
+  .res:not(.is-compacto):not(.is-on) .res-p,.res:not(.is-compacto):not(.is-on) .dto{display:none}
+  .res:not(.is-compacto):not(.is-on){border-bottom:0}
   .res.is-compacto .dto-nota{display:none}
   .res.is-compacto .res-bar{padding-top:7px;padding-bottom:5px}
   .res.is-compacto .res-p{font-size:19px}
@@ -318,14 +374,25 @@ button{font-family:inherit}
 
 <main id="app" hidden>
 
+  <!-- Resumen corto, solo en celular y al llegar (2026-11-25). En Clarity lo
+       más tocado de esta página era «Ver pedido»: quien llega quiere ver qué
+       lleva y cuánto es antes de escribir sus datos. Fotos, cuentas y total,
+       sin esconder el formulario. No es pegajoso: al bajar queda la barra de
+       siempre. La lista completa sigue en «Ver detalle». -->
+  <section class="res-corto" id="res-corto" aria-label="Tu pedido">
+    <div class="rc-fotos" id="rc-fotos"></div>
+    <div id="rc-totales"></div>
+    <div class="rc-fin"><span>Total</span><b id="rc-total"></b></div>
+  </section>
+
   <!-- resumen: barra plegable en móvil, columna fija en escritorio -->
   <div class="res" id="res">
     <button class="res-bar" type="button" id="res-bar" aria-expanded="false" aria-controls="res-caja">
       <span>
-        <span class="res-t">Resumen del pedido</span>
+        <span class="res-t" id="res-t">Resumen del pedido</span>
         <span class="res-p" id="res-total">$0</span>
       </span>
-      <span class="res-ver">Ver pedido
+      <span class="res-ver">Ver detalle
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
       </span>
     </button>
@@ -376,7 +443,7 @@ button{font-family:inherit}
           <p class="panel-sub">Por WhatsApp y correo te llega el número de guía de Inter Rapidísimo.</p>
 
           <form class="campos" id="form-1" novalidate>
-            <div class="dos">
+            <div class="dos dos--par">
               <div class="campo" data-c="nombre">
                 <label for="nombre">Nombre <span class="req">*</span></label>
                 <input id="nombre" name="nombre" type="text" autocomplete="given-name" maxlength="60" required>
@@ -411,7 +478,22 @@ button{font-family:inherit}
               <span class="error">Escribe tu número de cédula</span>
             </div>
 
-            <div class="dos">
+            <!-- Un solo campo para el lugar (2026-11-28): se escribe la ciudad y
+                 se elige de la lista, que llena por debajo el departamento y la
+                 ciudad de siempre. Los dos selectores siguen ahí —son los que
+                 lee el pedido y los que llena el navegador solo—, plegados
+                 tras «Elegir por departamento» para el municipio que no salga. -->
+            <div class="campo campo--lugar" data-c="lugar" id="campo-lugar" hidden>
+              <label for="lugar">Ciudad o municipio <span class="req">*</span></label>
+              <input id="lugar" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="80"
+                placeholder="Escribe tu ciudad: Bogotá, Medellín…" role="combobox" aria-expanded="false"
+                aria-controls="lugar-lista" aria-autocomplete="list">
+              <ul class="lugar-lista" id="lugar-lista" role="listbox" aria-label="Ciudades" hidden></ul>
+              <span class="error">Elige tu ciudad de la lista</span>
+              <button type="button" class="lugar-manual" id="lugar-manual">¿No aparece? Elegir por departamento</button>
+            </div>
+
+            <div class="dos" id="geo-selects">
               <div class="campo" data-c="depto">
                 <label for="depto">Departamento <span class="req">*</span></label>
                 <select id="depto" name="depto" autocomplete="address-level1" required>
@@ -493,6 +575,7 @@ button{font-family:inherit}
         <!-- ——— pago ——— -->
         <section class="panel" id="panel-pago" aria-labelledby="t3">
           <h2 id="t3">Pago</h2>
+          <p class="retomar-aviso" id="retomar-aviso" role="status" hidden></p>
 
           <!-- Los medios de pago van todos a la vista (estudio de conversión,
                2026-11-20): antes solo se veía el que venía del carrito y la
@@ -509,6 +592,7 @@ button{font-family:inherit}
               <input type="radio" name="pago" value="anticipado" checked>
               <span class="op-tx">
                 <span class="op-t"><b>Pagar ahora</b><span class="precio" id="p-anticipado">—</span></span>
+                <span class="op-c">Nequi, PSE, Bancolombia, Daviplata o tarjeta</span>
                 <span class="op-d">Pasarela segura de Wompi (Bancolombia): Nequi, Bancolombia, PSE, Daviplata, tarjetas, hasta 36 cuotas. Envío gratis.</span>
               </span>
             </label>
@@ -516,6 +600,7 @@ button{font-family:inherit}
               <input type="radio" name="pago" value="contraentrega">
               <span class="op-tx">
                 <span class="op-t"><b>Pago contraentrega</b><span class="precio" id="p-contraentrega">—</span></span>
+                <span class="op-c">Pagas en efectivo al recibir</span>
                 <span class="op-d" id="d-contra">Pagas en efectivo cuando el mensajero te entregue el paquete. El recaudo lo cobra la transportadora, por eso el envío cuesta más.</span>
               </span>
             </label>
@@ -529,6 +614,7 @@ button{font-family:inherit}
               <input type="radio" name="pago" value="addi">
               <span class="op-tx">
                 <span class="op-t"><b>Pagar con Addi</b><span class="precio" id="p-addi">—</span></span>
+                <span class="op-c">Hasta 3 cuotas sin interés, solo con tu cédula</span>
                 <span class="op-d">Hasta 3 cuotas sin interés. Te llevamos a Addi y apruebas tu cupo en minutos, solo con tu cédula. Envío gratis.</span>
                 <span class="op-d op-tope" id="addi-tope" hidden></span>
               </span>
@@ -542,6 +628,7 @@ button{font-family:inherit}
               <input type="radio" name="pago" value="sistecredito">
               <span class="op-tx">
                 <span class="op-t"><b>Pagar con Sistecrédito</b><span class="precio" id="p-sistecredito">—</span></span>
+                <span class="op-c">A cuotas con tu crédito Sistecrédito</span>
                 <span class="op-d">Paga a cuotas con tu crédito Sistecrédito. Te llevamos a Sistecrédito y confirmas con tu cédula y un código a tu celular. Envío gratis.</span>
                 <span class="op-d op-tope" id="siste-tope" hidden></span>
               </span>
@@ -560,6 +647,14 @@ button{font-family:inherit}
           </div>
 
           <button class="btn btn--pagar btn--grande" type="button" id="confirmar">Confirmar pedido</button>
+          <!-- Barra fija del celular (2026-11-28): el total y el botón siempre a
+               la mano. No es otro botón de pago: toca el de arriba, que valida
+               y cobra como siempre. Se quita cuando ese ya está a la vista y
+               mientras se escribe en un campo, para no tapar el teclado. -->
+          <div class="pagar-fijo" id="pagar-fijo" hidden>
+            <span class="pf-tx"><b id="pf-total"></b><small id="pf-nota"></small></span>
+            <button class="btn btn--pagar" type="button" id="pf-btn">Pagar</button>
+          </div>
 
           <!-- Sin casilla de «He leído y acepto» (pedido del propietario,
                2026-10-02: era donde más se caía la compra). Los documentos
@@ -606,12 +701,12 @@ const ADDI_TOPES={min:50000,max:3000000};
 /* Desde cuánto se ofrece Sistecrédito (decisión del propietario, 2026-10-15).
    Es el mismo número que SISTECREDITO_MINIMO en crear-pago, que es quien manda. */
 const SISTE_MIN=50000;
-/* Sistecrédito EN PAUSA (pedido del propietario, 2026-10-23): su integración
-   no está funcionando. La opción se ve, pero deshabilitada y con el aviso «No
-   disponible por el momento», con el mismo mecanismo del mínimo: quien llegue
-   con ?pago=sistecredito o lo tuviera elegido vuelve a «Pagar ahora». Para
-   reactivarlo: false aquí y borrar el bloque «EN PAUSA» de tienda.css. */
-const SISTE_PAUSADO=true;
+/* Interruptor de Sistecrédito. Estuvo en pausa del 2026-10-23 al 2026-11-27,
+   mientras su integración no funcionaba. Con true la opción no se muestra y
+   quien llegue con ?pago=sistecredito o lo tuviera elegido vuelve a «Pagar
+   ahora». Para pausarlo otra vez: true aquí y reponer en tienda.css el bloque
+   que lo quita de la portada y las fichas (está en el historial, 2026-10-23). */
+const SISTE_PAUSADO=false;
 /* Los pagos con crédito de un tercero: piden cédula y se van a su página. */
 const CREDITO={addi:'Addi',sistecredito:'Sistecrédito'};
 let STOCK=null;
@@ -647,14 +742,17 @@ function leerCarrito(){
   if(!d||d.v!==1) return null;
   if(!d.cuando||Date.now()-d.cuando>7*24*3600*1000) return null;
   const charms=Array.isArray(d.charms)?d.charms.filter(id=>CAT.precios[id]):[];
-  const base=(d.base&&d.base.id&&CAT.precios[d.base.id])
-    ? {id:d.base.id,talla:d.base.talla||null} : null;
-  if(!base&&!charms.length) return null;
+  /* Varios brazaletes (2026-11-23): `bases` es la lista; un carrito guardado
+     antes trae solo `base`, con uno. */
+  const bases=(Array.isArray(d.bases)?d.bases:(d.base?[d.base]:[]))
+    .filter(b=>b&&b.id&&CAT.precios[b.id]&&(CAT.pulseras||[]).indexOf(b.id)!==-1)
+    .slice(0,MAX_BRAZALETES).map(b=>({id:b.id,talla:b.talla||null}));
+  if(!bases.length&&!charms.length) return null;
   /* empaque siempre false: el Empaque Premium se retiró el 2026-09-13 y hay
      carritos guardados hasta una semana antes que todavía lo traen puesto. Sin
      interfaz que lo muestre ni casilla que lo quite, heredarlo sería cobrar
      $40.000 que la clienta no puede ver. Se pisa aquí, en la puerta. */
-  return {base:base,charms:charms,empaque:false,
+  return {base:bases[0]||null,bases:bases,charms:charms,empaque:false,
     pago:['contraentrega','addi','sistecredito'].includes(d.pago)?d.pago:'anticipado'};
 }
 /* ——— el carrito puede llegar en el enlace ———
@@ -683,7 +781,7 @@ function carritoDeUrl(){
   var p=q.get('p');
   if(!p) return null;
   var pulseras=Array.isArray(CAT.pulseras)?CAT.pulseras:[];
-  var base=null, charms=[];
+  var bases=[], charms=[];
   p.split(',').forEach(function(trozo){
     var t=trozo.trim(); if(!t) return;
     var m=t.match(/^([a-z0-9-]+)(?:([*@])([0-9]{1,2}))?$/);
@@ -693,18 +791,18 @@ function carritoDeUrl(){
        una pieza retirada, y eso no debe dejar a nadie sin checkout. */
     if(!CAT.precios[id]) return;
     if(pulseras.indexOf(id)!==-1){
-      if(base) return;               /* un solo brazalete por pedido; gana el primero */
-      base={id:id,talla:(op==='@'&&/^(17|18|19|20|21)$/.test(valor))?valor:null};
+      /* cada trozo es un brazalete; dos iguales, dos trozos (2026-11-23) */
+      if(bases.length<MAX_BRAZALETES) bases.push({id:id,talla:(op==='@'&&/^(17|18|19|20|21)$/.test(valor))?valor:null});
       return;
     }
     if(op==='@') return;             /* una talla en un charm es un enlace mal armado */
     var n=op==='*'?(parseInt(valor,10)||1):1;
     for(var i=0;i<n&&charms.length<60;i++) charms.push(id);
   });
-  if(!base&&!charms.length) return null;
+  if(!bases.length&&!charms.length) return null;
   /* Igual que arriba: el «e=1» de los correos de recuperación ya enviados se
      lee y se descarta. */
-  return {base:base,charms:charms,empaque:false,
+  return {base:bases[0]||null,bases:bases,charms:charms,empaque:false,
     pago:['contraentrega','addi','sistecredito'].includes(q.get('pago'))?q.get('pago'):'anticipado'};
 }
 
@@ -714,14 +812,14 @@ function carritoDeUrl(){
 function limpiarUrl(){
   try{
     var u=new URL(location.href);
-    ['p','e','pago','reanudar','ref'].forEach(function(k){ u.searchParams.delete(k); });
+    ['p','e','pago','reanudar','ref','retomar'].forEach(function(k){ u.searchParams.delete(k); });
     history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);
   }catch(_){}
 }
 
 function guardarCarrito(){
   try{
-    localStorage.setItem(LLAVE,JSON.stringify({v:1,base:carrito.base,charms:carrito.charms,
+    localStorage.setItem(LLAVE,JSON.stringify({v:1,base:basesDe(carrito)[0]||null,bases:basesDe(carrito),charms:carrito.charms,
       empaque:false,pago:carrito.pago,cuando:Date.now()}));
   }catch(_){}
 }
@@ -734,10 +832,15 @@ function guardarCarrito(){
    Mismo desempate que piezasGratis() de _precios.js (a igual
    precio, los charms antes que el brazalete), para que la línea tachada aquí
    sea la misma que dice el correo. */
+/* Los brazaletes del carrito, siempre como lista (ver leerCarrito). */
+const MAX_BRAZALETES=10;
+const basesDe=c=>(!c?[]:Array.isArray(c.bases)?c.bases:(c.base?[c.base]:[]));
+const nPiezasDe=c=>c.charms.length+basesDe(c).length;
 function gratisDe(c){
   const P=CAT.reglas.promo;
   const piezas=c.charms.map(id=>({id:id,p:CAT.precios[id]}));
-  if(c.base) piezas.push({id:c.base.id,p:CAT.precios[c.base.id]});
+  /* Después de todos los charms y en su orden, como en _precios.js. */
+  basesDe(c).forEach(b=>piezas.push({id:b.id,p:CAT.precios[b.id],talla:b.talla||null,b:true}));
   const n=P.tramos.reduce((g,t)=>piezas.length>=t[0]?t[1]:g,0);
   return piezas.map((x,i)=>[x,i]).sort((a,b)=>a[0].p-b[0].p||a[1]-b[1]).slice(0,n).map(x=>x[0]);
 }
@@ -748,7 +851,7 @@ let DESC_SUSC=0, DESC_MIN=2, DESC_CORREO='';
 function calcular(c){
   const R=CAT.reglas;
   const brutoC=c.charms.reduce((s,id)=>s+CAT.precios[id],0);
-  const brutoB=c.base?CAT.precios[c.base.id]:0;
+  const brutoB=basesDe(c).reduce((s,b)=>s+CAT.precios[b.id],0);
   const libres=gratisDe(c);
   const desc=libres.reduce((s,x)=>s+x.p,0);
   const subtotal=brutoC+brutoB-desc;
@@ -758,7 +861,7 @@ function calcular(c){
   /* Addi y Sistecrédito son pago por adelantado: mismo envío que «Pagar ahora». */
   const pe=c.pago==='contraentrega'?'contraentrega':'anticipado';
   /* Desde `contraentregaGratisDesde` piezas (2), la contraentrega tampoco. */
-  const nPiezas=c.charms.length+(c.base?1:0);
+  const nPiezas=nPiezasDe(c);
   const contraLibre=R.contraentregaGratisDesde>0&&nPiezas>=R.contraentregaGratisDesde;
   const gratis=alcanza&&(!R.envioGratisSoloAnticipado||pe==='anticipado'||contraLibre);
   const envio=(subtotal<=0||gratis)?0:R.envio[pe];
@@ -769,13 +872,27 @@ function calcular(c){
     total:Math.round(subtotal+envio-descSusc)};
 }
 
+/* La foto de una pieza sale del catálogo, no del id: un anillo se llama
+   `anillo-…-t6` y su foto no lleva la talla, y hay charms cuyo archivo no
+   coincide con el id (`lilo-stitch` → `lilo-y-stitch.webp`). Adivinar el nombre
+   dejaba esas piezas con una letra en vez de la foto (propietario, 2026-11-25). */
+const fotoDe=id=>'assets/'+((CAT.fotos||{})[id]||id+'.webp');
+
 function lineas(c){
   const out=[], libres={};
-  gratisDe(c).forEach(x=>libres[x.id]=(libres[x.id]||0)+1);
-  if(c.base) out.push({id:c.base.id,
-    n:CAT.nombres[c.base.id].replace(/^Pulsera /,'Brazalete '),
-    m:'Baño de plata'+(c.base.talla?' · Talla '+c.base.talla+' cm':''),
-    p:CAT.precios[c.base.id], gratis:!!libres[c.base.id]});
+  const kB=b=>b.id+'|'+(b.talla||'');
+  gratisDe(c).forEach(x=>{ const k=x.b?kB(x):x.id; libres[k]=(libres[k]||0)+1; });
+  /* Un brazalete por modelo y talla; dos iguales, «×2». Las unidades gratis,
+     en su propia línea, igual que los charms de abajo. */
+  const grupos=[];
+  basesDe(c).forEach(b=>{ let g=grupos.find(x=>x.k===kB(b));
+    if(!g){ g={k:kB(b),id:b.id,talla:b.talla,n:0}; grupos.push(g); } g.n++; });
+  grupos.forEach(g=>{
+    const gr=libres[g.k]||0, pagas=g.n-gr;
+    const n=CAT.nombres[g.id].replace(/^Pulsera /,'Brazalete '), m='Baño de plata'+(g.talla?' · Talla '+g.talla+' cm':'');
+    if(pagas) out.push({id:g.id,n:n+(pagas>1?' ×'+pagas:''),m:m,p:CAT.precios[g.id]*pagas,gratis:false});
+    if(gr) out.push({id:g.id,n:n+(gr>1?' ×'+gr:''),m:m,p:CAT.precios[g.id]*gr,gratis:true});
+  });
   const cuenta={};
   c.charms.forEach(id=>cuenta[id]=(cuenta[id]||0)+1);
   /* Las unidades gratis, en su propia línea con el precio tachado. */
@@ -798,7 +915,7 @@ function pintarResumen(){
   $('#res-lineas').innerHTML=lineas(c).map(l=>{
     /* Los charms sin foto van con la inicial, igual que en el catálogo, en vez
        de un <img> roto. */
-    const foto=(l.foto||('assets/'+l.id+'.webp'))+'?v=20260822';
+    const foto=(l.foto||fotoDe(l.id))+'?v=20260822';
     const ini=esc(l.n.trim().charAt(0).toUpperCase());
     const img=foto
       ? '<img src="'+esc(foto)+'" alt="" loading="lazy" onerror="this.outerHTML='
@@ -818,13 +935,25 @@ function pintarResumen(){
     ? '<div class="tot-row ok"><span>Envío</span><b>Gratis</b></div>'
     : '<div class="tot-row"><span>Envío ('+(c.pago==='contraentrega'?'contraentrega':'anticipado')+')</span><b>'+cop(t.envio)+'</b></div>';
   if(t.descSusc>0) h+='<div class="tot-row save tot-susc"><span>🎁 Descuento de suscriptora</span><b>− '+cop(t.descSusc)+'</b></div>';
+  /* El resumen corto del celular: las mismas cuentas, las fotos en fila y el
+     total. Hasta 5 fotos; si hay más piezas, las que faltan van como «+N». */
+  $('#rc-totales').innerHTML=h;
+  $('#rc-total').textContent=cop(t.total);
+  { const ls=lineas(c), caben=ls.length>5?4:5;
+    $('#rc-fotos').innerHTML=ls.slice(0,caben).map(l=>{
+      const ini=esc(l.n.trim().charAt(0).toUpperCase());
+      return '<img src="'+esc((l.foto||fotoDe(l.id))+'?v=20260822')+'" alt="'+esc(l.n)+'" loading="lazy" onerror="this.outerHTML='
+        +'&quot;<span class=\\&quot;rc-nof\\&quot; aria-hidden=\\&quot;true\\&quot;>'+ini+'</span>&quot;">';
+    }).join('')+(ls.length>caben?'<span class="rc-mas">+'+(ls.length-caben)+'</span>':'');
+    const nP0=nPiezasDe(c);
+    $('#res-t').textContent='Tu pedido · '+nP0+(nP0===1?' pieza':' piezas'); }
   h+='<div class="tot-fin"><span>Total</span><b>'+cop(t.total)+'</b></div>';
   /* El aviso del descuento de suscriptora. Con el correo ya revisado, lo que
      falta (si falta) para aplicarlo; si este navegador se suscribió pero aún no
      escribe el correo, el recordatorio. A quien no está suscrita no se le
      promete nada. Quien decide de verdad es crear-pago. */
   let suscrita=false; try{ suscrita=!!localStorage.getItem('zephora.suscrita'); }catch(e){}
-  const nP=c.charms.length+(c.base?1:0);
+  const nP=nPiezasDe(c);
   if(DESC_SUSC>0&&nP<DESC_MIN) h+='<p class="susc-ck">🎁 Agrega '+(DESC_MIN-nP)+' pieza más y se descuentan '+cop(DESC_SUSC)+' por estar suscrita.</p>';
   else if(!DESC_CORREO&&suscrita) h+='<p class="susc-ck">🎁 Escribe el correo con el que te suscribiste y se descuentan $15.000 de tu primera compra.</p>';
   $('#res-totales').innerHTML=h;
@@ -980,7 +1109,7 @@ function pintarPagoElegido(t){
  * por la cuarta. */
 function pintarDescuento(c,t){
   const caja=$('#dto'), P=CAT.reglas.promo;
-  const piezas=c.charms.length+(c.base?1:0);
+  const piezas=nPiezasDe(c);
   /* En el pago ya no se invita a sumar piezas («¡Agrega 2 más y una te sale
      GRATIS!»): eso saca a la clienta del checkout justo antes de pagar. Ese
      aviso se queda en el carrito. Aquí la caja solo aparece para celebrar lo
@@ -1037,7 +1166,119 @@ function verOtra(){
   if(!otra) $('#ciudadotra').value='';
 }
 
-/* ——— validación ——— */
+/* ——— ciudad en un solo campo (2026-11-28) ———
+   La mitad de quienes llegan al pago se van al empezar el formulario, y el
+   lugar eran dos listas largas, una detrás de la otra. Ahora se escribe la
+   ciudad y se elige: eso llena #depto y #ciudad, que siguen siendo lo que lee
+   el pedido (y lo que revisan crear-pago, las pasarelas y la guía). */
+const sinTildes=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9ñ ]+/g,' ').replace(/\s+/g,' ').trim();
+let LUGARES=null, lugarManual=false;
+const etiquetaLugar=(c,d)=>c===d||sinTildes(c).indexOf(sinTildes(d))===0?c:c+', '+d;
+function buscarLugar(q){
+  q=sinTildes(q); if(q.length<2) return [];
+  const a=[], b=[];
+  for(const l of LUGARES){ if(l.k.indexOf(q)===0) a.push(l); else if(l.k.indexOf(' '+q)>0||l.kd.indexOf(q)===0) b.push(l); if(a.length>=8) break; }
+  return a.concat(b).slice(0,8);
+}
+function elegirLugar(l){
+  const dep=$('#depto'), ciu=$('#ciudad');
+  dep.value=l.d; dep.dispatchEvent(new Event('change',{bubbles:true}));
+  ciu.value=l.c; ciu.dispatchEvent(new Event('change',{bubbles:true}));
+  $('#lugar').value=etiquetaLugar(l.c,l.d); $('#lugar').dataset.elegido=$('#lugar').value;
+  cerrarLugares(); marcar('depto',false); marcar('ciudad',false);
+}
+function cerrarLugares(){ const ul=$('#lugar-lista'); ul.hidden=true; ul.innerHTML=''; $('#lugar').setAttribute('aria-expanded','false'); }
+function modoManual(si){
+  lugarManual=si;
+  $('#geo-selects').classList.toggle('geo-oculto',!si);
+  $('#campo-lugar').hidden=si;
+  ['depto','ciudad'].forEach(n=>{ const s=$('#'+n); if(si) s.removeAttribute('tabindex'); else s.setAttribute('tabindex','-1'); });
+}
+/* Lo que ya traen los selectores (datos guardados, autollenado del navegador)
+   se refleja en el campo. Un municipio escrito a mano pasa al modo de antes. */
+function reflejarLugar(){
+  const d=$('#depto').value, c=$('#ciudad').value, el=$('#lugar');
+  if(c===OTRO){ modoManual(true); return; }
+  if(d&&c){ el.value=etiquetaLugar(c,d); el.dataset.elegido=el.value; }
+}
+function iniciarLugar(){
+  LUGARES=[];
+  Object.keys(GEO.departamentos).forEach(d=>GEO.departamentos[d].forEach(c=>LUGARES.push({c:c,d:d,k:sinTildes(c),kd:sinTildes(d)})));
+  /* Las ciudades grandes primero entre las que empiezan igual. */
+  const top=['bogota','medellin','cali','barranquilla','cartagena','bucaramanga','cucuta','pereira','ibague','manizales','santa marta','villavicencio','pasto','monteria','neiva','armenia'];
+  const peso=l=>{ const i=top.findIndex(x=>l.k.indexOf(x)===0); return i<0?99:i; };
+  LUGARES.sort((x,y)=>(peso(x)-peso(y))||x.k.localeCompare(y.k));
+  const el=$('#lugar'), ul=$('#lugar-lista');
+  modoManual(false); reflejarLugar();
+  let act=-1, lista=[];
+  const pintar=()=>{
+    lista=buscarLugar(el.value); act=-1;
+    if(!lista.length){ cerrarLugares(); return; }
+    ul.innerHTML=lista.map((l,i)=>'<li role="option" id="lugar-o'+i+'" data-i="'+i+'">'+esc(l.c)+(l.c===l.d?'':' <small>'+esc(l.d)+'</small>')+'</li>').join('');
+    ul.hidden=false; el.setAttribute('aria-expanded','true');
+  };
+  el.addEventListener('input',()=>{
+    /* Cambiar el texto deshace la elección: hasta volver a elegir, no hay lugar. */
+    if(el.dataset.elegido&&el.value!==el.dataset.elegido){
+      el.dataset.elegido='';
+      const dep=$('#depto'); if(dep.value){ dep.value=''; dep.dispatchEvent(new Event('change',{bubbles:true})); }
+    }
+    pintar();
+  });
+  el.addEventListener('focus',()=>{ if(!el.dataset.elegido) pintar(); });
+  el.addEventListener('keydown',e=>{
+    if(ul.hidden) return;
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){ e.preventDefault();
+      act=(act+(e.key==='ArrowDown'?1:-1)+lista.length)%lista.length;
+      [...ul.children].forEach((li,i)=>li.classList.toggle('is-act',i===act));
+      el.setAttribute('aria-activedescendant','lugar-o'+act);
+    }else if(e.key==='Enter'){ e.preventDefault(); elegirLugar(lista[act<0?0:act]); }
+    else if(e.key==='Escape') cerrarLugares();
+  });
+  /* pointerdown y no click: el campo pierde el foco antes del click y la
+     lista se cerraría sin elegir. */
+  ul.addEventListener('pointerdown',e=>{ const li=e.target.closest('li'); if(!li) return; e.preventDefault(); elegirLugar(lista[+li.dataset.i]); });
+  el.addEventListener('blur',()=>{
+    /* Quien escribe la ciudad entera y sigue de largo no tiene que volver:
+       si lo escrito es una ciudad (o solo hay una que empiece así), se toma. */
+    if(!el.dataset.elegido&&el.value.trim()){
+      const q=sinTildes(el.value), m=buscarLugar(el.value);
+      const justa=m.filter(l=>l.k===q||sinTildes(etiquetaLugar(l.c,l.d))===q);
+      if(justa.length===1) elegirLugar(justa[0]);
+      else if(m.length===1) elegirLugar(m[0]);
+      else if(m.length&&m[0].k===q&&peso(m[0])<99) elegirLugar(m[0]);
+    }
+    setTimeout(cerrarLugares,120);
+  });
+  $('#lugar-manual').addEventListener('click',()=>{ modoManual(true); $('#depto').focus(); });
+  ['depto','ciudad'].forEach(n=>$('#'+n).addEventListener('change',()=>{ if(!lugarManual) setTimeout(reflejarLugar,0); }));
+}
+
+/* ——— barra fija del celular (2026-11-28) ——— */
+function iniciarPagarFijo(){
+  const barra=$('#pagar-fijo'), btn=$('#confirmar'), pf=$('#pf-btn');
+  if(!barra||!('IntersectionObserver' in window)) return;
+  barra.hidden=false; document.body.classList.add('con-pagar-fijo');
+  let aLaVista=false, escribiendo=false;
+  const ver=()=>barra.classList.toggle('is-on',!aLaVista&&!escribiendo&&!btn.disabled);
+  const copiar=()=>{
+    pf.textContent=btn.textContent.replace(/\s*·?\s*\$[\d.]+\s*$/,'').trim()||'Pagar';
+    const tot=document.querySelector('#res .tot-fin b'); $('#pf-total').textContent=tot?tot.textContent:'';
+    const gratis=[...document.querySelectorAll('#res .tot-row')].some(r=>/env[ií]o/i.test(r.textContent)&&/gratis/i.test(r.textContent));
+    const aho=document.querySelector('#res .tot-row.save b');
+    $('#pf-nota').textContent=[gratis?'Envío gratis':'',aho?'ahorras '+aho.textContent.replace(/^[^$]*/,'').trim():''].filter(Boolean).join(' · ');
+    pf.disabled=btn.disabled; ver();
+  };
+  new IntersectionObserver(es=>{ aLaVista=es[0].isIntersecting; ver(); },{threshold:.6}).observe(btn);
+  new MutationObserver(copiar).observe(btn,{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['disabled']});
+  const res=$('#res'); if(res) new MutationObserver(copiar).observe(res,{childList:true,subtree:true,characterData:true});
+  document.addEventListener('focusin',e=>{ escribiendo=!!e.target.closest('input:not([type=radio]):not([type=checkbox]),textarea,select'); ver(); });
+  document.addEventListener('focusout',()=>{ setTimeout(()=>{ const a=document.activeElement; escribiendo=!!(a&&a.closest&&a.closest('input:not([type=radio]):not([type=checkbox]),textarea,select')); ver(); },80); });
+  pf.addEventListener('click',()=>btn.click());
+  copiar();
+}
+
+/* ——— validación ———
 /* El campo se busca por id, no por «el primer input del contenedor»: un
    contenedor puede llevar más de un control (pasó con el documento y su
    selector de C.C./NIT), y el aviso tiene que ir en el que está mal. */
@@ -1046,6 +1287,10 @@ const marcar=(nombre,mal)=>{
   const c=document.querySelector('[data-c="'+nombre+'"]');
   if(c){
     c.classList.toggle('mal',!!mal);
+    if(nombre==='depto'||nombre==='ciudad'){
+      const l=document.querySelector('[data-c="lugar"]');
+      if(l) l.classList.toggle('mal',['depto','ciudad'].some(n=>{ const x=document.querySelector('[data-c="'+n+'"]'); return x&&x.classList.contains('mal'); }));
+    }
     /* La clase pinta el borde rojo, que solo existe para quien lo ve. El
        atributo dice lo mismo para quien no: sin él, un lector de pantalla lee
        un campo normal y corriente. */
@@ -1192,7 +1437,7 @@ async function confirmar(){
     return;
   }
   track('AddPaymentInfo',{value:calcular(carrito).total,
-    num_items:carrito.charms.length+(carrito.base?1:0)});
+    num_items:nPiezasDe(carrito)});
 
   enviando=true;
   const btn=$('#confirmar');
@@ -1202,7 +1447,7 @@ async function confirmar(){
   error(null);
 
   const cuerpo={
-    base:carrito.base, charms:carrito.charms,
+    base:basesDe(carrito)[0]||null, bases:basesDe(carrito), charms:carrito.charms,
     pago:carrito.pago, cliente:datos(),
     fbp:cookie('_fbp'), fbc:cookie('_fbc'),
     via:viaWa()?'wa':''
@@ -1248,8 +1493,17 @@ async function confirmar(){
         +cop(d.total)+'). Vuelve a revisar tu selección.');
     }
 
+    /* `salidas`: lo que costaría este mismo pedido con cada forma de pago, y
+       sus piezas. Lo lee gracias.html si el pago no pasa, para ofrecer las
+       otras salidas con su precio sin volver a calcular nada allá. */
+    const costaria=f=>{ const x=calcular(Object.assign({},carrito,{pago:f})); return x.total; };
+    const tAddi=costaria('addi'), tSiste=costaria('sistecredito');
     sessionStorage.setItem('zephora.pedido',JSON.stringify({
-      referencia:d.referencia, total:d.total, pago:carrito.pago, cliente:cuerpo.cliente
+      referencia:d.referencia, total:d.total, pago:carrito.pago, cliente:cuerpo.cliente,
+      salidas:{anticipado:costaria('anticipado'),contraentrega:costaria('contraentrega'),
+        addi:(tAddi>=ADDI_TOPES.min&&tAddi<=ADDI_TOPES.max)?tAddi:null,
+        sistecredito:(!SISTE_PAUSADO&&tSiste>=SISTE_MIN)?tSiste:null},
+      piezas:lineas(carrito).map(l=>({n:l.n,foto:l.foto||fotoDe(l.id)})), nPiezas:nPiezasDe(carrito)
     }));
 
     if(carrito.pago==='contraentrega'){
@@ -1257,7 +1511,7 @@ async function confirmar(){
       /* Contraentrega no pasa por Wompi y por tanto no hay webhook, así que su
          Purchase de servidor lo manda crear-pago al registrar el pedido. Este
          y aquel se deduplican por la referencia, igual que en el flujo Wompi. */
-      track('Purchase',{value:d.total,num_items:carrito.charms.length+(carrito.base?1:0),
+      track('Purchase',{value:d.total,num_items:nPiezasDe(carrito),
         content_name:'Contraentrega'},d.referencia);
       try{ localStorage.removeItem(LLAVE); }catch(_){}
       location.href='gracias.html?ref='+encodeURIComponent(d.referencia)+'&modo=contraentrega';
@@ -1441,7 +1695,8 @@ Promise.all([
   $('#res-bar').addEventListener('click',()=>{
     const on=$('#res').classList.toggle('is-on');
     $('#res-bar').setAttribute('aria-expanded',on?'true':'false');
-    $('#res-bar').querySelector('.res-ver').firstChild.textContent=on?'Ocultar ':'Ver pedido ';
+    $('#res-bar').querySelector('.res-ver').firstChild.textContent=on?'Ocultar ':'Ver detalle ';
+    $('#res-corto').hidden=on;
   });
 
   /* Elegir departamento repuebla las ciudades y deja la ciudad en blanco otra
@@ -1497,9 +1752,37 @@ Promise.all([
     }
   }catch(_){}
 
+  try{ iniciarLugar(); }catch(e){ try{ modoManual(true); }catch(_){} }
+  try{ iniciarPagarFijo(); }catch(_){}
+
+  /* «Retomar» (2026-11-25): quien viene de «Tu pago no pasó» ya eligió allá
+     cómo terminar. Se le pone esa forma de pago y, si sus datos siguen
+     completos, se le lleva directo al botón: revisa y confirma, sin volver a
+     llenar nada. El pedido lo sigue creando el mismo botón de siempre, que es
+     además la confirmación de quien eligió contraentrega. */
+  let retomar='';
+  try{ retomar=new URLSearchParams(location.search).get('retomar')||''; }catch(_){}
+  if(['anticipado','contraentrega','addi','sistecredito'].includes(retomar)){
+    const op=document.querySelector('#ops-pago input[value="'+retomar+'"]');
+    if(op&&!op.disabled){ carrito.pago=retomar; guardarCarrito(); }
+  }else retomar='';
+
   /* La forma de pago que venía del armador manda sobre la marcada por defecto. */
   const previo=document.querySelector('#ops-pago input[value="'+carrito.pago+'"]');
   if(previo){ previo.checked=true; previo.dispatchEvent(new Event('change',{bubbles:true})); }
+
+  if(retomar){
+    limpiarUrl();
+    const completo=Object.keys(REGLAS).every(n=>REGLAS[n]());
+    const av=$('#retomar-aviso');
+    av.hidden=false;
+    av.textContent=completo
+      ? 'Tus datos ya están puestos. Revisa y toca el botón para terminar.'
+      : (CREDITO[carrito.pago]?'Solo falta tu cédula para pagar con '+CREDITO[carrito.pago]+'.':'Revisa tus datos y toca el botón para terminar.');
+    /* Después de pintar: el resumen y las opciones cambian de alto al cargar. */
+    setTimeout(()=>{ const d=completo?$('#panel-pago'):(document.querySelector('.campo.mal')||$('#panel-datos')||$('#panel-pago'));
+      d.scrollIntoView({block:'start'}); },350);
+  }
 
   /* El carrito se arma en otra página, así que esta puede quedarse mirando una
      copia vieja. Dos casos reales:
@@ -1528,7 +1811,7 @@ Promise.all([
   /* El único InitiateCheckout del sitio (tienda.js dejó de mandarlo al tocar
      pagar: contaba doble). Lleva los ids de catalogo.json de todo el carrito,
      con cantidades, para que Meta sepa QUÉ piezas llegaron al checkout. */
-  const ids=(carrito.base?[carrito.base.id]:[]).concat(carrito.charms);
+  const ids=basesDe(carrito).map(b=>b.id).concat(carrito.charms);
   const cuenta={}; ids.forEach(i=>{ cuenta[i]=(cuenta[i]||0)+1; });
   /* Uno por carrito y por sesión, no uno por cada vez que carga la página
      (2026-11-20): recargar, volver de la pasarela o de «Intentar de nuevo»

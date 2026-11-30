@@ -58,10 +58,12 @@ const ok = (c, t) => console.log((c ? '  ✓ ' : '  ✗ FALLA ') + t);
       const b = c.querySelector('.pc-add');
       return { out: c.classList.contains('is-out'), off: b.getAttribute('aria-disabled') === 'true', txt: b.textContent.trim(), enc: !!c.querySelector('.pc-encargo') };
     }, id);
-    ok(r.out && r.off && r.txt === 'Agotado' && r.enc, `${id}: agotado, bloqueado y con "pedir por encargo"`);
+    ok(r.out && r.off && r.txt === 'Agotado' && r.enc, `${id}: agotado, bloqueado y con «Avísame cuando llegue»`);
   }
   const antes = await p.evaluate(() => document.querySelectorAll('#sheet-body .srow').length);
-  await p.click(`.pc[data-id="${agotados[0]}"] .pc-add`, { force: true });
+  /* El botón «Agotado» sigue en la tarjeta pero ya no se ve (2026-11-28: lo
+     reemplaza «Avísame cuando llegue»); el clic se le manda directo. */
+  await p.evaluate(i => document.querySelector(`.pc[data-id="${i}"] .pc-add`).click(), agotados[0]);
   await p.waitForTimeout(150);
   const desp = await p.evaluate(() => document.querySelectorAll('#sheet-body .srow').length);
   ok(antes === desp, 'tocar un agotado no lo agrega al carrito');

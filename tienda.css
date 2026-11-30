@@ -800,6 +800,12 @@ section{scroll-margin-top:64px}
 .dock{position:fixed;left:0;right:0;bottom:0;z-index:80;background:var(--ink);color:var(--bone);
   border-top:1px solid rgba(255,255,255,.14);height:var(--dock);
   display:flex;align-items:center;gap:10px;padding:0 12px;cursor:pointer}
+/* En iPhone (Chrome y navegadores dentro de apps), al rodar se esconde la
+   barra del navegador y queda a la vista una franja por debajo de la barra de
+   pagar: se alcanzaba a ver la página pasando por ahí (propietario,
+   2026-11-23). Este faldón del mismo color tapa esa franja; fuera de ese caso
+   queda por debajo de la pantalla y no se ve ni agrega desplazamiento. */
+.dock::after{content:"";position:absolute;left:0;right:0;top:100%;height:240px;background:var(--ink);pointer-events:none}
 .dock-info{min-width:0;flex:1 1 auto}
 .dock-n{font-size:12px;color:#a495a8;letter-spacing:.06em;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}
@@ -1633,15 +1639,6 @@ p,li,dd,.pp-acc-in{line-height:1.55}
 .cuotas-fila .addi-caja-tx b{color:#2A1F2E}
 .cuotas-fila .addi-caja-tx span{color:#5b5060}
 .cuotas-fila .addi-caja-fl{color:#5C3D63}
-/* ── Sistecrédito EN PAUSA (pedido del propietario, 2026-10-23) ──
-   Su integración no está funcionando y el propietario lo está arreglando.
-   Mientras tanto no se anuncia en la portada ni en las fichas; en el checkout
-   la opción queda visible pero deshabilitada («No disponible por el momento»,
-   SISTE_PAUSADO en checkout.html). Para reactivarlo: borrar este bloque y
-   poner SISTE_PAUSADO=false. */
-.pp-siste,
-.cuotas-fila[data-siste-checkout],
-.pe-pie:has(.mp-siste){display:none}
 .pp-compra .promo-caja{margin:0 0 14px}
 
 /* Reseñas de la portada en carrusel: tarjetas iguales, foto arriba (cuadrada),
@@ -1985,3 +1982,295 @@ body.pag-campana .fx-pag{display:none!important}
 /* Con WhatsApp de vuelta en toda la tienda (2026-11-20), en la ficha el
    regalo va encima de él, los dos a la derecha. */
 body[data-producto] .susc-fab{left:auto;right:14px;bottom:calc(var(--dock) + 78px)}
+
+/* ── Kit de la campaña en el primer pantallazo (#cp-kit, 2026-11-22) ──
+   «Escalera de regalos»: seis casillas que se llenan con lo que ella agrega;
+   la del brazalete y la sexta son las piezas gratis de la promo. */
+.cp-hero--kit>p{display:none}
+.cp-kit{margin:10px 0 2px;padding:12px;border:1px solid var(--rose,#B4657F);border-radius:8px;background:#fff;
+  box-shadow:0 0 0 1px var(--rose,#B4657F);display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.cp-kit[hidden]{display:none}
+.cpk-tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.cpk-e{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#96506A;font-weight:600}
+.cpk-n{font-family:'Cormorant Garamond',serif;font-size:19px;line-height:1.1;font-weight:500;color:var(--ink,#2A1F2E)}
+.cpk-s{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.cpk-c{aspect-ratio:1;border:1.5px dashed #cdbfd0;border-radius:7px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:1px;font-size:10px;line-height:1.1;font-weight:500;color:#6d6070;text-align:center;
+  background:#faf8f9;position:relative;overflow:hidden}
+.cpk-c b{font-size:17px;font-weight:400;color:#96506A}
+.cpk-c.on{border-style:solid;border-color:var(--plum,#5B2A4E);background:#fff}
+.cpk-c img{width:100%;height:100%;object-fit:cover}
+.cpk-c.free{border-color:#17654B;color:#17654B;background:#EAF5EF;font-weight:600}
+.cpk-c.free b{color:#17654B;font-weight:700;font-size:10px;letter-spacing:.03em}
+.cpk-c i{position:absolute;left:0;right:0;bottom:0;background:#17654B;color:#fff;font-style:normal;font-weight:700;
+  font-size:8.5px;line-height:14px;letter-spacing:.05em}
+.cpk-m{margin:0;font-size:13px;line-height:1.35;color:var(--ink,#2A1F2E);text-align:center;min-height:2.7em}
+.cpk-m b{color:#17654B;font-weight:600}
+.cpk-m strong{color:var(--plum,#5B2A4E);font-weight:600}
+.cpk-b{width:100%;padding:14px 16px;font-size:14px}
+.cp-kit .cpk-b--sec,.promo-esc .cpk-b--sec{background:#fff;color:#96506A;border-color:#96506A;padding:10px 16px}
+.cpk-t p{margin:0 0 8px;font-size:14px;font-weight:600;color:var(--ink,#2A1F2E)}
+.cpk-t small{font-weight:400;color:#5d5061;margin-left:4px}
+.cpk-t .cpk-nota{margin:8px 0 0;font-size:12px;font-weight:400;color:#5d5061;text-align:center}
+.cpk-tr{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.cpk-tr .tbtn{min-height:44px;width:100%;font-size:14px}
+@media(min-width:760px){
+  .cp-kit{max-width:520px;padding:16px;gap:10px}
+  .cpk-n{font-size:22px}
+  .cpk-s{gap:8px}
+  .cpk-c{font-size:12px}
+  .cpk-c.free b{font-size:12px}
+  .cpk-c i{font-size:10px;line-height:17px}
+  .cpk-m{font-size:14.5px}
+}
+
+/* «Más ›» en las filas de filtros: pegado al borde derecho mientras queden
+   filtros por ver; el degradado tapa el que queda cortado debajo. */
+.filters-mas{flex:0 0 auto;position:sticky;right:-16px;z-index:2;margin-left:auto;border:0;cursor:pointer;
+  padding:0 16px 0 34px;min-height:38px;font:600 12px/1 Jost,sans-serif;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--plum,#5B2A4E);white-space:nowrap;
+  background:linear-gradient(to right,rgba(244,241,243,0),var(--bone,#F4F1F3) 26px)}
+.filters-mas span{font-size:17px;line-height:0;margin-left:2px}
+.filters-mas[hidden]{display:none}
+#promo-esc .cpk-c:not(.on),#cp-kit .cpk-c:not(.on){cursor:pointer}
+
+/* ── Varios brazaletes por pedido (2026-11-23) ──
+   La talla que va dos veces lo dice en una esquina; en el carrito, el enlace
+   para llevar otro igual va bajo el nombre del brazalete. */
+.tbtn{position:relative}
+.tbtn[data-n]::after{content:attr(data-n);position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 4px;
+  border-radius:10px;background:var(--pagar,#8E3B5C);color:#fff;font:600 11px/20px Jost,sans-serif;text-align:center}
+.srow-mas{display:block;margin-top:4px;padding:2px 0;border:0;background:none;cursor:pointer;
+  font:500 12.5px/1.3 Jost,sans-serif;color:var(--pagar,#8E3B5C);text-decoration:underline;text-underline-offset:3px}
+
+/* ── Regalo y WhatsApp como pestañas (celular, propietario 2026-11-22) ──
+   Los dos círculos de 52 px tapaban el «Agregar» de las tarjetas. En celular
+   pasan a ser dos pestañas de 30 px pegadas al borde derecho, una sobre otra
+   abajo, sobre la barra de pagar: caben en el margen de las tarjetas. A la derecha y no a
+   la izquierda porque en iPhone y en el navegador de Instagram deslizar desde
+   el borde izquierdo es «volver». En computador siguen redondos. */
+@media(max-width:759px){
+  .susc-fab,body[data-producto] .susc-fab,.cp-wa-float{left:auto;right:0;bottom:auto;width:30px;height:50px;
+    border-radius:25px 0 0 25px;padding:0 0 0 3px;box-shadow:0 3px 12px rgba(42,31,46,.22)}
+  .susc-fab,body[data-producto] .susc-fab{top:auto;bottom:calc(var(--dock) + 74px)}
+  .cp-wa-float{top:auto;bottom:calc(var(--dock) + 18px)}
+  .susc-fab svg,.cp-wa-float svg{width:19px;height:19px}
+}
+
+/* La escalera compacta de la página de producto. */
+.promo-esc--pp{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:12px;background:#fff}
+.promo-esc--pp .promo-caja-t{font-size:12px;text-align:left}
+.promo-esc--pp .cpk-m{min-height:0;text-align:left}
+.promo-esc--col{max-width:520px;margin:14px auto 0;text-align:left}
+.cp-hero .promo-esc--col{margin:10px 0 2px}
+.promo-esc--col .cpk-c:not(.on){cursor:pointer}
+.cpk-c--esta{border-style:dashed!important;border-color:#96506A!important}
+.cpk-c--esta img{opacity:.55}
+.cpk-c--esta i{background:#96506A}
+
+/* La escalera general: en la portada (#promo-esc) y en el carrito (.hoja-dto--esc). */
+#promo .promo-esc{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;max-width:520px;padding:16px;background:#fff}
+.promo-esc .promo-caja-t{margin-bottom:0!important;text-align:center}
+.promo-esc .promo-caja-x{text-align:center;font-size:12.5px;line-height:1.4}
+.promo-esc .cpk-b{text-align:center;text-decoration:none;display:block}
+.hoja-dto--esc{gap:5px}
+.hoja-dto--esc li.cpk-c{font-size:10px;line-height:1.1;white-space:normal;letter-spacing:0}
+.hoja-dto--esc li.cpk-c::before{content:none}
+.hoja-dto--esc li.cpk-c:not(.free){color:#6d6070}
+@media(min-width:760px){
+  .promo-esc .cpk-c{font-size:12px}
+}
+
+/* ── Barra: el paso al pago (2026-11-22) ──
+   Con piezas en el carrito: «Tienes N piezas», el total con «Ver pedido» al
+   lado como enlace, y el botón de pagar grande. .dock-info pasa a
+   display:contents para repartir sus dos renglones en la rejilla de la barra
+   sin tocar el HTML de cada página. */
+body:not(.sel-vacia) .dock{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;
+  align-content:center;align-items:baseline;column-gap:10px;row-gap:0}
+body:not(.sel-vacia) .dock-info{display:contents}
+body:not(.sel-vacia) .dock-n{grid-column:1/3;grid-row:1;color:#e9dfe6;font-size:12.5px;letter-spacing:.02em}
+body:not(.sel-vacia) .dock-p{grid-column:1;grid-row:2;font-size:21px}
+body:not(.sel-vacia) .dock-open{grid-column:2;grid-row:2;justify-self:start;margin:0;padding:6px 0;color:#d6cad9;
+  font-size:12px;letter-spacing:.02em;text-transform:none;text-decoration:underline;text-underline-offset:3px}
+body:not(.sel-vacia) .dock-open svg{display:none}
+body:not(.sel-vacia) #dock-send{grid-column:3;grid-row:1/3;align-self:center;min-width:42vw;padding:15px 14px;
+  font-size:15px;letter-spacing:.06em;white-space:nowrap}
+body:not(.sel-vacia) #dock-send::after{content:' →'}
+@media(min-width:760px){ body:not(.sel-vacia) #dock-send{min-width:240px} }
+
+/* ── Carrito: el ahorro junto al total (2026-11-22) ── */
+.tot-ahorro{margin:8px 0 -4px;padding:8px 10px;border-radius:6px;background:#EAF5EF;color:#17654B;font-size:13.5px;text-align:center}
+.tot-ahorro[hidden]{display:none}
+.tot-ahorro b{font-weight:700}
+
+/* ── Ficha: agregar bajo el precio (2026-11-22; lo sube tienda.js) ── */
+.fx-tx--cta-arriba .fx-cta{margin:12px 0 16px;grid-template-columns:1fr}
+.fx-tx--cta-arriba #fx-add{width:100%;white-space:nowrap;padding:15px 16px;font-size:15px;background:var(--pagar);border-color:var(--pagar);color:#fff}
+.fx-tx--cta-arriba #fx-add[aria-disabled="true"]{background:#e9e4ea;border-color:#e9e4ea;color:#6d6070}
+
+/* ── Banner de Black Friday en la portada (2026-11-23) ──────────────────────
+   Dos caras que se turnan cada 6 s (tienda.js): A, el video de las joyas a
+   pantalla completa con los descuentos; C, «BLACK FRIDAY» con el mismo video
+   visto dentro de las letras y la promo de piezas gratis. Mientras exista
+   #bfb, el banner de siempre (.hbanner) no se pinta; al vencer la oferta
+   #bfb se quita solo y vuelve el de siempre. Para retirarlo del todo: borrar
+   la sección de index.html, este bloque y el de tienda.js. */
+.bfb ~ .hbanner{display:none}
+/* El alto descuenta el encabezado y la barra de abajo: el banner cabe entero
+   en el primer pantallazo, con su botón y su cinta a la vista. */
+.bfb{position:relative;overflow:hidden;background:#0f0b11;color:#fff;height:calc(100dvh - 190px);min-height:360px;max-height:760px}
+.bfb-cara{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility 0s .8s}
+.bfb-cara.is-on{opacity:1;visibility:visible;transition:opacity .8s ease}
+.bfb-foto,.bfb-v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;max-width:none}
+.bfb-v{opacity:0;transition:opacity .5s ease;pointer-events:none}
+.bfb-v.is-viva{opacity:1}
+.bfb-eye{font:500 12px/1.3 Jost,sans-serif;letter-spacing:.26em;text-transform:uppercase;color:var(--rose-soft);margin:0}
+.bfb-eye b{display:table;background:#fff;color:#17111a;padding:6px 9px 5px;letter-spacing:.24em;font-weight:600;margin:0 0 9px}
+.bfb-t{font-family:'Cormorant Garamond',Georgia,serif;font-weight:500;letter-spacing:.01em;margin:0;color:#fff}
+.bfb-t i{font-style:italic;color:var(--rose-soft)}
+.bfb-sub{font:400 15px/1.45 Jost,sans-serif;color:#efe6ee;margin:0}
+.bfb-sub b{font-weight:600;color:#fff}
+.bfb-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;background:#fff;color:var(--ink);
+  font:600 14px/1 Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;border-radius:2px}
+.bfb-btn:hover{background:var(--rose-soft)}
+/* Cara A */
+.bfb-a::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(23,17,26,.92) 0,rgba(23,17,26,.55) 38%,rgba(23,17,26,.08) 68%,rgba(23,17,26,.28) 100%)}
+.bfb-a-in{position:absolute;left:0;right:0;bottom:0;z-index:1;max-width:var(--w);margin:0 auto;padding:0 20px 24px;display:grid;gap:12px}
+.bfb-a .bfb-t{font-size:clamp(40px,12.6vw,84px);line-height:.98}
+.bfb-acc{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:4px}
+.bfb-chip{display:inline-flex;gap:8px;align-items:baseline;font:500 12.5px/1 Jost,sans-serif;letter-spacing:.08em;color:#fff;
+  border:1px solid rgba(255,255,255,.45);padding:9px 12px;border-radius:2px;background:rgba(23,17,26,.35)}
+.bfb-chip b{font-variant-numeric:tabular-nums;font-weight:600}
+/* Cara C */
+.bfb-c{display:flex;flex-direction:column;justify-content:center;text-align:center;padding:34px 0 44px}
+.bfb-c-top{font:500 11px/1 Jost,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#cbbccb;margin:0 0 4px;min-height:11px}
+.bfb-c-top b{color:#fff;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.1em}
+.bfb-lw{position:relative;overflow:hidden;margin:6px 0 0;isolation:isolate;flex:none}
+/* Un velo claro bajo las letras: en las tomas oscuras no desaparecen. */
+.bfb-lw::after{content:"";position:absolute;inset:0;background:rgba(243,230,235,.26)}
+/* El video va debajo y las letras encima, blancas sobre el fondo del banner,
+   multiplicadas: lo blanco deja ver el video y lo oscuro lo tapa. */
+.bfb-let{position:relative;z-index:1;margin:0;padding:0 8px;background:#0f0b11;color:#fff;mix-blend-mode:multiply;
+  font:600 30vw/.84 Jost,sans-serif;letter-spacing:-.045em;text-transform:uppercase}
+.bfb-let span{display:block}
+.bfb-c-in{padding:14px 20px 0;display:grid;gap:13px;justify-items:center}
+.bfb-c-izq{display:contents}
+.bfb-c .bfb-t{font-size:clamp(28px,8.2vw,46px);line-height:1.04}
+.bfb-fila{display:flex;gap:10px;justify-content:center;margin-top:2px;min-height:86px}
+.bfb-fila a{position:relative;display:block;text-decoration:none}
+.bfb-fila span{display:block;width:86px;height:86px;border-radius:50%;background:#fff;overflow:hidden;border:2px solid var(--rose-soft)}
+.bfb-fila img{width:100%;height:100%;object-fit:cover}
+.bfb-fila em{position:absolute;right:-6px;top:-4px;z-index:1;background:var(--pagar);color:#fff;font:600 11.5px/1 Jost,sans-serif;font-style:normal;padding:5px 6px;border-radius:2px}
+.bfb-cinta{position:absolute;left:0;right:0;bottom:0;background:var(--rose-soft);color:var(--ink);overflow:hidden;white-space:nowrap;
+  font:600 13px/1 Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;padding:13px 0}
+.bfb-cinta span{display:inline-block;padding-right:30px;animation:bfbcinta 16s linear infinite}
+@keyframes bfbcinta{to{transform:translateX(-100%)}}
+/* Las dos rayitas: dicen en cuál va y dejan cambiar a mano. */
+.bfb-pts{position:absolute;z-index:3;top:4px;right:8px;display:flex}
+.bfb-pts button{width:38px;height:34px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.bfb-pts button::before{content:"";width:26px;height:3px;border-radius:2px;background:rgba(255,255,255,.38)}
+.bfb-pts button[aria-pressed="true"]::before{background:#fff}
+/* En celular el alto del banner depende de cuánto dejan las barras del
+   navegador (en un iPhone con Chrome quedan ~530 px de 900): las letras y los
+   charms se miden contra ese alto (cqh), y lo accesorio se quita por orden
+   cuando no cabe. Sin esto «FRIDAY» salía cortado (propietario, 2026-11-23). */
+@media(max-width:759px){
+  .bfb{container-type:size}
+  .bfb-let{font-size:min(30vw,19cqh)}
+  .bfb-fila span{width:min(86px,14cqh);height:min(86px,14cqh)}
+  .bfb-fila{min-height:0}
+  @container (max-height:619px){ .bfb-c .bfb-sub{display:none} }
+  @container (max-height:499px){ .bfb-a .bfb-sub,.bfb-fila{display:none} }
+}
+@supports not (container-type:size){
+  @media(max-height:820px) and (max-width:759px){
+    .bfb-a .bfb-sub,.bfb-c .bfb-sub,.bfb-fila{display:none}
+    .bfb-let{font-size:24vw}
+  }
+}
+@media(min-width:760px){
+  .bfb{height:calc(100vh - 152px);min-height:440px;max-height:640px}
+  .bfb-a::after{background:linear-gradient(to right,rgba(23,17,26,.9) 0,rgba(23,17,26,.6) 36%,rgba(23,17,26,.05) 68%)}
+  .bfb-a-in{top:0;align-content:center;padding:0 16px;gap:16px}
+  .bfb-a-in>*{max-width:640px}
+  .bfb-a .bfb-t{font-size:clamp(52px,5.4vw,70px)}
+  .bfb-eye b{display:inline-block;margin:0 8px 0 0}
+  .bfb-sub{font-size:17px}
+  .bfb-c{padding:30px 0 50px}
+  .bfb-let{font-size:min(12.6vw,172px);line-height:1;letter-spacing:-.04em}
+  .bfb-let span{display:inline}
+  .bfb-c-in{grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:54px;padding:16px 20px 0;text-align:left}
+  .bfb-c-izq{display:grid;gap:14px;justify-items:start}
+  .bfb-c .bfb-t{font-size:44px}
+  .bfb-fila span{width:118px;height:118px}.bfb-fila{min-height:118px}
+  .bfb-cinta{font-size:14px;padding:15px 0}
+  .bfb-pts{top:8px;right:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  .bfb-cara,.bfb-v{transition:none}
+  .bfb-cinta span{animation:none}
+}
+
+/* ── «Avísame cuando llegue» (2026-11-28): hoja desde abajo en celular,
+   ventana centrada en computador. ── */
+.avs{position:fixed;inset:0;z-index:150;display:flex;align-items:flex-end;justify-content:center}
+.avs[hidden]{display:none}
+.avs-velo{position:absolute;inset:0;background:rgba(42,31,46,.55);opacity:0;transition:opacity .2s}
+.avs-hoja{position:relative;width:100%;max-width:440px;max-height:92vh;max-height:92dvh;overflow:auto;background:#fff;
+  border-radius:20px 20px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;gap:14px;transform:translateY(24px);opacity:0;transition:transform .22s,opacity .22s;
+  font-family:Jost,system-ui,sans-serif;color:var(--ink)}
+.avs.is-on .avs-velo{opacity:1}
+.avs.is-on .avs-hoja{transform:none;opacity:1}
+.avs-abierta{overflow:hidden}
+.avs-x{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:none;color:var(--gris);font-size:18px;cursor:pointer}
+.avs-pieza{display:flex;gap:14px;align-items:center;padding-right:36px}
+.avs-pieza img{width:84px;height:84px;flex:0 0 84px;object-fit:contain;background:var(--rose-soft);border-radius:12px}
+.avs-pieza div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.avs-estado{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--pagar)}
+.avs-n{font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;font-weight:600;line-height:1.05}
+.avs-llega{font-size:14px;color:var(--gris)}
+.avs-form{display:flex;flex-direction:column;gap:12px;margin:0}
+.avs-form[hidden]{display:none}
+.avs-t{margin:0;font-size:17px;font-weight:600;line-height:1.3}
+.avs-campo{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--gris)}
+.avs-campo input{height:48px;border:1px solid var(--silver);border-radius:10px;padding:0 14px;font:inherit;font-size:16px;color:var(--ink);background:#fff}
+.avs-campo input:focus{outline:2px solid var(--plum);outline-offset:1px;border-color:var(--plum)}
+.avs-web{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.avs-permiso{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4;color:var(--gris);cursor:pointer}
+.avs-permiso input{width:22px;height:22px;margin:0;flex:0 0 22px;accent-color:var(--plum)}
+.avs-error{margin:0;font-size:13.5px;color:#9a2f45}
+.avs-error[hidden]{display:none}
+.avs-btn{height:52px;border:0;border-radius:26px;background:var(--wa);color:#fff;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.avs-btn:disabled{opacity:.7;cursor:default}
+.avs-encargo{align-self:center;font-size:13px;color:var(--plum);padding:6px 4px}
+.avs-listo{font-size:15px;line-height:1.5;background:var(--rose-soft);border-radius:12px;padding:14px 16px}
+.avs-listo[hidden]{display:none}
+.avs-hay{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
+.avs-hay-t{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gris)}
+.avs-hay-f{display:flex;align-items:center;gap:12px}
+.avs-hay-f img{width:56px;height:56px;flex:0 0 56px;object-fit:contain;background:var(--rose-soft);border-radius:10px}
+.avs-hay-f span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:14px}
+.avs-hay-f b{font-weight:500}
+.avs-hay-f small{font-size:13px;color:var(--ink)}
+.avs-hay-f i{font-style:normal;color:var(--pagar)}
+.avs-add{height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--plum);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+@media(min-width:700px){
+  .avs{align-items:center}
+  .avs-hoja{border-radius:16px;padding-bottom:22px}
+}
+/* El botón de lo agotado en la tarjeta: antes era un enlace. */
+button.pc-encargo{grid-column:1/-1;justify-self:stretch;justify-content:center;width:100%;min-height:44px;padding:0 10px;
+  background:#fff;border:1px solid var(--plum);border-radius:2px;color:var(--plum);font:inherit;font-size:12.5px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;white-space:normal;line-height:1.25;cursor:pointer}
+/* Con «Avísame» al lado, el botón gris de «Agotado» sobra: la etiqueta de la tarjeta ya lo dice. */
+.pc.is-out .pc-add[aria-disabled="true"]:has(~ button.pc-encargo){display:none}
+button.vit-avisa{font:inherit;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.avs-velo,.avs-hoja{transition:none}}
+
+/* Rótulo que separa lo agotado al final de una rejilla de campaña. */
+.agot-rotulo{grid-column:1/-1;margin:14px 0 2px;padding:14px 16px;border:1px dashed var(--silver);border-radius:12px;
+  display:flex;flex-direction:column;gap:3px;background:#fff}
+.agot-rotulo b{font-size:15px;font-weight:600;color:var(--ink)}
+.agot-rotulo span{font-size:13.5px;color:var(--gris);line-height:1.4}

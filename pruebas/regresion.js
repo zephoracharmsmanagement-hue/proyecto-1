@@ -534,7 +534,8 @@ const U = BASE + '/index.html';
         wa: (() => { const w = document.querySelectorAll('.cp-wa-float'); if (w.length !== 1) return 'hay ' + w.length;
           const a = w[0].getBoundingClientRect(), d = document.getElementById('dock').getBoundingClientRect(), g = document.querySelector('.susc-fab');
           if (w[0].dataset.waEvento !== 'Contact' || !/^https:\/\/wa\.me\/573018990672\?text=/.test(w[0].href)) return 'enlace o evento mal';
-          if (a.width !== 52 || a.left < innerWidth / 2 || a.right > innerWidth || a.bottom > d.top) return 'mal puesto';
+          /* En celular es una pestaña de 30 px en el borde (2026-11-22); en computador, el círculo de 52. */
+          if (a.width !== (innerWidth < 760 ? 30 : 52) || a.left < innerWidth / 2 || a.right > innerWidth || a.bottom > d.top) return 'mal puesto';
           if (g && !g.hidden) { const c = g.getBoundingClientRect(); if (!(a.right <= c.left || c.right <= a.left || a.bottom <= c.top || c.bottom <= a.top)) return 'encima del regalo'; }
           return 'ok'; })(),
         contacto: (document.querySelector('#menu-panel .menu-contacto') || {}).textContent || '',
@@ -623,10 +624,11 @@ const U = BASE + '/index.html';
   /* En vivo abría con Iron Man agotado: stock.json le daba 4 (no descuenta lo
      vendido), la página se ordenaba una sola vez con ese conteo y, sin ranking,
      no se movía. Aquí stock.json dice 4, la disponibilidad real dice 0 y
-     mas-vendidos falla: Iron Man igual tiene que irse al final, y detrás de
-     todas las agotadas, las que vienen en camino, con «Próximamente». */
+     mas-vendidos falla: Iron Man igual tiene que irse al final.
+     Las seis piezas del pedido de Black Friday estuvieron como «Próximamente»
+     hasta el 2026-11-30; ya llegaron y se venden como cualquier otra. */
   {
-    const PRONTO = ['doctor-doom', 'loki', 'casco-loki', 'viuda-negra', 'miles-morales', 'arana'];
+    const NUEVAS = ['doctor-doom', 'loki', 'casco-loki', 'viuda-negra', 'miles-morales', 'arana'];
     const m = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
     m.on('pageerror', e => errores.push('marvel-disp: ' + e.message));
     const st = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'assets', 'stock.json'), 'utf8'));
@@ -634,7 +636,7 @@ const U = BASE + '/index.html';
     const piezas = [], brazaletes = [];
     Object.entries(st.items).forEach(([id, it]) => {
       if (it.tallas) brazaletes.push({ id, tallas: it.tallas });
-      else if (typeof it.stock === 'number') piezas.push({ id, disponible: id === 'iron-man' ? 0 : it.stock });
+      else if (typeof it.stock === 'number') piezas.push({ id, disponible: id === 'iron-man' ? 0 : NUEVAS.includes(id) ? 5 : it.stock });
     });
     await m.route(/\/assets\/stock\.json/, r => r.fulfill({ json: st }));
     await m.route(/\/\.netlify\/functions\/mas-vendidos/, r => r.fulfill({ status: 503, body: '' }));
@@ -648,31 +650,30 @@ const U = BASE + '/index.html';
     const r = await m.evaluate(() => {
       const cs = [...document.querySelectorAll('#piezas .grid > .pc')];
       return { orden: cs.map(c => c.dataset.id),
-               boton: (cs.find(c => c.dataset.id === 'doctor-doom')?.querySelector('.pc-add') || {}).textContent,
-               aviso: (cs.find(c => c.dataset.id === 'doctor-doom')?.querySelector('.pc-encargo') || {}).textContent };
+               nuevas: cs.filter(c => ['doctor-doom', 'loki', 'casco-loki', 'viuda-negra', 'miles-morales', 'arana'].includes(c.dataset.id)).map(c => ({
+                 id: c.dataset.id, bloqueada: c.querySelector('.pc-add')?.getAttribute('aria-disabled') === 'true',
+                 texto: c.textContent, aviso: !!c.querySelector('.pc-encargo') })) };
     });
-    const cola = r.orden.slice(-PRONTO.length);
     const ironAntes = r.orden.indexOf('iron-man');
     const disponiblesAntes = r.orden.slice(0, ironAntes).every(id => {
       const p = piezas.find(x => x.id === id); return p && p.disponible > 0; });
     out.push('\nColección Marvel con la disponibilidad real y sin ranking'
-      + `\n  la agotada según la disponibilidad real (Iron Man) baja detrás de las que sí hay: ${ironAntes > 0 && ironAntes < r.orden.length - PRONTO.length && disponiblesAntes ? 'sí ✓' : 'NO ✗ (' + r.orden.join(',') + ')'}`
-      + `\n  las que vienen en camino cierran la página: ${PRONTO.every(id => cola.includes(id)) ? 'sí ✓' : 'NO ✗ (' + cola.join(',') + ')'}`
-      + `\n  y dicen «Próximamente» con «Avísame cuando llegue»: ${r.boton === 'Próximamente' && r.aviso === 'Avísame cuando llegue' ? 'sí ✓' : 'NO ✗ (' + r.boton + ' · ' + r.aviso + ')'}`);
+      + `\n  la agotada según la disponibilidad real (Iron Man) baja detrás de las que sí hay: ${ironAntes > 0 && disponiblesAntes && NUEVAS.every(id => r.orden.indexOf(id) < ironAntes) ? 'sí ✓' : 'NO ✗ (' + r.orden.join(',') + ')'}`
+      + `\n  las seis piezas nuevas están y se pueden agregar, sin «Próximamente»: ${r.nuevas.length === NUEVAS.length && r.nuevas.every(n => !n.bloqueada && !n.aviso && !/Próximamente/.test(n.texto)) ? 'sí ✓' : 'NO ✗ (' + JSON.stringify(r.nuevas.map(n => [n.id, n.bloqueada, n.aviso])) + ')'}`);
     await m.close();
 
-    /* La página de producto de una pieza en camino: no se compra y lo dice. */
+    /* La página de producto de una de las nuevas: con unidades, se compra. */
     const p = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
-    p.on('pageerror', e => errores.push('producto-pronto: ' + e.message));
+    p.on('pageerror', e => errores.push('producto-nueva: ' + e.message));
+    await p.route(/\/\.netlify\/functions\/disponibilidad/, r => r.fulfill({ json: { fuente: 'conteo-menos-apartado', piezas, brazaletes } }));
     await p.goto(BASE + '/producto-doctor-doom.html', { waitUntil: 'networkidle' });
-    await p.waitForTimeout(400);
+    await p.waitForTimeout(600);
     const pp = await p.evaluate(() => ({
-      compraOculta: !!document.getElementById('pp-compra')?.hidden,
-      texto: document.getElementById('pp-agotado')?.textContent.replace(/\s+/g, ' ').trim(),
-      sinOcultar: !document.getElementById('pp-agotado')?.hidden,
-      wa: decodeURIComponent(document.getElementById('pp-encargo')?.href || ''),
+      compra: !document.getElementById('pp-compra')?.hidden,
+      agotado: !document.getElementById('pp-agotado')?.hidden,
+      texto: document.body.textContent,
     }));
-    out.push(`  su página no deja comprar y dice que llega pronto: ${pp.compraOculta && pp.sinOcultar && /llega pronto/.test(pp.texto) && /llega pronto\. ¿Me avisan cuando llegue\?/.test(pp.wa) ? 'sí ✓' : 'NO ✗ (' + JSON.stringify(pp) + ')'}`);
+    out.push(`  su página deja comprar y no dice «Próximamente» ni «llega pronto»: ${pp.compra && !pp.agotado && !/Próximamente|llega pronto/.test(pp.texto) ? 'sí ✓' : 'NO ✗ (' + JSON.stringify({ compra: pp.compra, agotado: pp.agotado }) + ')'}`);
     await p.close();
   }
 

@@ -109,7 +109,9 @@ const tallasLibres = id => { const t=tallasDe(id); return t ? Object.keys(t).fil
    2026-11-15: «fichas Marvel, ponerlas como próximamente»). No se venden, como
    una agotada, pero dicen «Próximamente» y van al final de todo. Cuando lleguen
    y se carguen sus unidades, se quita el id de aquí. */
-const PRONTO=new Set(['doctor-doom','loki','casco-loki','viuda-negra','miles-morales','arana']);
+/* 2026-11-30: llegaron las seis piezas Marvel y salen a la venta; la lista queda
+   vacía (el mecanismo se conserva para el próximo pedido). */
+const PRONTO=new Set([]);
 const pronto = id => PRONTO.has(id);
 /* La palabra para lo que no se puede comprar hoy. */
 const fueraTxt = id => pronto(id)?'Próximamente':'Agotado';
@@ -147,9 +149,12 @@ function tramoPromo(n){
    precio y, a igual precio, los charms (en el orden en que se eligieron) antes
    que el brazalete. El total no depende del desempate, pero la línea que se ve
    tachada tiene que ser la misma que dice el correo. */
-function gratisDe(ids,baseId,precioDe){
+function gratisDe(ids,bs,precioDe){
   const piezas=ids.map(id=>({id,p:precioDe(id)}));
-  if(baseId) piezas.push({id:baseId,p:precioDe(baseId)});
+  /* Los brazaletes (`bs`, lista de {id,talla}) van después de todos los charms
+     y en el orden en que se eligieron, igual que en _precios.js: entre dos
+     iguales sale gratis el primero. `b` y `talla` dicen a qué renglón toca. */
+  (bs||[]).forEach(b=>piezas.push({id:b.id,p:precioDe(b.id),talla:b.talla||null,b:true}));
   return piezas.map((x,i)=>[x,i]).sort((a,b)=>a[0].p-b[0].p||a[1]-b[1])
     .slice(0,cuantasGratis(piezas.length)).map(([x])=>x);
 }
@@ -193,6 +198,89 @@ if(hbPause && hbTrack){
     hbPause.setAttribute('aria-pressed', paused ? 'true' : 'false');
   });
 }
+
+/* Banner de Black Friday de la portada (#bfb, 2026-11-23). Dos caras que se
+   turnan cada 6 s —5 no daban para leer el título y llegar al botón—. Se
+   detiene mientras el mouse está encima o un rato después de tocarlo, y con
+   la pestaña oculta. A quien pidió «reducir movimiento» se le deja la primera
+   cara quieta, sin video. El video está en /media/ (Netlify Blobs), uno solo
+   según el ancho, y no se pide con ahorro de datos. Lo arranca el guion en
+   línea de index.html apenas se pinta el banner —esperando a que cargara toda
+   la página se quedaba varios segundos en la foto y parecía trabado
+   (propietario, 2026-11-23)—; mientras llega se ve la portada, que es su
+   primer cuadro. Al vencer OFERTA la sección se quita y vuelve el de siempre. */
+var pintarBannerBF=function(){};
+(function(){
+  const s=$('#bfb'); if(!s) return;
+  if(!ofertaVigente()){ s.remove(); return; }
+  const todos=q=>Array.prototype.slice.call(s.querySelectorAll(q));
+  const caras=todos('.bfb-cara'), pts=todos('.bfb-pts button');
+  const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  /* Los números salen de OFERTA, no de lo escrito en el HTML. */
+  todos('[data-bfb-charms]').forEach(e=>e.textContent=OFERTA.charms);
+  todos('[data-bfb-brazaletes]').forEach(e=>e.textContent=OFERTA.brazaletes);
+  try{ const f=new Intl.DateTimeFormat('es-CO',{weekday:'long',day:'numeric',month:'long',timeZone:'America/Bogota'})
+    .format(new Date(OFERTA_FIN)).replace(',','');
+    todos('[data-bfb-hasta]').forEach(e=>e.textContent='hasta el '+f); }catch(e){}
+  const dos=n=>String(n).padStart(2,'0');
+  let reloj=0, turno=0;
+  const cuenta=()=>{
+    const f=OFERTA_FIN-Date.now();
+    if(f<=0){ clearInterval(reloj); clearInterval(turno); s.remove(); return; }
+    const m=Math.floor(f/60000), d=Math.floor(m/1440);
+    const tx=(d?d+' d ':'')+dos(Math.floor(m%1440/60))+' h '+dos(m%60)+' min';
+    todos('[data-bfb-cuenta]').forEach(e=>e.textContent=tx);
+    todos('.bfb-chip').forEach(e=>e.hidden=false);
+  };
+  cuenta(); reloj=setInterval(cuenta,20000);
+
+  let i=0, pausa=false, suelta=0;
+  const ver=n=>{ i=n;
+    caras.forEach((c,j)=>{ const on=j===i; c.classList.toggle('is-on',on); c.inert=!on;
+      if(on) c.removeAttribute('aria-hidden'); else c.setAttribute('aria-hidden','true'); });
+    pts.forEach((b,j)=>b.setAttribute('aria-pressed',j===i?'true':'false')); };
+  const andar=()=>{ clearInterval(turno); if(quieto||caras.length<2) return;
+    turno=setInterval(()=>{ if(!pausa&&!document.hidden) ver((i+1)%caras.length); },6000); };
+  pts.forEach((b,j)=>b.addEventListener('click',()=>{ ver(j); andar(); }));
+  s.addEventListener('pointerenter',e=>{ if(e.pointerType==='mouse') pausa=true; });
+  s.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse') pausa=false; });
+  s.addEventListener('touchstart',()=>{ pausa=true; clearTimeout(suelta); suelta=setTimeout(()=>{ pausa=false; },8000); },{passive:true});
+  s.addEventListener('focusin',()=>{ pausa=true; });
+  s.addEventListener('focusout',()=>{ pausa=false; });
+  /* El turno empieza cuando el video ya corre (o a los 2,5 s si no va a
+     correr): que los 6 s de la primera cara sean de video, no de espera. */
+  { const v0=s.querySelector('.bfb-a video'); let ya=false; const ir=()=>{ if(!ya){ ya=true; andar(); } };
+    if(!v0||quieto||(!v0.paused&&v0.readyState>2)) ir();
+    else { v0.addEventListener('playing',ir,{once:true}); setTimeout(ir,2500); } }
+
+  /* Tres charms con existencias, con su foto de la tienda y el descuento. */
+  let firma='';
+  pintarBannerBF=function(){
+    const f=s.querySelector('[data-bfb-fotos]'); if(!f||!s.isConnected) return;
+    const ids=Array.prototype.slice.call(document.querySelectorAll('#charms .pc[data-id]'))
+      .filter(c=>!c.classList.contains('is-out')&&c.querySelector('img')).slice(0,3).map(c=>c.dataset.id);
+    const fm=ids.join(',')+'|'+!!CAT; if(fm===firma) return; firma=fm;
+    f.innerHTML=ids.map(id=>'<a href="#charms" tabindex="-1"><em>−'+OFERTA.charms+' %</em><span><img src="'+imgDe(id)+'" alt="" width="440" height="440" loading="lazy" decoding="async"></span></a>').join('');
+  };
+
+  const ahorro=navigator.connection&&navigator.connection.saveData;
+  if(quieto||ahorro) return;
+  const vids=todos('video');
+  /* La cara A ya viene andando desde index.html; por si acaso se le pone lo
+     que le falte. A la cara C se le da el mismo archivo cuando la primera ya
+     corre: sale del caché y no le compite la descarga. */
+  const va=vids[0];
+  const src=(va&&va.getAttribute('src'))||'media/bf-portada-'+(matchMedia('(min-width:760px)').matches?'escritorio':'celular')+'-v1.mp4';
+  const corre=v=>!v.paused&&v.readyState>2;
+  const pon=v=>{ if(!v.getAttribute('src')){ v.muted=true; v.src=src; }
+    if(corre(v)) v.classList.add('is-viva'); else v.addEventListener('playing',()=>v.classList.add('is-viva'),{once:true});
+    const p=v.play(); if(p&&p.catch) p.catch(()=>{}); };
+  let dado=false; const resto=()=>{ if(dado) return; dado=true; vids.slice(1).forEach(pon); };
+  if(va){ pon(va); if(corre(va)) resto(); else { va.addEventListener('playing',resto,{once:true}); setTimeout(resto,4000); } }
+  /* Fuera de pantalla no gasta batería ni datos. */
+  if('IntersectionObserver' in window) new IntersectionObserver(es=>{ const a=es[0].isIntersecting;
+    vids.forEach(v=>{ if(!v.getAttribute('src')) return; if(a){ const p=v.play(); if(p&&p.catch) p.catch(()=>{}); } else v.pause(); }); },{threshold:.05}).observe(s);
+})();
 
 /* Videos de clientas: no se descargan hasta que la seccion entra en pantalla.
  *
@@ -395,7 +483,35 @@ const FOTOS_HD = new Set((
 ).split(' '));
 const hdDe=src=>{ const m=/assets\/([^/?]+)\.webp/.exec(src||''); return m&&FOTOS_HD.has(m[1])?'assets/hd/'+m[1]+'.webp?v=20261009':src; };
 
-let base=null, sel=[];
+/* Varios brazaletes por pedido (2026-11-23, pedido del propietario: una clienta
+   quiso dos Mano de Hamsa y hubo que cerrarle la venta por WhatsApp). `bases`
+   es la lista, en el orden en que se eligieron: cada uno es {id, talla} y dos
+   iguales van dos veces. Antes era un solo `base`, que cada talla nueva
+   reemplazaba. El tope es el mismo cortafuegos de _precios.js. */
+let bases=[], sel=[];
+const MAX_BRAZALETES=10;
+const basesDe=id=>bases.filter(b=>b.id===id);
+const nBase=(id,talla)=>bases.filter(b=>b.id===id&&b.talla===talla).length;
+/* Cuántos de esa talla se pueden llevar: los que haya. Sin inventario, sin tope. */
+const topeTalla=(id,talla)=>{ const m=tallasDe(id); return m&&talla?(+m[talla]>0?+m[talla]:0):Infinity; };
+/* «18», «18 y 20», «18 ×2»: las tallas elegidas de un modelo, para su botón. */
+function tallasTexto(mios){
+  const c={}; mios.forEach(b=>{ if(b.talla) c[b.talla]=(c[b.talla]||0)+1; });
+  return Object.keys(c).map(x=>x+(c[x]>1?' ×'+c[x]:'')).join(' y ');
+}
+/* Quita uno solo (el último de esa talla que se agregó). */
+function quitarBase(id,talla){
+  for(let i=bases.length-1;i>=0;i--){ if(bases[i].id===id&&bases[i].talla===talla){ bases.splice(i,1); return; } }
+}
+const firmaB=()=>bases.map(b=>b.id+'@'+(b.talla||'')).join();
+function sumarBase(id,talla){
+  if(!PU[id]||bases.length>=MAX_BRAZALETES||nBase(id,talla||null)>=topeTalla(id,talla)) return;
+  bases.push({id:id,talla:talla||null});
+  render();
+  avisoAgregado(bases.length>1?'llevas '+bases.length+' brazaletes':'');
+  track('AddToCart',{content_type:'product',content_ids:[id],
+    content_name:PU[id].n+(talla?' · talla '+talla:''),value:PU[id].p,origen:origenAdd});
+}
 /* Dijes que un kit sugiere (ver `sug=` en delEnlace) — NUNCA se agregan
    solos al carrito, solo resaltan la tarjeta para que la clienta decida. */
 let kitSug=[], kitNombre='';
@@ -454,7 +570,7 @@ function itemVit(id){
     +(marca?'<span class="vit-marca'+(fuera?'':' vit-marca--pocas')+'">'+marca+'</span>':'')
     +(f?'<img src="assets/'+f+VFOTO+'" alt="" width="96" height="96" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'">':'<span class="vit-nof"></span>')
     +'<span class="vit-n">'+escHTML(d.n)+'</span><small>'+cop(d.p)+'</small>'
-    +(fuera?'<a class="vit-add vit-avisa" href="'+escHTML(waEncargo(d.n,id))+'" target="_blank" rel="noopener">Avísame</a>'
+    +(fuera?'<button type="button" class="vit-add vit-avisa" data-avisame="'+id+'">Avísame</button>'
      :esB?'<button type="button" class="vit-add" data-vit-talla="'+id+'">Elegir talla</button>'
          +'<div class="vit-tallas tallas-row" data-para="'+id+'" hidden></div>'
          :'<button type="button" class="vit-add" data-add="'+id+'">Agregar</button>')
@@ -474,8 +590,8 @@ function dibujarVit(v,nombre){
 }
 function tallasVit(caja,id){
   const libres=tallasLibres(id)||TALLAS;
-  caja.innerHTML=TALLAS.map(t=>{ const hay=libres.indexOf(t)>=0, on=base&&base.id===id&&base.talla===t;
-    return '<button type="button" class="tbtn'+(on?' is-on':'')+'" data-talla="'+t+'" data-para="'+id+'"'
+  caja.innerHTML=TALLAS.map(t=>{ const hay=libres.indexOf(t)>=0, nb=nBase(id,t), on=nb>0;
+    return '<button type="button" class="tbtn'+(on?' is-on':'')+'" data-talla="'+t+'" data-para="'+id+'"'+(nb>1?' data-n="×'+nb+'"':'')
       +(hay?'':' aria-disabled="true"')+' aria-label="Talla '+t+' centímetros'+(hay?'':', sin unidades')+'">'+t+'</button>'; }).join('');
 }
 /* Estado de cada tarjeta de la vitrina: lo que ya va en el carrito, el tope
@@ -494,9 +610,9 @@ function estadoVit(){
       return;
     }
     if(PU[id]){
-      const on=!!(base&&base.id===id);
+      const mios=basesDe(id), on=mios.length>0, tx=tallasTexto(mios);
       it.classList.toggle('is-sel',on);
-      b.textContent=on?(base.talla?'Talla '+base.talla+' ✓':'Elegido ✓'):'Elegir talla';
+      b.textContent=on?(tx?'Talla '+tx+' ✓':'Elegido ✓'):'Elegir talla';
       const c=it.querySelector('.vit-tallas'); if(c&&!c.hidden) tallasVit(c,id);
       return;
     }
@@ -545,7 +661,7 @@ document.addEventListener('click',e=>{
        dice cuál es, para pedir la talla de su brazalete. */
     const kit=kp.closest('.kit')||document.getElementById(kp.dataset.kitIr||''), caja=kit&&kit.querySelector('.kit-tallas');
     if(kit) kit.querySelectorAll('[data-kit-piezas]').forEach(x=>x.classList.toggle('is-on',x===kp));
-    if(caja&&!(base&&base.id===b&&base.talla)){
+    if(caja&&!bases.some(x=>x.id===b&&x.talla)){
       caja.scrollIntoView({behavior:'smooth',block:'center'});
       caja.classList.remove('is-pide'); void caja.offsetWidth; caja.classList.add('is-pide');
     }
@@ -760,6 +876,102 @@ function waEncargo(nombre,id){
       '¿Me pueden avisar cuándo vuelve o pedirlo por encargo?');
 }
 
+/* ── «Avísame cuando llegue» (2026-11-28) ─────────────────────────────────
+   Al tocar una pieza agotada se abre una ventana corta: el celular, una
+   casilla de permiso SIN marcar (Ley 1581: es un permiso para avisar de esa
+   pieza, nada más) y, debajo, algo parecido que sí hay. Se guarda en
+   avisame.mjs; el mensaje de WhatsApp lo manda después otra automatización.
+   Antes lo agotado mandaba a WhatsApp («Pedir por encargo»): en Marvel hubo
+   ~130 toques sobre piezas agotadas en una semana y casi ninguno escribió.
+   El encargo por WhatsApp sigue, como enlace dentro de la ventana.
+
+   LLEGADA: cuándo vuelve lo agotado, si el propietario lo confirma. Con null
+   no se promete ninguna fecha. `ids`: a qué piezas aplica (sin ids, a todas). */
+const LLEGADA=null;
+const llegadaDe=id=>LLEGADA&&(!LLEGADA.ids||LLEGADA.ids.indexOf(id)>=0)?LLEGADA.texto:'';
+const fotoPieza=id=>'assets/'+((CAT&&CAT.fotos&&CAT.fotos[id])||id+'.webp');
+/* Algo del mismo grupo que sí se puede llevar hoy: primero lo que más se
+   parece por nombre («Iron Man» → «Casco Iron Man»), luego lo que más hay. */
+function parecidaA(id){
+  const g=CAT&&CAT.grupos?CAT.grupos[id]:null, d=CH[id];
+  if(!g||!d) return null;
+  const pal=d.n.toLowerCase().split(/[^a-záéíóúñ]+/).filter(w=>w.length>3);
+  const cand=DATA.charms.filter(x=>x.id!==id&&CAT.grupos[x.id]===g&&!agotado(x.id)&&real(x.id));
+  if(!cand.length) return null;
+  const pts=x=>pal.filter(w=>x.n.toLowerCase().indexOf(w)>=0).length;
+  return cand.sort((a,b)=>(pts(b)-pts(a))||((unidades(b.id)||0)-(unidades(a.id)||0)))[0];
+}
+function cerrarAvisame(){
+  const v=document.getElementById('avs'); if(!v) return;
+  v.classList.remove('is-on'); document.documentElement.classList.remove('avs-abierta');
+  setTimeout(()=>{ v.hidden=true; },220);
+  if(cerrarAvisame.vuelve&&cerrarAvisame.vuelve.focus) cerrarAvisame.vuelve.focus();
+}
+function abrirAvisame(id,desde){
+  const d=CH[id]||PU[id]; if(!d) return;
+  let v=document.getElementById('avs');
+  if(!v){
+    v=document.createElement('div'); v.id='avs'; v.className='avs'; v.hidden=true;
+    v.innerHTML='<div class="avs-velo" data-avs-x></div><div class="avs-hoja" role="dialog" aria-modal="true" aria-labelledby="avs-n"></div>';
+    document.body.appendChild(v);
+    v.addEventListener('click',e=>{
+      if(e.target.closest('[data-avs-x]')){ cerrarAvisame(); return; }
+      const ag=e.target.closest('[data-avs-add]');
+      if(ag){ sumarCharm(ag.dataset.avsAdd); cerrarAvisame(); }
+    });
+    document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!v.hidden) cerrarAvisame(); });
+  }
+  const llega=llegadaDe(id), par=parecidaA(id), u=par?unidades(par.id):null;
+  v.querySelector('.avs-hoja').innerHTML=
+    '<button class="avs-x" type="button" data-avs-x aria-label="Cerrar">✕</button>'
+    +'<div class="avs-pieza"><img src="'+escHTML(fotoPieza(id))+'" alt="" width="84" height="84" onerror="this.style.visibility=\'hidden\'">'
+    +'<div><span class="avs-estado">Agotado por ahora</span><b class="avs-n" id="avs-n">'+escHTML(d.n)+'</b>'
+    +(llega?'<span class="avs-llega">'+escHTML(llega)+'</span>':'')+'</div></div>'
+    +'<form class="avs-form" novalidate>'
+    +'<p class="avs-t">Te avisamos por WhatsApp apenas llegue</p>'
+    +'<label class="avs-campo" for="avs-cel">Tu celular'
+    +'<input id="avs-cel" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="17" placeholder="300 000 0000" required></label>'
+    +'<input class="avs-web" type="text" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">'
+    +'<label class="avs-permiso"><input id="avs-ok" type="checkbox">'
+    +'<span>Acepto que Zephora me escriba por WhatsApp solo para avisarme de esta pieza.</span></label>'
+    +'<p class="avs-error" role="alert" hidden></p>'
+    +'<button class="avs-btn" type="submit">Avísame</button>'
+    +'<a class="avs-encargo" data-wa="encargo" target="_blank" rel="noopener" href="'+escHTML(waEncargo(d.n))+'">o pídela por encargo por WhatsApp</a>'
+    +'</form>'
+    +'<div class="avs-listo" hidden><b>Listo.</b> Te avisamos por WhatsApp apenas llegue «'+escHTML(d.n)+'».</div>'
+    +(par?'<div class="avs-hay"><span class="avs-hay-t">Mientras tanto, sí hay</span><div class="avs-hay-f">'
+      +'<img src="'+escHTML(fotoPieza(par.id))+'" alt="" width="56" height="56" loading="lazy" onerror="this.style.visibility=\'hidden\'">'
+      +'<span><b>'+escHTML(par.n)+'</b><small>'+cop(par.p)+(u===1?' · <i>última</i>':u===2?' · <i>últimas 2</i>':'')+'</small></span>'
+      +'<button type="button" class="avs-add" data-avs-add="'+escHTML(par.id)+'">Agregar</button></div></div>':'');
+  const f=v.querySelector('.avs-form'), err=v.querySelector('.avs-error'), cel=v.querySelector('#avs-cel'), okc=v.querySelector('#avs-ok');
+  const falla=m=>{ err.textContent=m; err.hidden=false; };
+  f.addEventListener('submit',e=>{
+    e.preventDefault(); err.hidden=true;
+    let c=cel.value.replace(/\D/g,''); if(c.length===12&&c.indexOf('57')===0) c=c.slice(2);
+    if(!/^3\d{9}$/.test(c)){ falla('Escribe tu celular: 10 dígitos que empiezan por 3.'); cel.focus(); return; }
+    if(!okc.checked){ falla('Marca la casilla para que podamos escribirte.'); okc.focus(); return; }
+    const b=f.querySelector('.avs-btn'); b.disabled=true; b.textContent='Guardando…';
+    fetch('/.netlify/functions/avisame',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({id:id,celular:c,acepta:true,web:f.querySelector('.avs-web').value,pagina:location.pathname.split('/').pop()||'index.html'})})
+      .then(r=>r.json().catch(()=>({})).then(j=>({ok:r.ok,j:j})))
+      .then(r=>{
+        if(!r.ok) throw new Error((r.j&&r.j.error)||'');
+        f.hidden=true; v.querySelector('.avs-listo').hidden=false;
+      })
+      .catch(x=>{ b.disabled=false; b.textContent='Avísame';
+        falla(x&&x.message?x.message:'No pudimos guardarlo. Intenta de nuevo o escríbenos por WhatsApp.'); });
+  });
+  cerrarAvisame.vuelve=desde||null;
+  v.hidden=false; void v.offsetWidth; v.classList.add('is-on');
+  document.documentElement.classList.add('avs-abierta');
+  setTimeout(()=>{ try{ cel.focus({preventScroll:true}); }catch(_){ } },260);
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-avisame]'); if(!a) return;
+  e.preventDefault(); e.stopPropagation();
+  abrirAvisame(a.dataset.avisame,a);
+},true);
+
 /* Etiqueta de disponibilidad. Solo dice "últimas unidades" cuando de verdad
    quedan 1 o 2: no se inventa urgencia donde no la hay. */
 function etiquetaStock(p,id){
@@ -884,7 +1096,9 @@ function pintarTallas(p,id){
     b.textContent=t;
     b.dataset.talla=t; b.dataset.para=id;
     if(!hay){ b.setAttribute('aria-disabled','true'); b.title='Talla '+t+' cm sin unidades'; }
-    if(base&&base.id===id&&base.talla===t) b.classList.add('is-on');
+    const nb=nBase(id,t);
+    if(nb) b.classList.add('is-on');
+    if(nb>1) b.dataset.n='×'+nb;
     b.setAttribute('aria-label','Talla '+t+' centímetros'+(hay?'':', sin unidades'));
     fila.appendChild(b);
   });
@@ -927,7 +1141,7 @@ function pintarTarjetas(){
     if(p.classList.contains('pc--anillo')){ pintarAnillo(p); return; }
     const esBrazalete=p.classList.contains('pc--b');
     const veces=sel.filter(x=>x===id).length;
-    const on=(base&&base.id===id)||veces>0;
+    const on=bases.some(x=>x.id===id)||veces>0;
     const sinStock=agotado(id);
     p.classList.toggle('is-sel',on);
     p.classList.toggle('is-out',sinStock);
@@ -941,18 +1155,22 @@ function pintarTarjetas(){
     if(sinStock){
       b.setAttribute('aria-disabled','true');
       b.textContent=fueraTxt(id);
+      /* Antes: enlace «Pedir por encargo» a WhatsApp. Ahora abre la ventana
+         de «Avísame», que guarda el celular con permiso (el encargo por
+         WhatsApp sigue dentro de la ventana). */
       if(!enc){
-        enc=document.createElement('a');
-        enc.className='pc-encargo'; enc.dataset.wa='encargo';
+        enc=document.createElement('button');
+        enc.type='button'; enc.className='pc-encargo';
+        enc.textContent='Avísame cuando llegue';
         pie.appendChild(enc);
       }
-      enc.textContent=pronto(id)?'Avísame cuando llegue':'Pedir por encargo';
-      enc.href=waEncargo((esBrazalete?PU[id]:CH[id]).n,id);
+      enc.dataset.avisame=id;
     }else{
       b.removeAttribute('aria-disabled');
       if(enc) enc.remove();
       if(esBrazalete){
-        b.textContent=on?('Elegido ✓'+(base.talla?' · '+base.talla:'')):'Elegir';
+        const tx=tallasTexto(basesDe(id));
+        b.textContent=on?('Elegido ✓'+(tx?' · '+tx:'')):'Elegir';
       }else{
         const lleno=veces>=tope(id);
         b.textContent=on?('Agregado'+(veces>1?' ×'+veces:'')):'Agregar';
@@ -1466,17 +1684,37 @@ $('#fx-add').addEventListener('click',()=>{
 function render(){
   const body=$('#sheet-body');
   body.innerHTML='';
-  if(!base&&!sel.length){
+  if(!bases.length&&!sel.length){
     body.innerHTML='<p class="s-empty">Aún no has elegido nada.<br>Toca "Elegir" en un brazalete o "Agregar" en un charm.</p>';
   }else{
     /* Las unidades que salen gratis van en su propia línea, con el precio
        tachado y «GRATIS»: si de tres Stitch uno es gratis, se ven «Stitch ×2»
        a precio normal y «Stitch» gratis, no un ×3 con un descuento sin dueño. */
     const libres={};
-    gratisDe(sel,base&&base.id,precioPieza).forEach(x=>libres[x.id]=(libres[x.id]||0)+1);
-    if(base) body.appendChild(fila(base.id,PU[base.id].n.replace(/^Pulsera /,''),
-      'Brazalete · Baño de plata'+(base.talla?' · Talla '+base.talla+' cm':''),
-      PU[base.id].p,()=>{base=null;render()},!!libres[base.id]));
+    const kB=b=>b.id+'|'+(b.talla||'');
+    gratisDe(sel,bases,precioPieza).forEach(x=>{ const k=x.b?kB(x):x.id; libres[k]=(libres[k]||0)+1; });
+    /* Los brazaletes: un renglón por cada uno, agrupados por modelo y talla en
+       el orden en que se eligieron; los que salen gratis, al final de su
+       grupo. La ✕ quita uno solo. En el último renglón del grupo, un enlace
+       para llevar otro igual mientras queden unidades de esa talla. */
+    const grupos=[];
+    bases.forEach(b=>{ let g=grupos.find(x=>x.k===kB(b));
+      if(!g){ g={k:kB(b),id:b.id,talla:b.talla,n:0}; grupos.push(g); } g.n++; });
+    grupos.forEach(g=>{
+      const gr=libres[g.k]||0;
+      for(let i=0;i<g.n;i++){
+        const r=fila(g.id,PU[g.id].n.replace(/^Pulsera /,''),
+          'Brazalete · Baño de plata'+(g.talla?' · Talla '+g.talla+' cm':''),
+          PU[g.id].p,()=>{quitarBase(g.id,g.talla);render()},i>=g.n-gr);
+        if(i===g.n-1&&g.talla&&g.n<topeTalla(g.id,g.talla)&&bases.length<MAX_BRAZALETES){
+          const m=document.createElement('button'); m.type='button'; m.className='srow-mas';
+          m.textContent='+ Llevar otro igual';
+          m.onclick=()=>sumarBase(g.id,g.talla);
+          r.querySelector('.srow-n').appendChild(m);
+        }
+        body.appendChild(r);
+      }
+    });
     const cont={};
     sel.forEach(id=>cont[id]=(cont[id]||0)+1);
     Object.entries(cont).forEach(([id,n])=>{
@@ -1489,9 +1727,9 @@ function render(){
 
   const nC=sel.length;
   const brutoC=sel.reduce((s,id)=>s+CH[id].p,0);
-  const brutoB=base?PU[base.id].p:0;
-  const piezas=nC+(base?1:0);
-  const gratisLista=gratisDe(sel,base&&base.id,precioPieza);
+  const brutoB=bases.reduce((s,b)=>s+PU[b.id].p,0);
+  const piezas=nC+bases.length;
+  const gratisLista=gratisDe(sel,bases,precioPieza);
   const nGratis=gratisLista.length;
   const desc=gratisLista.reduce((s,x)=>s+x.p,0);
   /* El umbral de envío gratis se mide sobre la mercancía, no sobre el total:
@@ -1508,10 +1746,10 @@ function render(){
   const envio=(subtotal<=0||libre)?0:ENVIO[pago];
   const total=subtotal+envio;
 
-  $('#l-b').textContent=base
-    ? PU[base.id].n.replace(/^Pulsera /,'Brazalete ')+(base.talla?' · '+base.talla+' cm':'')
-    : 'Brazalete';
-  $('#v-b').textContent=base?cop(brutoB):'—';
+  $('#l-b').textContent=!bases.length ? 'Brazalete'
+    : bases.length>1 ? bases.length+' brazaletes'
+    : PU[bases[0].id].n.replace(/^Pulsera /,'Brazalete ')+(bases[0].talla?' · '+bases[0].talla+' cm':'');
+  $('#v-b').textContent=bases.length?cop(brutoB):'—';
   $('#l-c').textContent=nC?(nC+(nC===1?' charm':' charms')):'Charms';
   $('#v-c').textContent=nC?cop(brutoC):'—';
   $('#row-save').hidden=ahorro<=0;
@@ -1519,6 +1757,13 @@ function render(){
   $('#v-save').textContent='− '+cop(ahorro);
   $('#v-tot').textContent=cop(total);
   pintarCuotasAddi(total);
+  /* Lo que se ahorra por la promo, pegado al total: el total solo asustaba
+     (2026-11-22). Solo la pieza gratis; el descuento de temporada ya se ve
+     tachado en cada pieza. */
+  retoquesDePago();
+  const ta=document.getElementById('tot-ahorro');
+  if(ta){ ta.hidden=ahorro<=0;
+    if(ahorro>0) ta.innerHTML='Te ahorras <b>'+cop(ahorro)+'</b> · '+nGratis+(nGratis===1?' pieza gratis':' piezas gratis'); }
 
   const ship=$('#v-ship'), nota=$('#ship-note'), barra=$('#ship-bar');
   /* La barra de progreso solo tiene sentido mientras haya un umbral que
@@ -1564,13 +1809,12 @@ function render(){
   $('#hoja-dto-caja').hidden=!piezas;
   if(piezas){
     const t=tramoPromo(piezas), faltan=t.fin-piezas;
-    let h='';
-    for(let n=t.ini+1;n<=t.fin;n++){
-      const cls=[n<=piezas?'is-on':'', n===t.fin?'is-free':''].join(' ').trim();
-      h+='<li'+(cls?' class="'+cls+'"':'')+'>'+(n===t.fin?'GRATIS':n)+'</li>';
-    }
-    dto.innerHTML=h;
-    dto.style.setProperty('--n',t.fin-t.ini);
+    /* Desde el 2026-11-22 son las seis casillas de la escalera (antes, una
+       barrita por pieza del tramo): se ve de una vez hasta dónde llega la promo. */
+    dto.innerHTML=escCasillas({gratis:gratisLista},'li');
+    dto.classList.add('hoja-dto--esc');
+    dto.style.setProperty('--n',6);
+    const dt=document.querySelector('#hoja-dto-caja .hoja-dto-t'); if(dt) dt.textContent='Arma tu set · hasta 2 piezas GRATIS';
     dto.classList.toggle('is-max',t.completo);
     dn.classList.toggle('is-max',t.completo);
     dn.hidden=false;
@@ -1605,6 +1849,12 @@ function render(){
   pintarTarjetas();
   pintarLetras();
   estadoVit();
+  const estPromo={piezas:piezas,nGratis:nGratis,total:total,ahorro:desc,gratis:gratisLista};
+  pintarKitCampana(estPromo);
+  pintarBannerBF();
+  pintarEscaleraPortada(estPromo);
+  pintarEscaleraProducto(estPromo);
+  pintarEscalerasSimples(estPromo);
 
   /* Lo que falta para el envío gratis, en la barra fija. Dentro de la hoja ya
      estaba, pero solo lo veía quien abría el detalle: el resto armaba sin
@@ -1613,9 +1863,12 @@ function render(){
   /* La promo manda sobre el envío en la barra fija: el envío gratis ya se dice
      en el banner y en la hoja, y «1 más y es GRATIS» es lo que hace sumar una. */
   const unaMas=piezas&&tramoPromo(piezas).fin-piezas===1&&!tramoPromo(piezas).completo;
+  /* «Tienes N piezas» + «Ir a pagar» (2026-11-22): con «N piezas» y «Comprar»
+     se agregaba ~150 veces y se tocaba «Comprar» 2. */
   $('#dock-n').textContent = piezas
-    ? piezas+(piezas===1?' pieza':' piezas')
-      +(unaMas?' · ¡1 más y es GRATIS!'
+    /* Con «1 más» va sin «Tienes»: a 375 px se cortaba en «…es GR…». */
+    ? (unaMas?'':'Tienes ')+piezas+(piezas===1?' pieza':' piezas')
+      +(unaMas?' · ¡1 más GRATIS!'
         :nGratis?' · '+nGratis+' GRATIS'
         :libre?' · envío gratis'
         :(subtotal>0&&falta>0?' · '+cop(falta)+' para envío gratis':''))
@@ -1632,7 +1885,10 @@ function render(){
   /* Con la selección vacía el botón no puede decir «Comprar»: en Clarity las
      clientas lo tocaban con $0 y en kits.html no hacía nada (2026-11-20). Dice
      qué hacer y lleva ahí (ver destinoVacio). */
-  $('#dock-send').textContent=ppVacio?(PU[pp]||ANI[pp]?'Elegir talla':'Agregar'):(piezas?'Comprar':'Elige tu primera pieza');
+  $('#dock-send').textContent=ppVacio?(PU[pp]||ANI[pp]?'Elegir talla':'Agregar'):(piezas?'Ir a pagar':'Elige tu primera pieza');
+  /* El rótulo de «Ver detalle» pasa a «Ver pedido» y queda como enlace junto
+     al total (tienda.css, «Barra: el paso al pago»). */
+  const dv=$('#dock-open'); if(dv&&dv.firstChild&&dv.firstChild.nodeType===3) dv.firstChild.textContent='Ver pedido ';
   document.body.classList.toggle('sel-vacia',!piezas);
 
   const dbar=$('#dock-bar');
@@ -1749,9 +2005,9 @@ $('#sug-tira').addEventListener('click',e=>{
    es donde la promo ya está activa; seguir empujando sería pedir por pedir. */
 function pintarCross(piezas){
   const xs=$('#xs'), primera=PROMO.tramos[0][0];
-  if(xsFuera||!base||piezas>=primera){ xs.hidden=true; return; }
+  if(xsFuera||!bases.length||piezas>=primera){ xs.hidden=true; return; }
   const faltan=primera-piezas;
-  $('#xs-tx').innerHTML='Tu brazalete ya está. Suma <b>'+faltan+(faltan===1?' pieza más':' piezas más')
+  $('#xs-tx').innerHTML=(bases.length>1?'Tus brazaletes ya están':'Tu brazalete ya está')+'. Suma <b>'+faltan+(faltan===1?' pieza más':' piezas más')
     +'</b> y la de menor valor te sale <b>GRATIS</b>.';
   xs.hidden=false;
 }
@@ -1805,11 +2061,14 @@ const MAX_CHARMS=60;
    justo «se me borraron las joyas». */
 let tocado=false;
 function guardar(){
-  if(base||sel.length) tocado=true;   /* desde que hay algo, se persiste todo */
+  if(bases.length||sel.length) tocado=true;   /* desde que hay algo, se persiste todo */
   if(!tocado) return;                 /* incluido el vaciado deliberado */
   try{
     localStorage.setItem(LLAVE,JSON.stringify({
-      v:1, base:base, charms:sel,
+      /* `bases` es la lista; `base` —el primero— se sigue escribiendo para un
+         checkout.html que el navegador tenga guardado de antes del 2026-11-23:
+         lee solo ese campo y vería el carrito sin brazalete. */
+      v:1, base:bases[0]||null, bases:bases, charms:sel,
       /* Siempre false. El Empaque Premium se retiró el 2026-09-13 y este
          campo se mantiene para pisar lo que quedó guardado de antes: un
          carrito de ayer trae empaque:true y, sin interfaz que lo muestre,
@@ -1841,16 +2100,16 @@ function delEnlace(){
   try{ q=new URLSearchParams(location.search); }catch(_){ return false; }
   var p=q.get('p');
   if(!p) return false;
-  var b=null, s=[];
+  var bs=[], s=[];
   p.split(',').forEach(function(trozo){
     var t=trozo.trim(); if(!t) return;
     var m=t.match(/^([a-z0-9-]+)(?:([*@])([0-9]{1,2}))?$/);
     if(!m) return;
     var id=m[1], op=m[2], valor=m[3];
     if(PU[id]){
-      /* Un solo brazalete por pedido, igual que armando a mano. Gana el primero. */
-      if(b) return;
-      b={id:id,talla:(op==='@'&&/^(17|18|19|20|21)$/.test(valor))?valor:null};
+      /* Varios brazaletes: cada trozo es uno; dos iguales, dos trozos
+         (2026-11-23; antes ganaba el primero y los demás se perdían). */
+      if(bs.length<MAX_BRAZALETES) bs.push({id:id,talla:(op==='@'&&/^(17|18|19|20|21)$/.test(valor))?valor:null});
       return;
     }
     /* Una talla en un charm es un enlace mal armado: no se adivina. */
@@ -1858,8 +2117,8 @@ function delEnlace(){
     var n=op==='*'?(parseInt(valor,10)||1):1;
     for(var i=0;i<n&&s.length<MAX_CHARMS;i++) s.push(id);
   });
-  if(!b&&!s.length) return false;
-  base=b; sel=s; tocado=true;
+  if(!bs.length&&!s.length) return false;
+  bases=bs; sel=s; tocado=true;
   /* El parámetro «e» (empaque) se ignora desde que se retiró el Premium.
      Los correos de recuperación enviados antes siguen trayéndolo. */
   if(q.get('pago')==='contraentrega'){
@@ -1912,11 +2171,13 @@ function recuperar(){
   let d=null;
   try{ d=JSON.parse(localStorage.getItem(LLAVE)||'null'); }catch(_){ return; }
   if(!d||d.v!==1) return;
-  if(d.base||(Array.isArray(d.charms)&&d.charms.length)) tocado=true;
+  /* `bases` si el carrito es de ahora; `base` (uno solo) si es de antes del 2026-11-23. */
+  const guardadas=Array.isArray(d.bases)?d.bases:(d.base?[d.base]:[]);
+  if(guardadas.length||(Array.isArray(d.charms)&&d.charms.length)) tocado=true;
   /* Una semana. Más allá, los precios y el inventario ya no son los mismos y
      devolver un carrito viejo promete algo que puede no existir. */
   if(!d.cuando||Date.now()-d.cuando>7*24*3600*1000) return;
-  if(d.base&&d.base.id&&PU[d.base.id]) base={id:d.base.id,talla:d.base.talla||null};
+  bases=guardadas.filter(b=>b&&b.id&&PU[b.id]).slice(0,MAX_BRAZALETES).map(b=>({id:b.id,talla:b.talla||null}));
   if(Array.isArray(d.charms)) sel=d.charms.filter(id=>CH[id]);
   if(d.pago==='contraentrega'){
     const b=document.querySelector('.pbtn[data-pago="contraentrega"]');
@@ -1948,7 +2209,7 @@ function destinoVacio(){
   return null;
 }
 function comprar(){
-  if(!base&&!sel.length){
+  if(!bases.length&&!sel.length){
     /* En una página de producto la barra dice «Agregar»: agrega la pieza (o
        pide la talla del brazalete) en vez de mandar a otra sección. */
     const pp=document.body.dataset.producto;
@@ -2004,7 +2265,7 @@ document.addEventListener('click',e=>{
   const a=e.target.closest&&e.target.closest('[data-addi-checkout],[data-siste-checkout]');
   if(!a) return;
   e.preventDefault();
-  if(!base&&!sel.length){ comprar(); return; }
+  if(!bases.length&&!sel.length){ comprar(); return; }
   const antes=pago;
   tocado=true; pago=a.hasAttribute('data-siste-checkout')?'sistecredito':'addi'; guardar(); pago=antes;
   location.href='checkout.html';
@@ -2059,7 +2320,7 @@ document.addEventListener('click',e=>{
     :t.closest('.vit, .vit-it, .sug, .sug-c')?'vitrina'
     :t.closest('#dock')?'barra'
     :t.closest('.pc--pp, .pp-compra')?'pagina-pieza'
-    :t.closest('.kp, [data-kit]')?'kit'
+    :t.closest('.kp, [data-kit], #cp-kit')?'kit'
     :t.closest('.pc')?'grilla'
     :'otro';
 },true);
@@ -2067,15 +2328,262 @@ document.addEventListener('click',e=>{
 /* «Agregado · Ir a pagar»: hasta el 2026-11-20 tocar «Agregar» no daba más
    señal que un número en la barra de abajo. El botón lleva al pago por el
    mismo camino que «Comprar» (comprar()). */
-function avisoAgregado(){
-  avisoCorto('');
-  const a=document.getElementById('aviso-corto');
-  a.innerHTML='<span>✓ Agregado</span> · <button type="button" class="aviso-ir" data-ir-pagar>Ir a pagar</button>';
+function avisoAgregado(nota){
+  /* Sin «Ir a pagar» (propietario, 2026-11-25: «¿no se siente el cliente
+     acosado?»). El botón grande de la barra ya lo dice, y en Clarity el del
+     aviso se tocó 2 veces en ~550 «Agregar». El aviso queda para cuando trae
+     una noticia: al completar un tramo de la promo, que ya tiene una pieza
+     gratis. */
+  const n=sel.length+bases.length, tramo=PROMO.tramos.find(x=>x[0]===n);
+  if(!nota&&tramo) nota='ya tienes '+(tramo[1]===1?'1 pieza':tramo[1]+' piezas')+' GRATIS';
+  /* En una grilla, sin noticia no hace falta: el botón pasa a «Agregado», la
+     tarjeta se marca y la barra sube la cuenta. En la ficha, las sugerencias
+     y los kits no hay otra señal tan clara, y ahí se conserva. */
+  if(!nota&&origenAdd==='grilla'){
+    const a=document.getElementById('aviso-corto');
+    if(a){ a.textContent=''; a.classList.remove('is-on'); clearTimeout(avisoCorto.t); }
+    return;
+  }
+  avisoCorto('✓ Agregado'+(nota?' · '+nota:''),2600);
 }
 document.addEventListener('click',e=>{
   if(!e.target.closest||!e.target.closest('[data-ir-pagar]')) return;
   e.preventDefault(); comprar();
 });
+
+/* ── El kit de la campaña, en el primer pantallazo (2026-11-22) ──
+ *
+ * Clarity, 291 visitas a campana-marvel.html: el 37 % se iba después de los
+ * destacados y solo el 42 % llegaba al combo (#combo), que es donde está la
+ * promo. La tarjeta #cp-kit sube la oferta arriba: brazalete + 3 charms, una
+ * gratis, el total y un botón que lo arma. La escribe gen_colecciones.py con
+ * los precios del último despliegue y aquí se repinta con los de hoy y con las
+ * existencias en vivo: los tres primeros charms de data-charms que haya. Sin
+ * brazalete o sin tres charms disponibles, no se muestra.
+ *
+ * `var` y no `let`: render() corre antes de que esta línea se ejecute. */
+/* ── «Más ›» en las filas de filtros (propietario, 2026-11-22) ──
+ * Las filas de filtros se deslizan de lado, pero sin barra a la vista nada lo
+ * decía: quien no arrastraba se quedaba con los cuatro primeros. Mientras
+ * queden filtros a la derecha, un botón «Más ›» pegado al borde lo avisa y, al
+ * tocarlo, corre la fila. Al llegar al final se esconde. No lleva la clase
+ * .fbtn: los manejadores de los filtros lo ignoran. */
+document.querySelectorAll('.filters').forEach(f=>{
+  const b=document.createElement('button');
+  b.type='button'; b.className='filters-mas'; b.setAttribute('aria-label','Ver más filtros');
+  b.innerHTML='Más <span aria-hidden="true">›</span>';
+  f.appendChild(b);
+  const ver=()=>{ b.hidden=f.scrollWidth-b.offsetWidth<=f.clientWidth+4||f.scrollLeft+f.clientWidth>=f.scrollWidth-b.offsetWidth-12; };
+  b.addEventListener('click',e=>{ e.stopPropagation(); f.scrollBy({left:Math.round(f.clientWidth*.7),behavior:'smooth'}); });
+  f.addEventListener('scroll',ver,{passive:true});
+  window.addEventListener('resize',ver);
+  ver(); setTimeout(ver,600);
+});
+
+/* Las casillas vacías de la escalera también llevan a elegir (propietario,
+   2026-11-22): quien toca una por curiosidad llega a los charms. En la
+   portada, a #charms; en una página de campaña, a sus destacados. */
+document.addEventListener('click',e=>{
+  const c=e.target.closest&&e.target.closest('.cpk-s .cpk-c:not(.on)'); if(!c) return;
+  const d=c.closest('#promo-esc')?document.getElementById('charms'):c.closest('#cp-kit')?document.getElementById('destacadas')
+    :c.closest('[data-esc-simple]')?(document.getElementById('destacadas')||document.getElementById('piezas')||document.querySelector('.mv')):null;
+  if(d) d.scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+/* ── La escalera general (portada y carrito, 2026-11-22) ──
+ * La misma idea del kit de campaña, sin brazalete fijo: seis casillas, la
+ * cuarta y la sexta son las gratis. Las piezas que la promo regala de verdad
+ * (las de menor valor, `est.gratis`) van en esas dos casillas; las demás, en
+ * el orden en que se agregaron. `tag` es 'span' o 'li' (el carrito usa <ol>). */
+function escCasillas(est,tag,fantasma){
+  const todas=sel.slice(); bases.forEach(b=>todas.push(b.id));
+  const gl=est.gratis.map(x=>x.id), pagas=[], libres=[];
+  todas.forEach(id=>{ const j=gl.indexOf(id); if(j>=0){ gl.splice(j,1); libres.push(id); } else pagas.push(id); });
+  const orden=[pagas[0],pagas[1],pagas[2],libres[0],pagas[3],libres[1]];
+  /* `fantasma` (página de producto): la pieza que se está viendo, a medio
+     tono en la primera casilla libre, para que se vea a dónde llega con ella. */
+  const iF=fantasma?orden.findIndex(x=>!x):-1;
+  return orden.map((id,i)=>{
+    const regalo=i===3||i===5;
+    if(i===iF) return '<'+tag+' class="cpk-c on cpk-c--esta"><img src="'+fantasma+'" alt="" width="440" height="440" decoding="async"><i>ESTA</i></'+tag+'>';
+    if(id) return '<'+tag+' class="cpk-c on'+(regalo?' free':'')+'"><img src="'+imgDe(id)+'" alt="" width="440" height="440" decoding="async">'+(regalo?'<i>GRATIS</i>':'')+'</'+tag+'>';
+    return regalo?'<'+tag+' class="cpk-c free"><b>GRATIS</b>'+(i===3?'la 4.ª':'la 6.ª')+'</'+tag+'>':'<'+tag+' class="cpk-c"><b>+</b>Pieza</'+tag+'>';
+  }).join('');
+}
+function escMensaje(est){
+  const n=est.piezas, pz=x=>x+(x===1?' pieza':' piezas');
+  if(!n) return 'Con 4 piezas, <b>1 te sale GRATIS</b>.<br>Con 6, <b>2 GRATIS</b>.';
+  if(n<3) return 'Llevas '+pz(n)+'. Te faltan <b>'+pz(4-n)+'</b><br>y <b>una te sale GRATIS</b>';
+  if(n===3) return 'Llevas 3 piezas. Agrega 1 más<br>y <b>te sale GRATIS</b>';
+  if(n===4) return '¡1 pieza GRATIS! Vas en <strong>'+cop(est.total)+'</strong>.<br>Agrega 2 piezas más: <b>pagas 1 y la otra es GRATIS</b>';
+  if(n===5) return 'Vas en <strong>'+cop(est.total)+'</strong>, con 1 pieza GRATIS.<br>Agrega 1 más y <b>también te sale GRATIS</b>';
+  return '¡Completo! '+n+' piezas por <strong>'+cop(est.total)+'</strong><br><b>'+est.nGratis+' GRATIS · ahorras '+cop(est.ahorro)+'</b>';
+}
+/* En la página de una pieza (propietario, 2026-11-22): la caja de texto de la
+   promo junto al precio pasa a ser la escalera compacta, con ESTA pieza ya
+   puesta a medio tono. Se arma aquí, sobre la caja que trae el HTML, para no
+   regenerar las páginas de producto; sin JavaScript queda el texto de siempre.
+   No dice cuál pieza sale gratis: eso depende del precio de las demás. */
+var escPpFirma='';
+function pintarEscaleraProducto(est){
+  const pp=document.body.dataset.producto, c=pp&&document.querySelector('#pp-compra .promo-caja'); if(!c) return;
+  const enCarrito=sel.indexOf(pp)>=0||sel.some(id=>id.indexOf(pp+'-t')===0)||bases.some(b=>b.id===pp);
+  const ver=!enCarrito&&est.piezas<6&&!agotado(pp);
+  /* !!CAT: las fotos de piezas sin tarjeta en la página salen del catálogo, que
+     llega después; sin esto la caja se quedaba con <img src=""> rotas. */
+  const firma=[sel.join(),firmaB(),ver,!!CAT].join('|');
+  if(firma===escPpFirma) return; escPpFirma=firma;
+  const og=document.querySelector('meta[property="og:image"]');
+  const foto=ver?(imgDe(pp)||(og&&og.content)||''):'';
+  const con=est.piezas+1;
+  const m=!(ver&&foto)?escMensaje(est).replace('<br>',' ')
+    :con===1?'Con esta empiezas tu set: con 4 piezas, <b>1 te sale GRATIS</b>'
+    :con===2?'Con esta llevas 2. Te faltan <b>2</b> y <b>una te sale GRATIS</b>'
+    :con===3?'Con esta llevas 3. <b>¡1 más y te sale GRATIS!</b>'
+    :con===4?'Con esta llevas 4: <b>una te sale GRATIS</b>'
+    :con===5?'Con esta llevas 5. <b>¡1 más y otra te sale GRATIS!</b>'
+    :'Con esta llevas 6: <b>2 te salen GRATIS</b>';
+  c.classList.add('promo-esc','promo-esc--pp');
+  c.innerHTML='<p class="promo-caja-t">✨ Hasta <b>2 piezas GRATIS</b> · la de menor valor</p>'
+    +'<div class="cpk-s" aria-hidden="true">'+escCasillas(est,'span',foto)+'</div>'
+    +'<p class="cpk-m" aria-live="polite">'+m+'</p>';
+}
+/* La compacta de colecciones y campañas sin brazalete fijo ([data-esc-simple],
+   la escribe gen_colecciones.py): casillas y una línea, sin botón. */
+var escSimpleFirma='';
+function pintarEscalerasSimples(est){
+  const cajas=document.querySelectorAll('[data-esc-simple]'); if(!cajas.length) return;
+  const firma=[sel.join(),firmaB(),est.total,!!CAT].join('|');
+  if(firma===escSimpleFirma) return; escSimpleFirma=firma;
+  cajas.forEach(c=>{
+    c.querySelector('.cpk-s').innerHTML=escCasillas(est,'span');
+    c.querySelector('.cpk-m').innerHTML=escMensaje(est).replace('<br>',' ');
+  });
+}
+/* En la portada reemplaza el párrafo de «Promoción activa» (#promo-esc). */
+var escFirma='';
+function pintarEscaleraPortada(est){
+  const k=document.getElementById('promo-esc'); if(!k) return;
+  const firma=[sel.join(),firmaB(),est.total,est.ahorro,!!CAT].join('|');
+  if(firma===escFirma) return; escFirma=firma;
+  k.querySelector('.cpk-s').innerHTML=escCasillas(est,'span');
+  k.querySelector('.cpk-m').innerHTML=escMensaje(est);
+  const b=k.querySelector('.cpk-b'), listo=est.piezas>=4;
+  b.textContent=listo?'Ir a pagar':(est.piezas?'Seguir eligiendo':'Elegir mis piezas');
+  b.classList.toggle('cpk-b--sec',!listo);
+  if(listo) b.setAttribute('data-ir-pagar',''); else b.removeAttribute('data-ir-pagar');
+}
+
+var kitcTalla=false, kitcFirma='', kitcEst=null;
+function kitcCharms(k){
+  const l=(k.dataset.charms||'').split(',').filter(id=>CH[id]&&!agotado(id));
+  return l.length>=3?l.slice(0,3):null;
+}
+/* «Escalera de regalos» (propietario, 2026-11-22): la tarjeta deja de ser un
+   kit ya armado y pasa a ser seis casillas que se llenan con lo que ella
+   agrega. La cuarta es el brazalete y la sexta un charm: las dos piezas gratis
+   de la promo (4 piezas, 1 gratis; 6 piezas, 2 gratis), que antes solo se
+   decía en un párrafo más abajo. El mensaje dice cuánto falta para el
+   siguiente regalo con los números del carrito (render() se los pasa en
+   `est`), no con cuentas propias. «Gratis» va en la casilla del brazalete solo
+   si de verdad es la pieza que la promo regala (la de menor valor). */
+function pintarKitCampana(est){
+  const k=document.getElementById('cp-kit'); if(!k) return;
+  if(est) kitcEst=est;
+  est=kitcEst||{piezas:0,nGratis:0,total:0,ahorro:0,gratis:[]};
+  const b=k.dataset.base, cs=PU[b]&&!agotado(b)?kitcCharms(k):null;
+  const B=bases.length>0, b0=bases[0]||null, c=sel.length, n=est.piezas;
+  /* Sin brazalete que regalar, o sin charms con qué completar, no promete nada. */
+  if(!PU[b]||(!B&&agotado(b))||(!cs&&c<3)){ k.hidden=true; kitcFirma=''; return; }
+  const libres=tallasLibres(b)||TALLAS;
+  const firma=[sel.join(),firmaB(),n,est.nGratis,est.total,est.ahorro,kitcTalla,libres.join(),(cs||[]).join(),!!CAT].join('|');
+  if(firma===kitcFirma&&!k.hidden) return;
+  kitcFirma=firma;
+  const cuenta=(ids,bb)=>ids.reduce((s,id)=>s+precioPieza(id),0)+(bb?precioPieza(bb):0)
+    -gratisDe(ids,bb?[{id:bb,talla:null}]:[],precioPieza).reduce((s,x)=>s+x.p,0);
+  /* ¿Agregar el brazalete ahora no sube el total? Entonces ya se lo ganó. */
+  const baseGratis=!B&&c>=3&&cuenta(sel,b)===cuenta(sel,null);
+  const bzGratis=B&&est.gratis.some(x=>x.b&&x.id===b0.id);
+  const foto=id=>'<img src="'+imgDe(id)+'" alt="" width="440" height="440" decoding="async">';
+  const casilla=i=>{
+    const regalo=i===4;
+    if(sel[i]) return '<span class="cpk-c on'+(regalo&&est.nGratis>=2?' free':'')+'">'+foto(sel[i])+(regalo&&est.nGratis>=2?'<i>GRATIS</i>':'')+'</span>';
+    return regalo?'<span class="cpk-c free"><b>GRATIS</b>Charm</span>':'<span class="cpk-c"><b>+</b>Charm</span>';
+  };
+  const casB=B?'<span class="cpk-c on'+(bzGratis?' free':'')+'">'+foto(b0.id)+(bzGratis?'<i>GRATIS</i>':'')+'</span>'
+    :'<span class="cpk-c free"><b>GRATIS</b>Brazalete</span>';
+  const pl=(x,s,pp)=>x+' '+(x===1?s:pp), faltan=x=>'Te falta'+(x===1?'':'n')+' <b>'+pl(x,'charm','charms')+'</b>';
+  let m;
+  if(!n) m='Con 3 charms, el <b>brazalete te sale GRATIS</b>.<br>Con 5, <b>otro charm GRATIS</b>.';
+  else if(!B&&c<3) m='Llevas '+c+'. '+faltan(3-c)+'<br>y el <b>brazalete te sale GRATIS</b>';
+  else if(baseGratis) m='¡Ya lo ganaste! Elige la talla de tu brazalete:<br><b>te sale GRATIS</b>';
+  else if(n<4) m='Llevas '+pl(n,'pieza','piezas')+'. '+faltan(4-n)+'<br>y <b>'+(B?'el brazalete':'una')+' te sale GRATIS</b>';
+  else if(n===4) m=(bzGratis?'¡Brazalete GRATIS!':'¡1 pieza GRATIS!')+' Vas en <strong>'+cop(est.total)+'</strong>.<br>Agrega 2 piezas más: <b>pagas 1 y la otra es GRATIS</b>';
+  else if(n===5) m='Vas en <strong>'+cop(est.total)+'</strong>, con 1 pieza GRATIS.<br>Agrega 1 más y <b>también te sale GRATIS</b>';
+  else m='¡Completo! '+n+' piezas por <strong>'+cop(est.total)+'</strong><br><b>'+est.nGratis+' GRATIS · ahorras '+cop(est.ahorro)+'</b>';
+  const listo=B&&c>=3, pideTalla=!B&&c>=3;
+  k.innerHTML='<div class="cpk-tx"><span class="cpk-e">Arma tu kit · hasta 2 piezas GRATIS</span>'
+    +'<b class="cpk-n">Tú eliges los charms, nosotros regalamos</b></div>'
+    +'<div class="cpk-s" aria-hidden="true">'+casilla(0)+casilla(1)+casilla(2)+casB+casilla(3)+casilla(4)+'</div>'
+    +'<p class="cpk-m" aria-live="polite">'+m+'</p>'
+    +(kitcTalla&&!B
+      ?'<div class="cpk-t"><p>¿Qué talla es tu brazalete? <small>Tu muñeca + 2 cm</small></p><div class="cpk-tr">'
+        +TALLAS.map(x=>'<button type="button" class="tbtn" data-kitc-talla="'+x+'"'
+          +(libres.indexOf(x)<0?' aria-disabled="true" aria-label="Talla '+x+' centímetros, sin unidades"':' aria-label="Talla '+x+' centímetros"')+'>'+x+'</button>').join('')
+        +'</div><p class="cpk-nota">'+(c>=3?'Va con los charms que elegiste.':'Lo completamos con '+pl(3-c,'charm','charms')+'; los cambias cuando quieras.')+'</p></div>'
+      :'<button type="button" class="btn btn--pagar cpk-b'+(listo||pideTalla?'':' cpk-b--sec')+'" data-kitc-armar>'
+        +(listo?'Ir a pagar':pideTalla?'Elegir talla e ir a pagar':'Elegir por mí')+'</button>');
+  k.hidden=false;
+}
+document.addEventListener('click',e=>{
+  const k=e.target.closest&&e.target.closest('#cp-kit'); if(!k) return;
+  const b=k.dataset.base;
+  /* Si ya traía charms elegidos, se respetan: solo se completa hasta tres. */
+  const completar=()=>(kitcCharms(k)||[]).forEach(id=>{ if(sel.length<3&&!sel.includes(id)) sumarCharm(id,true); });
+  if(e.target.closest('[data-kitc-armar]')){
+    if(bases.length&&sel.length>=3){ comprar(); return; }
+    if(bases.length){ completar(); render(); abrir(true); return; }
+    kitcTalla=true; pintarKitCampana(); return;
+  }
+  const t=e.target.closest('[data-kitc-talla]');
+  if(!t){
+    /* Un toque en el resto de la caja (título, texto, casillas ya llenas)
+       lleva a elegir los charms. Las casillas vacías ya lo hacen arriba. */
+    if(!e.target.closest('.cpk-s .cpk-c:not(.on), a, button')){
+      const d=document.getElementById('destacadas')||document.getElementById('piezas');
+      if(d) d.scrollIntoView({behavior:'smooth',block:'start'});
+    }
+    return;
+  }
+  if(t.getAttribute('aria-disabled')==='true') return;
+  const talla=t.dataset.kitcTalla;
+  bases.push({id:b,talla:talla});
+  track('AddToCart',{content_type:'product',content_ids:[b],
+    content_name:PU[b].n+' · talla '+talla,value:PU[b].p,origen:'kit'});
+  completar();
+  kitcTalla=false;
+  render();
+  abrir(true);
+});
+
+/* Retoques del pago que no viven en el HTML (2026-11-22, mismos datos de
+   Clarity: ~150 «Agregar» y 2 «Comprar»; 26 fichas cerradas y casi ningún
+   «Agregar a mi pulsera»). Se hacen aquí, una vez, para no regenerar las ~190
+   páginas que copian el andamiaje de la portada:
+   - en la ficha, el botón de agregar sube bajo el precio (antes quedaba
+     debajo de la tabla de medidas, fuera de la pantalla del celular);
+   - sobre el total del carrito, una línea con lo que se ahorra por la promo. */
+var retocado=false;
+function retoquesDePago(){
+  if(retocado) return; retocado=true;
+  const tx=document.querySelector('#ficha .fx-tx'), cta=tx&&tx.querySelector('.fx-cta'), est=document.getElementById('fx-est');
+  if(cta&&est){ tx.insertBefore(cta,est.nextSibling); tx.classList.add('fx-tx--cta-arriba'); }
+  const tb=document.querySelector('.sheet-tot .tot-big');
+  if(tb&&!document.getElementById('tot-ahorro')){
+    const p=document.createElement('p'); p.className='tot-ahorro'; p.id='tot-ahorro'; p.hidden=true;
+    tb.parentNode.insertBefore(p,tb);
+  }
+}
 
 function sumarCharm(id,callado){
   if(agotado(id)||sel.filter(x=>x===id).length>=tope(id)) return;
@@ -2134,7 +2642,7 @@ document.addEventListener('click',e=>{
   if(ya){
     const id=ya.dataset.comprar;
     if(ANI[id]){ if(ANI[id].tallas.some(t=>sel.includes(t))) comprar(); else tallaAnillo(id); return; }
-    if(PU[id]){ if(base&&base.id===id) comprar(); else pedirTalla(id); return; }
+    if(PU[id]){ if(bases.some(b=>b.id===id)) comprar(); else pedirTalla(id); return; }
     if(!sel.includes(id)) sumarCharm(id);
     if(sel.includes(id)) comprar();
     return;
@@ -2154,37 +2662,50 @@ document.addEventListener('click',e=>{
     return;
   }
 
-  /* Elegir talla fija el brazalete; volver a tocarla lo quita. */
+  /* Cada talla es un interruptor: tocarla pone ese brazalete en el pedido y
+     volver a tocarla lo quita. Desde el 2026-11-23 ya no reemplaza al que
+     hubiera —se pueden llevar varios, del mismo modelo o de otro—: para
+     cambiar de talla se toca la nueva y se desmarca la anterior. Dos iguales
+     se piden en el carrito («+ Llevar otro igual»). */
   const t=e.target.closest('[data-talla]');
   if(t){
-    if(bloqueado(t)) return;
     const id=t.dataset.para, talla=t.dataset.talla;
-    const igual=base&&base.id===id&&base.talla===talla;
-    base = igual ? null : {id:id,talla:talla};
-    render();
-    if(base){ avisoAgregado(); track('AddToCart',{content_type:'product',content_ids:[id],
-      content_name:PU[id].n+' · talla '+talla,value:PU[id].p,origen:origenAdd}); }
+    /* Desmarcar va antes de mirar si el botón está bloqueado: una talla que se
+       agotó con el brazalete ya en el carrito tiene que poder quitarse. */
+    if(nBase(id,talla)){ bases=bases.filter(b=>!(b.id===id&&b.talla===talla)); render(); return; }
+    if(bloqueado(t)) return;
+    /* Un brazalete de este modelo que no se puede comprar como está —sin
+       talla, o con una que ya no tiene unidades— no se duplica: toma la talla
+       que se acaba de tocar. Era lo que hacía el reemplazo de antes, y sin
+       esto quedaban dos en el carrito y el pago rechazaba uno. */
+    const roto=bases.find(b=>b.id===id&&(!b.talla||topeTalla(id,b.talla)<=0));
+    if(roto){ roto.talla=talla; render(); avisoAgregado(); return; }
+    sumarBase(id,talla);
     return;
   }
 
+  /* Solo el botón de una tarjeta: la caja #cp-kit también lleva `data-base`
+     (el brazalete del kit) y no está dentro de ninguna `.pc`; sin esta
+     comprobación, cualquier toque en ella reventaba aquí (2026-11-23). */
   const b=e.target.closest('[data-base]');
-  if(b){
+  if(b&&b.closest('.pc')){
     if(bloqueado(b)) return;
     const id=b.dataset.base;
     const panel=b.closest('.pc').querySelector('.tallas');
     if(panel){
       /* Con inventario cargado, el brazalete no entra al carrito sin talla:
          "Elegir" abre el selector y la talla es la que confirma. */
-      if(base&&base.id===id){ base=null; render(); return; }
+      /* Ya no quita el brazalete al tocar «Elegido ✓»: abre las tallas, que
+         es donde se desmarca la que no va o se suma otra (2026-11-23). */
       document.querySelectorAll('.tallas').forEach(x=>{ if(x!==panel) x.hidden=true; });
       panel.hidden=!panel.hidden;
       return;
     }
     /* Sin inventario: comportamiento de siempre, un toque y listo. */
-    const antes=base&&base.id;
-    base = antes===id ? null : {id:id,talla:null};
+    const tenia=bases.some(x=>x.id===id), cabe=bases.length<MAX_BRAZALETES;
+    if(tenia) bases=bases.filter(x=>x.id!==id); else if(cabe) bases.push({id:id,talla:null});
     render();
-    if(base&&base.id!==antes) track('AddToCart',{content_type:'product',content_ids:[id],
+    if(!tenia&&cabe) track('AddToCart',{content_type:'product',content_ids:[id],
       content_name:PU[id].n,value:PU[id].p,origen:origenAdd});
   }
 });
@@ -2797,7 +3318,15 @@ function alLlegarInventario(){
       puestos[id]=(puestos[id]||0)+1;
       return puestos[id]<=tope(id);
     });
-    if(base&&agotado(base.id)) base=null;
+    /* Un modelo agotado sale; de una talla, no quedan más de las que hay
+       (una talla sin unidades se deja, como antes: el aviso lo da el pago). */
+    const dados={};
+    bases=bases.filter(b=>{
+      if(agotado(b.id)) return false;
+      if(!b.talla) return true;
+      const k=b.id+'|'+b.talla; dados[k]=(dados[k]||0)+1;
+      return dados[k]<=Math.max(1,topeTalla(b.id,b.talla));
+    });
     render();
     aplicarFiltro(filtroActual);
     pintarCalculadora();   /* ahora sí puede marcar las tallas sin unidades */
@@ -2826,6 +3355,23 @@ function agotadasAlFinal(){
     cs.sort((a,b)=>(agotado(a.dataset.id)-agotado(b.dataset.id))||(a.dataset.orden-b.dataset.orden))
       .forEach(el=>g.appendChild(el));
   });
+  /* Lo agotado queda junto y con su rótulo (2026-11-28): quien baja ve
+     primero lo que se puede llevar hoy, y lo que no hay se presenta como lo
+     que es —«te avisamos cuando llegue»—, no como tarjetas grises sueltas. */
+  document.querySelectorAll('.agot-rotulo').forEach(r=>r.remove());
+  const vistas=new Set();
+  document.querySelectorAll('[data-agotadas-final],[data-agotadas-a]').forEach(g0=>{
+    const g=g0.dataset.agotadasA?document.querySelector(g0.dataset.agotadasA):g0;
+    if(!g||vistas.has(g)) return; vistas.add(g);
+    const fuera=[...g.children].filter(el=>el.matches('.pc')&&agotado(el.dataset.id));
+    if(!fuera.length) return;
+    /* Las que llegaron de otra rejilla se juntan con las agotadas de esta. */
+    fuera.forEach(el=>g.appendChild(el));
+    const r=document.createElement('div'); r.className='agot-rotulo';
+    const cuando=fuera.map(el=>llegadaDe(el.dataset.id)).filter(Boolean)[0];
+    r.innerHTML='<b>'+escHTML(cuando||'Agotadas por ahora')+'</b><span>Toca «Avísame cuando llegue» y te escribimos por WhatsApp.</span>';
+    g.insertBefore(r,fuera[0]);
+  });
 }
 
 /* Escalones y atajos que llevan a algo (2026-11-20, de los clics de Clarity:
@@ -2833,12 +3379,12 @@ function agotadasAlFinal(){
      [data-elegir-base="id"]  pide la talla de ese brazalete, en su tarjeta.
      [data-ir="#sel"]         lleva a esa sección.
      [data-aviso="…"]         y deja un aviso corto de qué hacer ahí. */
-function avisoCorto(txt){
+function avisoCorto(txt,ms){
   let a=document.getElementById('aviso-corto');
   if(!a){ a=document.createElement('div'); a.id='aviso-corto'; a.className='aviso-corto';
     a.setAttribute('role','status'); a.setAttribute('aria-live','polite'); document.body.appendChild(a); }
   a.textContent=txt; a.hidden=false; a.classList.remove('is-on'); void a.offsetWidth; a.classList.add('is-on');
-  clearTimeout(avisoCorto.t); avisoCorto.t=setTimeout(()=>{ a.classList.remove('is-on'); },4200);
+  clearTimeout(avisoCorto.t); avisoCorto.t=setTimeout(()=>{ a.classList.remove('is-on'); },ms||4200);
 }
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-elegir-base],[data-ir]'); if(!el) return;
@@ -2895,6 +3441,13 @@ function ordenarMarvel(){
   [...marvelGrid.querySelectorAll(':scope > .pc')].map((el,i)=>[el,i])
     .sort((a,b)=>clave(a[0])-clave(b[0])||a[1]-b[1])
     .forEach(([el])=>marvelGrid.appendChild(el));
+  /* El rótulo «Agotadas por ahora» (agotadasAlFinal) se queda donde empiezan
+     las agotadas: al reordenar las tarjetas quedaba arriba de todo. */
+  const rot=marvelGrid.querySelector(':scope > .agot-rotulo');
+  if(rot){
+    const primera=[...marvelGrid.querySelectorAll(':scope > .pc')].find(el=>agotado(el.dataset.id));
+    if(primera) marvelGrid.insertBefore(rot,primera); else rot.remove();
+  }
 }
 if(marvelGrid){
   Promise.all([
