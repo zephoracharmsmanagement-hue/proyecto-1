@@ -401,6 +401,10 @@ midieron 15 ejecuciones reales a $0,20 por mensaje de media y hasta $0,64.
 
 ## Datos de envío para la guía de Skydropx — función `pedido-envio` (desplegada el 2026-11-16, PR #52)
 
+> **2026-11-30 (NO desplegado, va con el envío por zonas):** el destinatario lleva también
+> el correo de la clienta, en minúsculas (`destinatario.correo`), para la orden precargada de
+> Skydropx. Pedido del propietario. El documento, la dedicatoria y los datos del pago siguen sin ir.
+
 Etapa 2 de los avisos, aprobada por el propietario el 2026-11-15 y desplegada con
 su «deploy» el 2026-11-16 (diseño en la
 rama `claude/avisos-whatsapp-diseno`, § 7). **Mientras `PEDIDO_ENVIO_KEY` no
