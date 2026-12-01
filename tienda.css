@@ -178,6 +178,14 @@ a.ann-slide{color:inherit;text-decoration:none}
 .hbanner-slide--claro .hbanner-copy h1,.hbanner-slide--claro .hbanner-copy h2{color:var(--ink)}
 .hbanner-slide--claro .hbanner-copy h1 i,.hbanner-slide--claro .hbanner-copy h2 i{color:var(--pagar)}
 .hbanner-slide--claro .hbanner-sub{color:var(--gris)}
+/* El botón de cada banner (2026-12-01; en Clarity el del banner de Black Friday lo tocaba ~8 % de la
+   portada). Los dos banners ocupan el mismo sitio: el que no se ve lleva `visibility:hidden` en la
+   animación (hbf), si no su botón taparía al del otro. */
+.hbanner-cta{display:inline-flex;align-items:center;min-height:44px;margin-top:14px;padding:0 20px;border-radius:2px;
+  background:#fff;color:var(--ink);font:600 12.5px/1 Jost,sans-serif;letter-spacing:.1em;text-transform:uppercase;text-decoration:none}
+.hbanner-cta:hover{background:var(--rose-soft)}
+.hbanner-slide--claro .hbanner-cta{background:var(--pagar);color:#fff}
+.hbanner-slide--claro .hbanner-cta:hover{background:var(--plum)}
 /* Sobre la foto queda solo la prueba social. El botón y la línea de medios de
    pago viven en .cta-strip, debajo de los beneficios: encima de la imagen
    sumaban tres bloques de texto y obligaban a un degradado que se comía media
@@ -196,10 +204,10 @@ a.ann-slide{color:inherit;text-decoration:none}
    ciclo total). Si se agrega un tercer slide, hay que recalcular: ciclo
    pasa a 15s, cada tramo a 1/3 del keyframe, y sumar un tercer
    animation-delay — no se ajusta solo. */
-.hbanner-slide{opacity:0;animation:hbf 10s infinite}
+.hbanner-slide{opacity:0;visibility:hidden;animation:hbf 10s infinite}
 .hbanner-slide:nth-child(1){animation-delay:0s}
 .hbanner-slide:nth-child(2){animation-delay:-5s}
-@keyframes hbf{0%{opacity:0}4%,46%{opacity:1}50%,100%{opacity:0}}
+@keyframes hbf{0%{opacity:0;visibility:hidden}4%,46%{opacity:1;visibility:visible}50%,100%{opacity:0;visibility:hidden}}
 .hbanner-track.paused .hbanner-slide{animation-play-state:paused}
 .hbanner-pause{position:absolute;top:14px;right:16px;z-index:3;width:34px;height:34px;
   border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(42,31,46,.45);
@@ -769,7 +777,7 @@ section{scroll-margin-top:64px}
    de al lado, así que ahí van por dentro. */
 .plata-rail .rail-btn--prev{left:4px}
 .plata-rail .rail-btn--next{right:4px}
-.rail-hint{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gris-suave);
+.rail-hint{cursor:pointer;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gris-suave);
   margin:4px 0 0;text-align:center}
 
 /* franja de garantías */
@@ -1114,8 +1122,8 @@ body.sheet-open{overflow:hidden;position:fixed;width:100%;left:0;right:0}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;
     scroll-behavior:auto!important}
-  .hbanner-slide{animation:none;opacity:0}
-  .hbanner-slide:first-child{opacity:1}
+  .hbanner-slide{animation:none;opacity:0;visibility:hidden}
+  .hbanner-slide:first-child{opacity:1;visibility:visible}
 }
 
 /* ═══ PÁGINAS DE COLECCIÓN ═══════════════════════════════════════════════

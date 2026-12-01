@@ -71,7 +71,7 @@ button{font-family:inherit}
 .res-caja{display:none;border-top:1px solid var(--line);background:#fbf9fa}
 .res.is-on .res-caja{display:block}
 .res-in{max-width:var(--w);margin:0 auto;padding:14px 16px}
-.rrow{display:flex;align-items:center;gap:11px;padding:8px 0}
+.rrow{display:flex;align-items:center;gap:11px;padding:8px 0;cursor:pointer}
 .rrow+.rrow{border-top:1px solid var(--line)}
 .rrow img{width:44px;height:44px;object-fit:contain;background:#fff;border:1px solid var(--line);
   border-radius:2px;flex:0 0 auto}
@@ -419,7 +419,7 @@ button{font-family:inherit}
           <div class="env-bar" id="env-bar" aria-hidden="true"><i></i></div>
           <p class="env-nota" id="env-nota"></p>
           <p class="env-nota env-nota--regalo">🎁 Incluye caja, paño para limpiar la plata y dedicatoria escrita a mano — sin costo.</p>
-        <a class="res-editar" href="index.html#brazaletes">← Modificar mi selección</a>
+        <a class="res-editar" href="index.html?pedido=1">← Modificar mi selección</a>
       </div>
     </div>
   </div>
@@ -1829,6 +1829,14 @@ Promise.all([
   addEventListener('scroll',()=>{ $('#res').classList.toggle('is-compacto',scrollY>140); },{passive:true});
   plegable('#con-dedicatoria','#campo-dedicatoria');
   plegable('#con-notas','#campo-notas');
+  /* Tocar una pieza del resumen lleva a la tienda con el pedido abierto, para
+     cambiarla o quitarla (2026-12-01: en Clarity se tocaban ~45 veces por
+     semana y no pasaba nada). Lo ya escrito en el formulario se guarda en la
+     sesión (`zephora.borrador`) y se repone al volver, como tras un pago
+     rechazado: nadie tiene que llenar todo otra vez por cambiar una pieza. */
+  const borrador=()=>{ try{ sessionStorage.setItem('zephora.borrador',JSON.stringify({cliente:datos()})); }catch(_){} };
+  $('#res-lineas').addEventListener('click',e=>{ if(e.target.closest('.rrow')){ borrador(); location.href='index.html?pedido=1'; } });
+  document.querySelectorAll('.res-editar,.atras').forEach(a=>a.addEventListener('click',borrador));
   iniciarKit();
   /* «Cambiar» abre las dos formas de pago; elegir una la deja puesta y las
      vuelve a plegar. */
@@ -1858,7 +1866,8 @@ Promise.all([
      que este mismo checkout guardó en la sesión antes de irse a la pasarela.
      Solo se llenan campos vacíos, y solo en esta pestaña (sessionStorage). */
   try{
-    const cl=(JSON.parse(sessionStorage.getItem('zephora.pedido')||'null')||{}).cliente;
+    const cl=(JSON.parse(sessionStorage.getItem('zephora.pedido')||'null')||{}).cliente
+      ||(JSON.parse(sessionStorage.getItem('zephora.borrador')||'null')||{}).cliente;
     if(cl){
       const pon=(id,v)=>{ const el=$('#'+id); if(el&&v&&!el.value){ el.value=v; return true; } return false; };
       ['nombre','apellido','celular','correo','direccion','adicional','barrio'].forEach(k=>pon(k,cl[k]));

@@ -22,10 +22,17 @@ mismo despliegue que el envío por zonas (abajo).
   siempre recuperó `fetchpriority="high"`. Los videos `media/bf-portada-*` siguen en Blobs.
 - **Banner principal de diciembre** (pedido del propietario, 30-nov): dos imágenes propias que se
   turnan, cada una con versión de celular (780×944) y de computador (1920×860) en un `<picture>`:
-  «Llegó el Doctor Doom» (`assets/banner-doom-*.webp`) y «Regala una historia», general de la
-  tienda (`assets/banner-navidad-*.webp`, fondo claro: su texto va oscuro con
-  `.hbanner-slide--claro`). Escenas originales ya existentes + fotos reales recortadas; el texto es
+  «¿Héroes o villanos?» (`assets/banner-heroes-villanos-*.webp`; él lo prefirió al de Doctor
+  Doom) y «Regala una historia», general de la tienda (`assets/banner-navidad-*.webp`, fondo
+  claro: su texto va oscuro con `.hbanner-slide--claro`). Cada uno lleva su botón
+  (`.hbanner-cta`: Colección Marvel y `#charms`); como los dos ocupan el mismo sitio, el que no se
+  ve va con `visibility:hidden` dentro de la animación `hbf`, o su botón taparía al otro. Escenas originales ya existentes + fotos reales recortadas; el texto es
   HTML. NO se usó el afiche oficial de la película (él lo propuso; es arte de Marvel).
+- **Tres atajos que salieron de Clarity (30-nov):** «Desliza para ver más →» ahora mueve su
+  carrusel (se tocaba ~100 veces por semana y no hacía nada); en el pago, tocar una pieza del
+  resumen lleva a `index.html?pedido=1`, que abre la hoja del pedido, y lo escrito en el
+  formulario se guarda en `sessionStorage` (`zephora.borrador`) y se repone al volver.
+  `pruebas/portada-diciembre.js`.
 - Textos: solo el porcentaje y el precio, con la lista tachada; ni «antes» ni «precio
   anterior» (SIC). El −10 % se aplica sobre una lista ($105.000 los charms) que casi no se
   cobró antes; él lo sabe y lo aceptó.

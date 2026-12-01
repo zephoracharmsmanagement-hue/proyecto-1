@@ -3119,6 +3119,20 @@ document.querySelectorAll('.rail-wrap').forEach(caja=>{
   estado();
 });
 
+/* «Desliza para ver más →» también desliza (2026-12-01). En Clarity lo tocaron
+   unas 100 veces en una semana y no hacía nada: es un texto, pero se lee como
+   botón. Mueve el carrusel de su bloque; al llegar al final, vuelve al inicio. */
+document.querySelectorAll('.rail-hint').forEach(h=>{
+  const caja=h.closest('.rail-wrap')||h.parentNode;
+  const rodable=()=>[...caja.querySelectorAll('*')].find(e=>e.scrollWidth>e.clientWidth+8&&/auto|scroll/.test(getComputedStyle(e).overflowX));
+  h.setAttribute('role','button'); h.tabIndex=0;
+  const ir=()=>{ const r=rodable(); if(!r) return;
+    const fin=r.scrollLeft>=r.scrollWidth-r.clientWidth-8;
+    r.scrollTo({left:fin?0:r.scrollLeft+Math.max(200,r.clientWidth*.8),behavior:'smooth'}); };
+  h.addEventListener('click',ir);
+  h.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); ir(); } });
+});
+
 /* Búsqueda de la cabecera.
  *
  * El buscador del catálogo solo recorre charms, y vive dentro de su sección:
@@ -3344,6 +3358,12 @@ document.getElementById('year').textContent=new Date().getFullYear();
    El fetch de inventario que viene abajo la depura contra lo que hay hoy. */
 recuperar();
 render();
+/* `?pedido=1`: llegar con el pedido abierto. Lo usa el resumen del pago, donde
+   tocar una pieza lleva aquí a cambiarla o quitarla (2026-12-01). */
+try{ if(new URLSearchParams(location.search).get('pedido')==='1'){
+  if(bases.length||sel.length) abrir(true);
+  const u=new URL(location.href); u.searchParams.delete('pedido');
+  history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(_){}
 
 /* Llegó con dijes sugeridos por un kit: se abre el catálogo completo —donde
    viven, no en los destacados—. Si todos comparten categoría (el caso normal:
