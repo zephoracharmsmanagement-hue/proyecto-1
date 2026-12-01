@@ -2237,3 +2237,15 @@ button.vit-avisa{font:inherit;cursor:pointer}
 .pp-kit-add{flex:none;min-height:44px;padding:0 14px;border:1.5px solid #a34c68;border-radius:99px;background:#fff;color:#a34c68;
   font:600 13px/1 Jost,sans-serif;cursor:pointer}
 .pp-kit-add:hover{background:#a34c68;color:#fff}
+
+/* La miniatura del kit de empaque es un botón: al tocarla se abre la foto
+   grande en el visor #lb (2026-12-01). La lupa avisa que se puede. */
+.emp-ver{position:relative;flex:none;padding:0;border:0;background:none;cursor:zoom-in;line-height:0;border-radius:6px}
+.emp-ver::after{content:'';position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235C3D63' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6'/%3E%3Cpath d='M20 20l-4.3-4.3M11 8.5v5M8.5 11h5'/%3E%3C/svg%3E") center/13px no-repeat;
+  box-shadow:0 1px 3px rgba(42,31,46,.35)}
+.emp-it .emp-ver img{width:58px;height:58px;border-radius:6px;object-fit:contain;background:#fff;border:1px solid var(--line)}
+.pp-kit .emp-ver img{width:54px;height:54px;object-fit:contain}
+.srow--emp .emp-ver img{width:46px;height:46px;border-radius:2px;background:#fff;object-fit:contain}
+/* El visor va por encima de la hoja del carrito. */
+.lb{z-index:400}

@@ -434,6 +434,18 @@ const EMP_N={}; EMPAQUE.items.forEach(x=>{ EMP_N[x.id]=x.n; });
 const EMP_QUE={'empaque-brazalete':'Bolsa, caja, tarjeta y papel de seda','empaque-charm':'Bolsa, cajita, tarjeta y papel de seda'};
 const empCorto=id=>EMP_N[id].replace('Kit de empaque ','Kit ');
 const empFoto=id=>'assets/kit-'+id+'.webp?v=20261130b';
+/* La foto grande del kit (1200 px), para verla bien al tocar la miniatura
+   (pedido del propietario, 2026-12-01). */
+const empFotoHD=id=>'assets/hd/kit-'+id+'.webp?v=20261201';
+const empMini=(id,lado)=>'<button type="button" class="emp-ver" data-emp-foto="'+id+'" aria-label="Ver la foto del '+escHTML(EMP_N[id])+'">'
+  +'<img src="'+empFoto(id)+'" alt="" width="'+lado+'" height="'+lado+'" loading="lazy" decoding="async"></button>';
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-emp-foto]'); if(!b) return;
+  const lb=document.getElementById('lb'), im=document.getElementById('lb-img'); if(!lb||!im) return;
+  e.preventDefault();
+  im.src=empFotoHD(b.dataset.empFoto); im.alt=EMP_N[b.dataset.empFoto];
+  lb.classList.add('is-on'); lb.setAttribute('aria-hidden','false');
+});
 const EMP_REBAJADO=Math.round(EMPAQUE.precio*(100-EMPAQUE.pct)/100);
 /* Lo que cuesta cada kit según lo que sumen las joyas (ya con la promo). */
 const empPrecio=subtotal=>subtotal>=EMPAQUE.desde?EMP_REBAJADO:EMPAQUE.precio;
@@ -469,7 +481,7 @@ function pintarKitFicha(){
   }
   caja.hidden=false;
   const u=empPrecio(empUlt.subtotal), reb=u<EMPAQUE.precio;
-  caja.innerHTML='<img src="'+empFoto(id)+'" alt="" width="54" height="54" loading="lazy" decoding="async">'
+  caja.innerHTML=empMini(id,54)
     +'<div class="pp-kit-t"><b>¿Es para regalo? Agrégale el kit de empaque</b>'
     +'<span>'+EMP_QUE[id]+' · '+(reb?'<s>'+cop(EMPAQUE.precio)+'</s> ':'')+'<strong>'+cop(u)+'</strong></span>'
     +(reb?'':'<small>A mitad de precio en compras desde '+cop(EMPAQUE.desde)+'</small>')+'</div>'
@@ -503,7 +515,7 @@ function pintarEmpaque(piezas,subtotal){
     const boton=quedan<=0&&!puestos?'<span class="emp-chip">Agotado</span>'
       :(lleno||quedan<=0)?(puestos?'<span class="emp-chip emp-chip--ok">✓ En tu pedido</span>':'')
       :'<button type="button" class="emp-add" data-emp-add="'+x.id+'" aria-label="Agregar '+escHTML(x.n)+'">'+(puestos?'Agregar otro':'Agregar')+'</button>';
-    h+='<div class="emp-it"><img src="'+empFoto(x.id)+'" alt="" width="58" height="58" loading="lazy" decoding="async">'
+    h+='<div class="emp-it">'+empMini(x.id,58)
       +'<div class="emp-t"><span class="emp-n">'+escHTML(empCorto(x.id))+'</span><small>'+EMP_QUE[x.id]+'</small>'
       +'<span class="emp-p">'+precio+'</span></div>'+boton+'</div>';
   });
@@ -1779,7 +1791,7 @@ function render(){
   { const cE={}; emp.forEach(id=>{ cE[id]=(cE[id]||0)+1; });
     Object.keys(cE).forEach(id=>{
       const n=cE[id], r=document.createElement('div'); r.className='srow srow--emp';
-      r.innerHTML='<img src="'+empFoto(id)+'" alt="">'
+      r.innerHTML=empMini(id,46)
         +'<div class="srow-n">'+escHTML(empCorto(id))+(n>1?' ×'+n:'')+'<small>'+EMP_QUE[id]+'</small></div>'
         +'<span class="srow-p">'+(empU<EMPAQUE.precio?'<s>'+cop(EMPAQUE.precio*n)+'</s> ':'')+cop(empU*n)+'</span>'
         +'<button class="srow-x" type="button" aria-label="Quitar '+escHTML(EMP_N[id])+'">✕</button>';

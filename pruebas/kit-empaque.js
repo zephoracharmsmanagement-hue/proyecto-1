@@ -319,6 +319,51 @@ const REB = Math.round(K.precio * (100 - K.pct) / 100);
       'los precios escritos en esas páginas son los de la regla', [K.precio, K.desde, REB].map(cop).join(' · '));
   }
 
+  console.log('\n5 · La foto del kit se ve en grande al tocarla');
+  {
+    const fs = require('fs');
+    ok(K.items.every(x => fs.existsSync(path.join(RAIZ, 'assets', 'hd', 'kit-' + x.id + '.webp')) && fs.existsSync(path.join(RAIZ, 'assets', 'kit-' + x.id + '.webp'))),
+      'cada kit tiene su miniatura y su foto grande');
+    for (const vp of [{ width: 390, height: 844 }, { width: 1366, height: 900 }]) {
+      const en = vp.width < 700 ? 'celular' : 'computador';
+      /* En el carrito. */
+      const p = await pagina(vp, 10, 'index.html');
+      await p.waitForFunction(() => document.body.classList.contains('con-disponibilidad'), null, { timeout: 8000 }).catch(() => {});
+      await agregar(p, A);
+      await p.evaluate(() => document.getElementById('dock-open').click()); await p.waitForTimeout(500);
+      await p.click('#emp-of [data-emp-foto="' + KC + '"]'); await p.waitForTimeout(300);
+      let v = await p.evaluate(() => { const lb = document.getElementById('lb'), im = document.getElementById('lb-img'), r = im.getBoundingClientRect();
+        const arriba = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return { on: lb.classList.contains('is-on'), src: im.getAttribute('src') || '', encima: arriba === im, kits: (JSON.parse(localStorage.getItem('zephora.carrito.v1') || '{}').empaques || []).length }; });
+      ok(v.on && v.src.includes('hd/kit-' + KC) && v.encima && v.kits === 0,
+        `${en}: en el carrito, tocar la miniatura abre la foto grande por encima de la hoja, sin agregar el kit`, v.src);
+      await p.keyboard.press('Escape'); await p.waitForTimeout(150);
+      ok(!(await p.evaluate(() => document.getElementById('lb').classList.contains('is-on'))), `${en}: y se cierra con Escape`);
+      await p.context().close();
+      /* En la ficha. */
+      const f = await pagina(vp, 10, 'producto-' + A + '.html');
+      await f.waitForFunction(() => document.body.classList.contains('con-disponibilidad'), null, { timeout: 8000 }).catch(() => {});
+      await f.waitForTimeout(300);
+      await f.evaluate(() => document.querySelector('#pp-kit [data-emp-foto]').click()); await f.waitForTimeout(300);
+      v = await f.evaluate(() => ({ on: document.getElementById('lb').classList.contains('is-on'), src: document.getElementById('lb-img').getAttribute('src') || '' }));
+      ok(v.on && v.src.includes('hd/kit-' + KC), `${en}: en la ficha también`, v.src);
+      await f.context().close();
+      /* En el pago: no marca ni desmarca la casilla. */
+      const c = await pagina(vp, 10, 'terminos.html');
+      await c.evaluate(k => localStorage.setItem('zephora.carrito.v1', JSON.stringify(k)), { v: 1, base: null, bases: [], charms: [A, B], empaques: [KC], pago: 'anticipado', cuando: Date.now() });
+      await c.goto(BASE + '/checkout.html', { waitUntil: 'networkidle' }); await c.waitForTimeout(500);
+      await c.click('#campo-kit [data-kit-foto="' + KC + '"]'); await c.waitForTimeout(300);
+      v = await c.evaluate(() => { const lb = document.querySelector('.kit-lb'), im = lb.querySelector('img');
+        return { on: lb.classList.contains('is-on'), src: im.getAttribute('src') || '', marcada: document.querySelector('#campo-kit [data-kit]').checked,
+          guardado: (JSON.parse(localStorage.getItem('zephora.carrito.v1') || '{}').empaques || []).join(), ancho: Math.round(im.getBoundingClientRect().width) }; });
+      ok(v.on && v.src.includes('hd/kit-' + KC) && v.marcada && v.guardado === KC && v.ancho >= Math.min(300, vp.width * 0.8),
+        `${en}: en el pago, la miniatura abre la foto grande y el kit sigue marcado`, `${v.ancho} px`);
+      await c.evaluate(() => document.querySelector('.kit-lb button').click()); await c.waitForTimeout(150);
+      ok(!(await c.evaluate(() => document.querySelector('.kit-lb').classList.contains('is-on'))), `${en}: y se cierra con la ✕`);
+      await c.context().close();
+    }
+  }
+
   ok(!errores.length, 'consola limpia', errores.slice(0, 3).join(' | '));
   await b.close();
   console.log(fallos ? `\nKit de empaque: ${fallos} en rojo` : '\nKit de empaque en verde ✓');

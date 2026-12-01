@@ -272,6 +272,15 @@ button{font-family:inherit}
 .kit-op .kit-p s{opacity:.6}
 .kit-op .kit-p em{font-style:normal;font-size:11px;font-weight:700;background:#5b3a63;color:#fff;border-radius:99px;padding:2px 7px;white-space:nowrap}
 .kit-nota{margin:0;font-size:12.5px;line-height:1.45;color:var(--gris)}
+/* La miniatura del kit abre la foto grande (pedido del propietario, 2026-12-01). */
+.kit-ver{position:relative;flex:0 0 auto;padding:0;border:0;background:none;cursor:zoom-in;line-height:0}
+.kit-ver::after{content:'';position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235C3D63' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6'/%3E%3Cpath d='M20 20l-4.3-4.3M11 8.5v5M8.5 11h5'/%3E%3C/svg%3E") center/13px no-repeat;
+  box-shadow:0 1px 3px rgba(42,31,46,.35)}
+.kit-lb{position:fixed;inset:0;z-index:400;background:rgba(42,31,46,.93);display:none;align-items:center;justify-content:center;padding:22px}
+.kit-lb.is-on{display:flex}
+.kit-lb img{max-width:min(92vw,560px);max-height:86vh;width:auto;border-radius:4px;background:#fff}
+.kit-lb button{position:absolute;top:10px;right:14px;background:none;border:0;color:#f4ecf6;font-size:27px;line-height:1;padding:8px 12px;cursor:pointer}
 .kit-nota--ok{color:#1F7A5C;font-weight:600}
 /* La forma de pago que ya se eligió en el carrito, en una línea. */
 .pago-elegido{display:flex;align-items:center;gap:12px;border:1px solid var(--pagar);border-radius:3px;
@@ -985,7 +994,7 @@ function pintarKit(){
   campo.innerHTML=ops.map(x=>{
     const puestos=n(x.id);
     return '<label class="kit-op"><input type="checkbox" data-kit="'+x.id+'"'+(puestos?' checked':'')+(!puestos&&(lleno||hay(x.id)<=0)?' disabled':'')+'>'
-      +'<img src="assets/kit-'+x.id+'.webp?v=20261130b" alt="" width="54" height="54" loading="lazy">'
+      +'<button type="button" class="kit-ver" data-kit-foto="'+x.id+'" aria-label="Ver la foto del '+esc(x.n)+'"><img src="assets/kit-'+x.id+'.webp?v=20261130b" alt="" width="54" height="54" loading="lazy"></button>'
       +'<span><b>'+esc(x.n.replace('Kit de empaque ','Kit '))+(puestos>1?' ×'+puestos:'')+'</b><small>'+KIT_QUE[x.id]+'</small>'
       +'<span class="kit-p">'+(reb?'<s>'+cop(K.precio)+'</s> <b style="display:inline;font-weight:600">'+cop(unidad)+'</b> <em>−'+K.pct+'&nbsp;%</em>':cop(K.precio))+'</span></span></label>';
   }).join('')
@@ -1006,6 +1015,20 @@ function iniciarKit(){
       if(ops.length===1&&!empaquesDe(carrito).length) carrito.empaques=[ops[0].id];
     }
     aplicar();
+  });
+  /* Tocar la miniatura abre la foto grande, sin marcar ni desmarcar el kit. */
+  const lb=document.createElement('div'); lb.className='kit-lb'; lb.setAttribute('role','dialog'); lb.setAttribute('aria-modal','true');
+  lb.setAttribute('aria-label','Foto ampliada'); lb.setAttribute('aria-hidden','true');
+  lb.innerHTML='<button type="button" aria-label="Cerrar">&#10005;</button><img alt="">';
+  document.body.appendChild(lb);
+  const cerrarLb=()=>{ lb.classList.remove('is-on'); lb.setAttribute('aria-hidden','true'); lb.querySelector('img').removeAttribute('src'); };
+  lb.addEventListener('click',e=>{ if(e.target.tagName!=='IMG') cerrarLb(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&lb.classList.contains('is-on')) cerrarLb(); });
+  campo.addEventListener('click',e=>{
+    const b=e.target.closest('[data-kit-foto]'); if(!b) return;
+    e.preventDefault();
+    const im=lb.querySelector('img'); im.src='assets/hd/kit-'+b.dataset.kitFoto+'.webp?v=20261201'; im.alt=b.getAttribute('aria-label').replace('Ver la foto del ','');
+    lb.classList.add('is-on'); lb.setAttribute('aria-hidden','false');
   });
   campo.addEventListener('change',e=>{
     const c=e.target.closest('[data-kit]'); if(!c) return;
