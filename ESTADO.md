@@ -5,7 +5,7 @@ aquí y sigue con el [`README.md`](README.md), que documenta cómo funciona el
 sitio; este archivo cuenta **en qué punto está y qué decisiones no hay que
 deshacer sin querer**.
 
-## Oferta de Navidad: −10 % en toda la tienda — en esta misma rama, NO desplegado
+## Oferta de Navidad: −10 % en toda la tienda — desplegado el 2026-12-01 (PR #65)
 
 Decisión del propietario del 30-nov (en la Sesión 5): «−10 % en toda la tienda», «desde
 mañana», «hasta el 31-dic»; se mantiene «paga 3, lleva 1 · paga 4, lleva 2». Sale en el
@@ -50,15 +50,20 @@ mismo despliegue que el envío por zonas (abajo).
 - Textos: solo el porcentaje y el precio, con la lista tachada; ni «antes» ni «precio
   anterior» (SIC). El −10 % se aplica sobre una lista ($105.000 los charms) que casi no se
   cobró antes; él lo sabe y lo aceptó.
-- **Entre el fin de Black Friday (30-nov 23:59 + 30 min) y este despliegue la tienda en vivo
-  cobra precio de lista**, sin oferta en la barra.
-- El prompt del bot en esta rama es el BORRADOR de diciembre de la Sesión 3 (Navidad, zonas,
-  kit): lo publican en n8n justo después de este despliegue; anotar entonces el id.
+- Entre el fin de Black Friday (30-nov 23:59 + 30 min) y este despliegue (1-dic por la mañana)
+  la tienda en vivo cobró precio de lista, sin oferta en la barra.
+- **Fechas límite para pedir y recibir antes de Navidad** (aprobadas por el propietario el 1-dic,
+  con dos días hábiles de margen sobre los tiempos de envios-y-devoluciones.html): resto del país
+  11-dic, ciudades principales 15-dic, cercanos a Bogotá 17-dic, Bogotá 18-dic. Van en los
+  anuncios (Sesión 5); la tienda no las muestra todavía.
+- El prompt del bot en esta rama es el texto de diciembre de la Sesión 3 (Navidad, zonas, kit de
+  empaque y los dos kits nuevos), cargado en n8n como versión `de0047bc` y publicado por esa
+  sesión justo después de este despliegue (el propietario lo aprobó allá el 30-nov).
 - Las pruebas locales: el `http.server` de Python se cae con conexiones simultáneas en este
   equipo (carritos vacíos, ERR_CONNECTION_REFUSED al azar). Con un servidor de Node la suite
   pasa entera; si vuelven fallos sueltos, sospechar primero del servidor.
 
-## Envío por zonas — rama `claude/envio-por-zonas`, en vista previa: NO desplegado
+## Envío por zonas — desplegado el 2026-12-01 (PR #65)
 
 Pedido del propietario (2026-11-24/25): «quiero que dejemos el envio gratis en cualquier modalidad
 osea pago anticipado y contraentrega despues de 2 piezas antes, si el cliente pide una pieza. precio
