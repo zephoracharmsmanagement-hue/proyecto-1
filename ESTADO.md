@@ -33,6 +33,20 @@ mismo despliegue que el envío por zonas (abajo).
   resumen lleva a `index.html?pedido=1`, que abre la hoja del pedido, y lo escrito en el
   formulario se guarda en `sessionStorage` (`zephora.borrador`) y se repone al volver.
   `pruebas/portada-diciembre.js`.
+- **Videos de las siete piezas nuevas** (Doctor Doom, Loki, Casco Loki, Viuda Negra, Miles Morales,
+  Araña y Pulsera Spider-Man; clips del propietario del 30-nov, IMG_2958…2969): armados con
+  `videos_joyas.py`, subidos a Blobs (`media/joya-<id>-v3.mp4`) y activos en `VIDEOS`; portadas en
+  `assets/vid-<id>.webp`. La herramienta ya corre en este equipo: usa el ffmpeg del sistema si no
+  está `imageio_ffmpeg`, busca el material en la copia principal del repo (carpeta
+  `material-sin-publicar/videos-joyas`) y acepta «y» por clip para centrar el recorte cuando la
+  joya quedó baja en el cuadro (Doctor Doom).
+- **Dos kits nuevos para los anuncios de diciembre** (kits.json): `kit-inicial-y-signo.html` (con
+  foto propia y `pagina.vitrina` = Iniciales, Zodiaco) y `kit-spider-verse.html`. «Brazalete
+  solo» muestra el precio de la pieza, sin el envío; los pasos del kit sin pieza gratis dicen
+  «con el −10 % de Navidad» (o «precio de lista» si no hay oferta). El prompt del bot tiene que
+  nombrar las piezas de cada kit (`pruebas/prompt-bot.js`).
+- **La miniatura del kit de empaque abre la foto grande** (`assets/hd/kit-empaque-*.webp`) en el
+  carrito y la ficha (visor `#lb`) y en el pago (visor propio `.kit-lb`).
 - Textos: solo el porcentaje y el precio, con la lista tachada; ni «antes» ni «precio
   anterior» (SIC). El −10 % se aplica sobre una lista ($105.000 los charms) que casi no se
   cobró antes; él lo sabe y lo aceptó.
