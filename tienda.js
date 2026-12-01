@@ -13,7 +13,7 @@ const LIBRE_SOLO_ANTICIPADO=true;
    $20.000. Cuenta piezas —brazalete o charm—, no pesos. 0 lo apaga. */
 const CONTRA_GRATIS_DESDE=2;
 let pago='anticipado';
-const DATA={"charms": [{"id": "mickey-mouse", "n": "Mickey Mouse", "p": 105000}, {"id": "minnie-mouse", "n": "Minnie Mouse", "p": 105000}, {"id": "dalmata", "n": "Dálmata", "p": 105000}, {"id": "ariel", "n": "Ariel", "p": 105000}, {"id": "jasmine", "n": "Jasmine", "p": 105000}, {"id": "blancanieves", "n": "Blancanieves", "p": 105000}, {"id": "princesa-bella", "n": "Princesa Bella", "p": 105000}, {"id": "olaf-de-frozen", "n": "Olaf de Frozen", "p": 105000}, {"id": "stitch-azul", "n": "Stitch Plateado", "p": 105000}, {"id": "stitch", "n": "Stitch", "p": 105000}, {"id": "angel", "n": "Angel", "p": 105000}, {"id": "lilo-stitch", "n": "Lilo & Stitch", "p": 105000}, {"id": "gato-cheshire", "n": "Gato Cheshire", "p": 105000}, {"id": "jack-sally", "n": "Jack & Sally", "p": 105000}, {"id": "buzz-lightyear", "n": "Buzz Lightyear", "p": 105000}, {"id": "casa-de-los-globos", "n": "Casa de los Globos", "p": 105000}, {"id": "mike-wazowski", "n": "Mike Wazowski", "p": 105000}, {"id": "sulley", "n": "Sulley", "p": 105000}, {"id": "walle", "n": "WALL·E", "p": 105000}, {"id": "capitan-america", "n": "Capitán América", "p": 105000}, {"id": "escudo-capitan-america", "n": "Escudo Capitán América", "p": 105000}, {"id": "spider-man", "n": "Spider-Man", "p": 105000}, {"id": "wolverine", "n": "Wolverine", "p": 105000}, {"id": "hulk", "n": "Hulk", "p": 105000}, {"id": "guantelete-del-infinito", "n": "Guantelete del Infinito", "p": 105000}, {"id": "iron-man", "n": "Iron Man", "p": 105000}, {"id": "deadpool", "n": "Deadpool", "p": 105000}, {"id": "mjolnir-martillo-de-thor", "n": "Mjolnir – Martillo de Thor", "p": 105000}, {"id": "groot-bebe", "n": "Groot Bebé", "p": 105000}, {"id": "casco-iron-man", "n": "Casco Iron Man", "p": 105000}, {"id": "mascara-un-gran-poder", "n": "Máscara Un Gran Poder", "p": 105000}, {"id": "esfera-telarana-spider-man", "n": "Esfera Telaraña Spider-Man", "p": 105000}, {"id": "spider-man-pave", "n": "Spider-Man Pavé", "p": 105000}, {"id": "mascara-spider-man-roja", "n": "Máscara Spider-Man Roja", "p": 105000}, {"id": "corazon-de-filigrana", "n": "Corazón de Filigrana", "p": 98000}, {"id": "clip-orquideas-moradas", "n": "Clip Orquídeas Moradas", "p": 88000}, {"id": "clip-mariposas-de-colores", "n": "Clip Mariposas de Colores", "p": 88000}, {"id": "clip-forever-multicolor", "n": "Clip Forever Multicolor", "p": 88000}, {"id": "clip-infinito-con-corazon", "n": "Clip Infinito con Corazón", "p": 88000}, {"id": "cadena-seguridad-love-forever", "n": "Cadena Seguridad Love Forever", "p": 85000}, {"id": "cadena-seguridad-hamsa-y-ojo", "n": "Cadena Seguridad Hamsa y Ojo", "p": 85000}, {"id": "cadena-seguridad-luna-y-sol", "n": "Cadena Seguridad Luna y Sol", "p": 85000}, {"id": "bola-rosa-con-flores", "n": "Murano Rosa con Flores", "p": 92000}, {"id": "osito-pave-con-corazon", "n": "Osito Pavé con Corazón", "p": 100000}, {"id": "angel-guardian", "n": "Ángel Guardián", "p": 96000}, {"id": "pulpo-azul-cristal", "n": "Pulpo Azul Cristal", "p": 104000}, {"id": "osito-graduacion", "n": "Osito Graduación", "p": 104000}, {"id": "caballo-herradura", "n": "Caballo Herradura", "p": 92000}, {"id": "manos-orando-con-cruz", "n": "Manos Orando con Cruz", "p": 96000}, {"id": "trebol-verde-giratorio", "n": "Trébol Verde Giratorio", "p": 104000}, {"id": "torre-eiffel-y-camara", "n": "Torre Eiffel y Cámara", "p": 92000}, {"id": "gatito-con-corazon-azul", "n": "Gatito con Corazón Azul", "p": 92000}, {"id": "huella-con-huesito", "n": "Huella con Huesito", "p": 92000}, {"id": "atrapasuenos-azul", "n": "Atrapasueños Azul", "p": 92000}, {"id": "tortuga-marina-cristal", "n": "Tortuga Marina Cristal", "p": 92000}, {"id": "osito-con-rosa-y-corazon", "n": "Osito con Rosa y Corazón", "p": 96000}, {"id": "atrapasuenos-corazon-multicolor", "n": "Atrapasueños Corazón Multicolor", "p": 92000}, {"id": "mariposas-tricolor-colgantes", "n": "Mariposas Tricolor Colgantes", "p": 92000}, {"id": "avion-globo-y-pasaporte", "n": "Avión, Globo y Pasaporte", "p": 92000}, {"id": "sol-y-luna-con-cristales", "n": "Sol y Luna con Cristales", "p": 92000}, {"id": "bola-roja-remolino", "n": "Murano Fucsia Remolino", "p": 92000}, {"id": "libelula-morada", "n": "Libélula Morada", "p": 92000}, {"id": "virgen-maria", "n": "Virgen María", "p": 96000}, {"id": "bola-azul-con-flor-rosa", "n": "Murano Azul con Flor Rosa", "p": 92000}, {"id": "elefantito-rosa", "n": "Elefantito Rosa", "p": 98000}, {"id": "conejita-con-corazon-rosa", "n": "Conejita con Corazón Rosa", "p": 96000}, {"id": "flor-azul-con-cristales", "n": "Flor Azul con Cristales", "p": 92000}, {"id": "camaleon-verde", "n": "Camaleón Verde", "p": 92000}, {"id": "esfera-azul-con-cristales", "n": "Esfera Azul con Cristales", "p": 92000}, {"id": "luciernaga-you-are-my-light", "n": "Luciérnaga Evangeline", "p": 92000}, {"id": "corazon-arbol-de-la-vida", "n": "Corazón Árbol de la Vida", "p": 98000}, {"id": "charm-psicologia", "n": "Charm Psicología", "p": 92000}, {"id": "charm-odontologia", "n": "Charm Odontología", "p": 92000}, {"id": "charm-fisioterapia", "n": "Charm Fisioterapia", "p": 92000}, {"id": "charm-medicina", "n": "Charm Medicina", "p": 92000}, {"id": "carrusel-rosado", "n": "Carrusel Rosado", "p": 102000}, {"id": "aries", "n": "Aries", "p": 96000}, {"id": "tauro", "n": "Tauro", "p": 96000}, {"id": "geminis", "n": "Géminis", "p": 96000}, {"id": "cancer", "n": "Cáncer", "p": 96000}, {"id": "leo", "n": "Leo", "p": 96000}, {"id": "virgo", "n": "Virgo", "p": 96000}, {"id": "libra", "n": "Libra", "p": 96000}, {"id": "escorpio", "n": "Escorpio", "p": 96000}, {"id": "sagitario", "n": "Sagitario", "p": 96000}, {"id": "capricornio", "n": "Capricornio", "p": 96000}, {"id": "acuario", "n": "Acuario", "p": 96000}, {"id": "piscis", "n": "Piscis", "p": 96000}, {"id": "cenicienta", "n": "Cenicienta", "p": 105000}, {"id": "corazon-mama-e-hija", "n": "Corazón Mamá e Hija", "p": 88000}, {"id": "letra-a", "n": "Letra A", "p": 96000}, {"id": "letra-b", "n": "Letra B", "p": 96000}, {"id": "letra-c", "n": "Letra C", "p": 96000}, {"id": "letra-d", "n": "Letra D", "p": 96000}, {"id": "letra-e", "n": "Letra E", "p": 96000}, {"id": "letra-f", "n": "Letra F", "p": 96000}, {"id": "letra-g", "n": "Letra G", "p": 96000}, {"id": "letra-h", "n": "Letra H", "p": 96000}, {"id": "letra-i", "n": "Letra I", "p": 96000}, {"id": "letra-j", "n": "Letra J", "p": 96000}, {"id": "letra-k", "n": "Letra K", "p": 96000}, {"id": "letra-l", "n": "Letra L", "p": 96000}, {"id": "letra-m", "n": "Letra M", "p": 96000}, {"id": "letra-n", "n": "Letra N", "p": 96000}, {"id": "letra-ñ", "n": "Letra Ñ", "p": 96000}, {"id": "letra-o", "n": "Letra O", "p": 96000}, {"id": "letra-p", "n": "Letra P", "p": 96000}, {"id": "letra-q", "n": "Letra Q", "p": 96000}, {"id": "letra-r", "n": "Letra R", "p": 96000}, {"id": "letra-s", "n": "Letra S", "p": 96000}, {"id": "letra-t", "n": "Letra T", "p": 96000}, {"id": "letra-u", "n": "Letra U", "p": 96000}, {"id": "letra-v", "n": "Letra V", "p": 96000}, {"id": "letra-w", "n": "Letra W", "p": 96000}, {"id": "letra-x", "n": "Letra X", "p": 96000}, {"id": "letra-y", "n": "Letra Y", "p": 96000}, {"id": "letra-z", "n": "Letra Z", "p": 96000}, {"id": "black-panther", "n": "Black Panther", "p": 105000}, {"id": "virgen-de-fatima", "n": "Virgen de Fátima", "p": 104000}, {"id": "virgen-aparecida", "n": "Virgen Aparecida", "p": 104000}, {"id": "simbolo-de-la-medicina", "n": "Símbolo de la Medicina", "p": 104000}, {"id": "maquina-de-coser", "n": "Máquina de Coser", "p": 104000}, {"id": "graduacion-diploma-y-flores", "n": "Graduación con Diploma y Flores", "p": 104000}, {"id": "brindis-cheers", "n": "Brindis Cheers", "p": 104000}, {"id": "mano-rock-y-guitarra", "n": "Mano Rock y Guitarra", "p": 104000}, {"id": "anillo-corazon-elevado-blanco-t5", "n": "Anillo Corazón Elevado Blanco · Talla 5", "p": 125000}, {"id": "anillo-corazon-elevado-blanco-t6", "n": "Anillo Corazón Elevado Blanco · Talla 6", "p": 125000}, {"id": "anillo-corazon-elevado-blanco-t7", "n": "Anillo Corazón Elevado Blanco · Talla 7", "p": 125000}, {"id": "anillo-corazon-elevado-blanco-t8", "n": "Anillo Corazón Elevado Blanco · Talla 8", "p": 125000}, {"id": "anillo-corazon-elevado-rojo-t5", "n": "Anillo Corazón Elevado Rojo · Talla 5", "p": 125000}, {"id": "anillo-corazon-elevado-rojo-t6", "n": "Anillo Corazón Elevado Rojo · Talla 6", "p": 125000}, {"id": "anillo-corazon-elevado-rojo-t7", "n": "Anillo Corazón Elevado Rojo · Talla 7", "p": 125000}, {"id": "anillo-corazon-elevado-rojo-t8", "n": "Anillo Corazón Elevado Rojo · Talla 8", "p": 125000}, {"id": "anillo-doble-corazon-t5", "n": "Anillo Doble Corazón · Talla 5", "p": 125000}, {"id": "anillo-doble-corazon-t6", "n": "Anillo Doble Corazón · Talla 6", "p": 125000}, {"id": "anillo-doble-corazon-t7", "n": "Anillo Doble Corazón · Talla 7", "p": 125000}, {"id": "anillo-doble-corazon-t8", "n": "Anillo Doble Corazón · Talla 8", "p": 125000}, {"id": "corazon-liso-plateado", "n": "Corazón Liso Plateado", "p": 102000}, {"id": "corazon-liso-rojo", "n": "Corazón Liso Rojo", "p": 102000}, {"id": "estetoscopio-con-corazon", "n": "Estetoscopio con Corazón", "p": 102000}, {"id": "paleta-de-pintor", "n": "Paleta de Pintor", "p": 102000}, {"id": "corazon-mom-rosa", "n": "Corazón Mom Rosa", "p": 102000}, {"id": "pesa-rosa-con-corazon", "n": "Pesa Rosa con Corazón", "p": 102000}, {"id": "avion-globo-y-maleta", "n": "Avión, Globo y Maleta", "p": 102000}], "pulseras": [{"id": "pulsera-corona-con-cristales", "n": "Pulsera Corona con Cristales", "p": 92000}, {"id": "pulsera-avengers", "n": "Pulsera Avengers", "p": 88000}, {"id": "pulsera-corazon-con-diamante", "n": "Pulsera Corazón con Diamante", "p": 88000}, {"id": "pulsera-corazon-liso", "n": "Pulsera Corazón Liso", "p": 88000}, {"id": "pulsera-clasica-cierre-barril", "n": "Pulsera Clásica Cierre Barril", "p": 88000}, {"id": "pulsera-corazon-pave", "n": "Pulsera Corazón Pavé", "p": 92000}, {"id": "pulsera-corazon-pave-pequeno", "n": "Pulsera Corazón Pavé Pequeño", "p": 88000}, {"id": "pulsera-sol-con-cadena-seguridad", "n": "Pulsera Sol con Cadena Seguridad", "p": 98000}, {"id": "pulsera-corona-pave", "n": "Pulsera Corona Pavé", "p": 92000}, {"id": "pulsera-mano-de-hamsa", "n": "Pulsera Mano de Hamsa", "p": 92000}, {"id": "pulsera-corazon-rosado-con-cadena", "n": "Pulsera Corazón Rosado con Cadena", "p": 98000}, {"id": "pulsera-corazon-luminoso", "n": "Pulsera Corazón Luminoso", "p": 92000}, {"id": "pulsera-copo-de-nieve", "n": "Pulsera Copo de Nieve", "p": 88000}, {"id": "pulsera-mickey-mouse-pave", "n": "Pulsera Mickey Mouse Pavé", "p": 92000}, {"id": "pulsera-candado-rosa-con-cadena", "n": "Pulsera Candado Rosa con Cadena", "p": 98000}, {"id": "pulsera-trebol-verde", "n": "Pulsera Trébol Verde", "p": 88000}, {"id": "pulsera-mono-rosa-con-cadena", "n": "Pulsera Moño Rosa con Cadena", "p": 98000}, {"id": "pulsera-rosa-clasica", "n": "Pulsera Rosa Clásica", "p": 88000}, {"id": "pulsera-corazon-abierto", "n": "Pulsera Corazón Abierto", "p": 92000}, {"id": "pulsera-corazon-infinito", "n": "Pulsera Corazón Infinito", "p": 92000}, {"id": "pulsera-corazon-arbol-de-la-vida", "n": "Pulsera Corazón Árbol de la Vida", "p": 92000}, {"id": "pulsera-barril-pandora", "n": "Pulsera Barril Pandora", "p": 92000}]};
+const DATA={"charms": [{"id": "mickey-mouse", "n": "Mickey Mouse", "p": 105000}, {"id": "minnie-mouse", "n": "Minnie Mouse", "p": 105000}, {"id": "dalmata", "n": "Dálmata", "p": 105000}, {"id": "ariel", "n": "Ariel", "p": 105000}, {"id": "jasmine", "n": "Jasmine", "p": 105000}, {"id": "blancanieves", "n": "Blancanieves", "p": 105000}, {"id": "princesa-bella", "n": "Princesa Bella", "p": 105000}, {"id": "olaf-de-frozen", "n": "Olaf de Frozen", "p": 105000}, {"id": "stitch-azul", "n": "Stitch Plateado", "p": 105000}, {"id": "stitch", "n": "Stitch", "p": 105000}, {"id": "angel", "n": "Angel", "p": 105000}, {"id": "lilo-stitch", "n": "Lilo & Stitch", "p": 105000}, {"id": "gato-cheshire", "n": "Gato Cheshire", "p": 105000}, {"id": "jack-sally", "n": "Jack & Sally", "p": 105000}, {"id": "buzz-lightyear", "n": "Buzz Lightyear", "p": 105000}, {"id": "casa-de-los-globos", "n": "Casa de los Globos", "p": 105000}, {"id": "mike-wazowski", "n": "Mike Wazowski", "p": 105000}, {"id": "sulley", "n": "Sulley", "p": 105000}, {"id": "walle", "n": "WALL·E", "p": 105000}, {"id": "capitan-america", "n": "Capitán América", "p": 105000}, {"id": "escudo-capitan-america", "n": "Escudo Capitán América", "p": 105000}, {"id": "spider-man", "n": "Spider-Man", "p": 105000}, {"id": "wolverine", "n": "Wolverine", "p": 105000}, {"id": "hulk", "n": "Hulk", "p": 105000}, {"id": "guantelete-del-infinito", "n": "Guantelete del Infinito", "p": 105000}, {"id": "iron-man", "n": "Iron Man", "p": 105000}, {"id": "deadpool", "n": "Deadpool", "p": 105000}, {"id": "mjolnir-martillo-de-thor", "n": "Mjolnir – Martillo de Thor", "p": 105000}, {"id": "groot-bebe", "n": "Groot Bebé", "p": 105000}, {"id": "casco-iron-man", "n": "Casco Iron Man", "p": 105000}, {"id": "mascara-un-gran-poder", "n": "Máscara Un Gran Poder", "p": 105000}, {"id": "esfera-telarana-spider-man", "n": "Esfera Telaraña Spider-Man", "p": 105000}, {"id": "spider-man-pave", "n": "Spider-Man Pavé", "p": 105000}, {"id": "mascara-spider-man-roja", "n": "Máscara Spider-Man Roja", "p": 105000}, {"id": "corazon-de-filigrana", "n": "Corazón de Filigrana", "p": 98000}, {"id": "clip-orquideas-moradas", "n": "Clip Orquídeas Moradas", "p": 88000}, {"id": "clip-mariposas-de-colores", "n": "Clip Mariposas de Colores", "p": 88000}, {"id": "clip-forever-multicolor", "n": "Clip Forever Multicolor", "p": 88000}, {"id": "clip-infinito-con-corazon", "n": "Clip Infinito con Corazón", "p": 88000}, {"id": "cadena-seguridad-love-forever", "n": "Cadena Seguridad Love Forever", "p": 85000}, {"id": "cadena-seguridad-hamsa-y-ojo", "n": "Cadena Seguridad Hamsa y Ojo", "p": 85000}, {"id": "cadena-seguridad-luna-y-sol", "n": "Cadena Seguridad Luna y Sol", "p": 85000}, {"id": "bola-rosa-con-flores", "n": "Murano Rosa con Flores", "p": 92000}, {"id": "osito-pave-con-corazon", "n": "Osito Pavé con Corazón", "p": 100000}, {"id": "angel-guardian", "n": "Ángel Guardián", "p": 96000}, {"id": "pulpo-azul-cristal", "n": "Pulpo Azul Cristal", "p": 104000}, {"id": "osito-graduacion", "n": "Osito Graduación", "p": 104000}, {"id": "caballo-herradura", "n": "Caballo Herradura", "p": 92000}, {"id": "manos-orando-con-cruz", "n": "Manos Orando con Cruz", "p": 96000}, {"id": "trebol-verde-giratorio", "n": "Trébol Verde Giratorio", "p": 104000}, {"id": "torre-eiffel-y-camara", "n": "Torre Eiffel y Cámara", "p": 92000}, {"id": "gatito-con-corazon-azul", "n": "Gatito con Corazón Azul", "p": 92000}, {"id": "huella-con-huesito", "n": "Huella con Huesito", "p": 92000}, {"id": "atrapasuenos-azul", "n": "Atrapasueños Azul", "p": 92000}, {"id": "tortuga-marina-cristal", "n": "Tortuga Marina Cristal", "p": 92000}, {"id": "osito-con-rosa-y-corazon", "n": "Osito con Rosa y Corazón", "p": 96000}, {"id": "atrapasuenos-corazon-multicolor", "n": "Atrapasueños Corazón Multicolor", "p": 92000}, {"id": "mariposas-tricolor-colgantes", "n": "Mariposas Tricolor Colgantes", "p": 92000}, {"id": "avion-globo-y-pasaporte", "n": "Avión, Globo y Pasaporte", "p": 92000}, {"id": "sol-y-luna-con-cristales", "n": "Sol y Luna con Cristales", "p": 92000}, {"id": "bola-roja-remolino", "n": "Murano Fucsia Remolino", "p": 92000}, {"id": "libelula-morada", "n": "Libélula Morada", "p": 92000}, {"id": "virgen-maria", "n": "Virgen María", "p": 96000}, {"id": "bola-azul-con-flor-rosa", "n": "Murano Azul con Flor Rosa", "p": 92000}, {"id": "elefantito-rosa", "n": "Elefantito Rosa", "p": 98000}, {"id": "conejita-con-corazon-rosa", "n": "Conejita con Corazón Rosa", "p": 96000}, {"id": "flor-azul-con-cristales", "n": "Flor Azul con Cristales", "p": 92000}, {"id": "camaleon-verde", "n": "Camaleón Verde", "p": 92000}, {"id": "esfera-azul-con-cristales", "n": "Esfera Azul con Cristales", "p": 92000}, {"id": "luciernaga-you-are-my-light", "n": "Luciérnaga Evangeline", "p": 92000}, {"id": "corazon-arbol-de-la-vida", "n": "Corazón Árbol de la Vida", "p": 98000}, {"id": "charm-psicologia", "n": "Charm Psicología", "p": 92000}, {"id": "charm-odontologia", "n": "Charm Odontología", "p": 92000}, {"id": "charm-fisioterapia", "n": "Charm Fisioterapia", "p": 92000}, {"id": "charm-medicina", "n": "Charm Medicina", "p": 92000}, {"id": "carrusel-rosado", "n": "Carrusel Rosado", "p": 102000}, {"id": "aries", "n": "Aries", "p": 96000}, {"id": "tauro", "n": "Tauro", "p": 96000}, {"id": "geminis", "n": "Géminis", "p": 96000}, {"id": "cancer", "n": "Cáncer", "p": 96000}, {"id": "leo", "n": "Leo", "p": 96000}, {"id": "virgo", "n": "Virgo", "p": 96000}, {"id": "libra", "n": "Libra", "p": 96000}, {"id": "escorpio", "n": "Escorpio", "p": 96000}, {"id": "sagitario", "n": "Sagitario", "p": 96000}, {"id": "capricornio", "n": "Capricornio", "p": 96000}, {"id": "acuario", "n": "Acuario", "p": 96000}, {"id": "piscis", "n": "Piscis", "p": 96000}, {"id": "cenicienta", "n": "Cenicienta", "p": 105000}, {"id": "corazon-mama-e-hija", "n": "Corazón Mamá e Hija", "p": 88000}, {"id": "letra-a", "n": "Letra A", "p": 96000}, {"id": "letra-b", "n": "Letra B", "p": 96000}, {"id": "letra-c", "n": "Letra C", "p": 96000}, {"id": "letra-d", "n": "Letra D", "p": 96000}, {"id": "letra-e", "n": "Letra E", "p": 96000}, {"id": "letra-f", "n": "Letra F", "p": 96000}, {"id": "letra-g", "n": "Letra G", "p": 96000}, {"id": "letra-h", "n": "Letra H", "p": 96000}, {"id": "letra-i", "n": "Letra I", "p": 96000}, {"id": "letra-j", "n": "Letra J", "p": 96000}, {"id": "letra-k", "n": "Letra K", "p": 96000}, {"id": "letra-l", "n": "Letra L", "p": 96000}, {"id": "letra-m", "n": "Letra M", "p": 96000}, {"id": "letra-n", "n": "Letra N", "p": 96000}, {"id": "letra-ñ", "n": "Letra Ñ", "p": 96000}, {"id": "letra-o", "n": "Letra O", "p": 96000}, {"id": "letra-p", "n": "Letra P", "p": 96000}, {"id": "letra-q", "n": "Letra Q", "p": 96000}, {"id": "letra-r", "n": "Letra R", "p": 96000}, {"id": "letra-s", "n": "Letra S", "p": 96000}, {"id": "letra-t", "n": "Letra T", "p": 96000}, {"id": "letra-u", "n": "Letra U", "p": 96000}, {"id": "letra-v", "n": "Letra V", "p": 96000}, {"id": "letra-w", "n": "Letra W", "p": 96000}, {"id": "letra-x", "n": "Letra X", "p": 96000}, {"id": "letra-y", "n": "Letra Y", "p": 96000}, {"id": "letra-z", "n": "Letra Z", "p": 96000}, {"id": "black-panther", "n": "Black Panther", "p": 105000}, {"id": "doctor-doom", "n": "Doctor Doom", "p": 105000}, {"id": "loki", "n": "Loki", "p": 105000}, {"id": "casco-loki", "n": "Casco Loki", "p": 105000}, {"id": "viuda-negra", "n": "Viuda Negra", "p": 105000}, {"id": "miles-morales", "n": "Miles Morales", "p": 105000}, {"id": "arana", "n": "Araña", "p": 105000}, {"id": "virgen-de-fatima", "n": "Virgen de Fátima", "p": 104000}, {"id": "virgen-aparecida", "n": "Virgen Aparecida", "p": 104000}, {"id": "simbolo-de-la-medicina", "n": "Símbolo de la Medicina", "p": 104000}, {"id": "maquina-de-coser", "n": "Máquina de Coser", "p": 104000}, {"id": "graduacion-diploma-y-flores", "n": "Graduación con Diploma y Flores", "p": 104000}, {"id": "brindis-cheers", "n": "Brindis Cheers", "p": 104000}, {"id": "mano-rock-y-guitarra", "n": "Mano Rock y Guitarra", "p": 104000}, {"id": "anillo-corazon-elevado-blanco-t5", "n": "Anillo Corazón Elevado Blanco · Talla 5", "p": 125000}, {"id": "anillo-corazon-elevado-blanco-t6", "n": "Anillo Corazón Elevado Blanco · Talla 6", "p": 125000}, {"id": "anillo-corazon-elevado-blanco-t7", "n": "Anillo Corazón Elevado Blanco · Talla 7", "p": 125000}, {"id": "anillo-corazon-elevado-blanco-t8", "n": "Anillo Corazón Elevado Blanco · Talla 8", "p": 125000}, {"id": "anillo-corazon-elevado-rojo-t5", "n": "Anillo Corazón Elevado Rojo · Talla 5", "p": 125000}, {"id": "anillo-corazon-elevado-rojo-t6", "n": "Anillo Corazón Elevado Rojo · Talla 6", "p": 125000}, {"id": "anillo-corazon-elevado-rojo-t7", "n": "Anillo Corazón Elevado Rojo · Talla 7", "p": 125000}, {"id": "anillo-corazon-elevado-rojo-t8", "n": "Anillo Corazón Elevado Rojo · Talla 8", "p": 125000}, {"id": "anillo-doble-corazon-t5", "n": "Anillo Doble Corazón · Talla 5", "p": 125000}, {"id": "anillo-doble-corazon-t6", "n": "Anillo Doble Corazón · Talla 6", "p": 125000}, {"id": "anillo-doble-corazon-t7", "n": "Anillo Doble Corazón · Talla 7", "p": 125000}, {"id": "anillo-doble-corazon-t8", "n": "Anillo Doble Corazón · Talla 8", "p": 125000}, {"id": "corazon-liso-plateado", "n": "Corazón Liso Plateado", "p": 102000}, {"id": "corazon-liso-rojo", "n": "Corazón Liso Rojo", "p": 102000}, {"id": "estetoscopio-con-corazon", "n": "Estetoscopio con Corazón", "p": 102000}, {"id": "paleta-de-pintor", "n": "Paleta de Pintor", "p": 102000}, {"id": "corazon-mom-rosa", "n": "Corazón Mom Rosa", "p": 102000}, {"id": "pesa-rosa-con-corazon", "n": "Pesa Rosa con Corazón", "p": 102000}, {"id": "avion-globo-y-maleta", "n": "Avión, Globo y Maleta", "p": 102000}], "pulseras": [{"id": "pulsera-corona-con-cristales", "n": "Pulsera Corona con Cristales", "p": 92000}, {"id": "pulsera-avengers", "n": "Pulsera Avengers", "p": 88000}, {"id": "pulsera-spider-man", "n": "Pulsera Spider-Man", "p": 88000}, {"id": "pulsera-corazon-con-diamante", "n": "Pulsera Corazón con Diamante", "p": 88000}, {"id": "pulsera-corazon-liso", "n": "Pulsera Corazón Liso", "p": 88000}, {"id": "pulsera-clasica-cierre-barril", "n": "Pulsera Clásica Cierre Barril", "p": 88000}, {"id": "pulsera-corazon-pave", "n": "Pulsera Corazón Pavé", "p": 92000}, {"id": "pulsera-corazon-pave-pequeno", "n": "Pulsera Corazón Pavé Pequeño", "p": 88000}, {"id": "pulsera-sol-con-cadena-seguridad", "n": "Pulsera Sol con Cadena Seguridad", "p": 98000}, {"id": "pulsera-corona-pave", "n": "Pulsera Corona Pavé", "p": 92000}, {"id": "pulsera-mano-de-hamsa", "n": "Pulsera Mano de Hamsa", "p": 92000}, {"id": "pulsera-corazon-rosado-con-cadena", "n": "Pulsera Corazón Rosado con Cadena", "p": 98000}, {"id": "pulsera-corazon-luminoso", "n": "Pulsera Corazón Luminoso", "p": 92000}, {"id": "pulsera-copo-de-nieve", "n": "Pulsera Copo de Nieve", "p": 88000}, {"id": "pulsera-mickey-mouse-pave", "n": "Pulsera Mickey Mouse Pavé", "p": 92000}, {"id": "pulsera-candado-rosa-con-cadena", "n": "Pulsera Candado Rosa con Cadena", "p": 98000}, {"id": "pulsera-trebol-verde", "n": "Pulsera Trébol Verde", "p": 88000}, {"id": "pulsera-mono-rosa-con-cadena", "n": "Pulsera Moño Rosa con Cadena", "p": 98000}, {"id": "pulsera-rosa-clasica", "n": "Pulsera Rosa Clásica", "p": 88000}, {"id": "pulsera-corazon-abierto", "n": "Pulsera Corazón Abierto", "p": 92000}, {"id": "pulsera-corazon-infinito", "n": "Pulsera Corazón Infinito", "p": 92000}, {"id": "pulsera-corazon-arbol-de-la-vida", "n": "Pulsera Corazón Árbol de la Vida", "p": 92000}, {"id": "pulsera-barril-pandora", "n": "Pulsera Barril Pandora", "p": 92000}]};
 /* OFERTA — el único sitio donde vive el descuento de temporada y su fecha de
    cierre (Black Friday 2026, pedido del propietario del 2026-11-20).
 
@@ -105,8 +105,20 @@ const unidades = id => { const r=real(id); if(r&&typeof r.disponible==='number')
 const tallasDe = id => { const r=real(id); if(r&&r.tallas) return r.tallas;
   const s=inv(id); return s&&s.tallas ? s.tallas : null; };
 const tallasLibres = id => { const t=tallasDe(id); return t ? Object.keys(t).filter(k=>t[k]>0) : null; };
-/* Sin inventario nada está agotado: ante la duda, no bloqueamos la venta. */
+/* Piezas anunciadas que todavía no llegan (pedido del propietario,
+   2026-11-15: «fichas Marvel, ponerlas como próximamente»). No se venden, como
+   una agotada, pero dicen «Próximamente» y van al final de todo. Cuando lleguen
+   y se carguen sus unidades, se quita el id de aquí. */
+/* 2026-11-30: llegaron las seis piezas Marvel y salen a la venta; la lista queda
+   vacía (el mecanismo se conserva para el próximo pedido). */
+const PRONTO=new Set([]);
+const pronto = id => PRONTO.has(id);
+/* La palabra para lo que no se puede comprar hoy. */
+const fueraTxt = id => pronto(id)?'Próximamente':'Agotado';
+/* Sin inventario nada está agotado: ante la duda, no bloqueamos la venta.
+   Lo que viene en camino sí: sin inventario se vendería algo que no existe. */
 const agotado = id => {
+  if(pronto(id)) return true;
   if(!STOCK&&!DISP) return false;
   if(ANI[id]) return ANI[id].tallas.every(agotado);
   const t=tallasLibres(id); if(t) return t.length===0;
@@ -123,6 +135,13 @@ const cop=n=>'$'+Math.round(n).toLocaleString('es-CO').replace(/,/g,'.');
    extraer_catalogo.py copia PROMO a catalogo.json, de donde cobra
    _precios.js: este objeto es la fuente. */
 const PROMO={tramos:[[4,1],[6,2]]};
+/* Kit de empaque (2026-11-30, pedido del propietario): bolsa, caja y sobre; uno
+   para brazalete y otro para charm, al mismo precio. No es una pieza: no cuenta
+   para la promo ni para el envío. Cuando las joyas —ya con la promo— llegan a
+   `desde`, cada kit baja `pct` %. A lo sumo un kit por joya. Va escrito como
+   JSON a propósito: herramientas/extraer_catalogo.py lo lee tal cual y lo deja
+   en catalogo.json (`reglas.kitEmpaque`), que es con lo que cobra _precios.js. */
+const EMPAQUE={"precio":30000,"desde":300000,"pct":50,"items":[{"id":"empaque-brazalete","n":"Kit de empaque para brazalete"},{"id":"empaque-charm","n":"Kit de empaque para charm"}]};
 const cuantasGratis=n=>PROMO.tramos.reduce((g,t)=>n>=t[0]?t[1]:g,0);
 /* El tramo de la barra en el que va: de qué pieza a qué pieza (1…4, después
    5…7), si ya lo completó y si llegó al máximo de la promo. */
@@ -442,7 +461,7 @@ const vidPortada=id=>'assets/vid-'+id+'.webp?v=20261003';
    ancho, usan esta. Por nombre de archivo de la foto, no por id: así está en
    catalogo.json. Antes eran solo las 41 de Flow, a 880 px. */
 const FOTOS_HD = new Set((
-  'corazon-liso-plateado corazon-liso-rojo estetoscopio-con-corazon paleta-de-pintor corazon-mom-rosa pesa-rosa-con-corazon avion-globo-y-maleta pulsera-barril-pandora black-panther virgen-de-fatima virgen-aparecida simbolo-de-la-medicina maquina-de-coser graduacion-diploma-y-flores brindis-cheers mano-rock-y-guitarra pulsera-corazon-abierto pulsera-corazon-infinito pulsera-corazon-arbol-de-la-vida black-panther-2 '
+  'pulsera-spider-man doctor-doom loki casco-loki viuda-negra miles-morales arana corazon-liso-plateado corazon-liso-rojo estetoscopio-con-corazon paleta-de-pintor corazon-mom-rosa pesa-rosa-con-corazon avion-globo-y-maleta pulsera-barril-pandora black-panther virgen-de-fatima virgen-aparecida simbolo-de-la-medicina maquina-de-coser graduacion-diploma-y-flores brindis-cheers mano-rock-y-guitarra pulsera-corazon-abierto pulsera-corazon-infinito pulsera-corazon-arbol-de-la-vida black-panther-2 '
   +  'acuario angel angel-guardian ariel aries atrapasuenos-azul atrapasuenos-corazon-multicolor '
   +'avion-globo-y-pasaporte blancanieves bola-azul-con-flor-rosa bola-roja-remolino bola-rosa-con-flores '
   +'buzz-lightyear caballo-herradura cadena-seguridad-hamsa-y-ojo cadena-seguridad-love-forever '
@@ -477,6 +496,91 @@ const hdDe=src=>{ const m=/assets\/([^/?]+)\.webp/.exec(src||''); return m&&FOTO
    iguales van dos veces. Antes era un solo `base`, que cada talla nueva
    reemplazaba. El tope es el mismo cortafuegos de _precios.js. */
 let bases=[], sel=[];
+/* Los kits de empaque elegidos: ids de EMPAQUE.items, uno por unidad. */
+let emp=[];
+/* Cuántos kits hay de verdad (de /disponibilidad → `empaques`). Sin ese dato el
+   kit no se ofrece: en stock.json van en 0, las unidades viven en los ajustes. */
+let EMP_DISP=null;
+const EMP_N={}; EMPAQUE.items.forEach(x=>{ EMP_N[x.id]=x.n; });
+const EMP_QUE={'empaque-brazalete':'Bolsa, caja, tarjeta y papel de seda','empaque-charm':'Bolsa, cajita, tarjeta y papel de seda'};
+const empCorto=id=>EMP_N[id].replace('Kit de empaque ','Kit ');
+const empFoto=id=>'assets/kit-'+id+'.webp?v=20261130b';
+const EMP_REBAJADO=Math.round(EMPAQUE.precio*(100-EMPAQUE.pct)/100);
+/* Lo que cuesta cada kit según lo que sumen las joyas (ya con la promo). */
+const empPrecio=subtotal=>subtotal>=EMPAQUE.desde?EMP_REBAJADO:EMPAQUE.precio;
+const empHay=id=>(EMP_DISP&&typeof EMP_DISP[id]==='number')?EMP_DISP[id]:0;
+const empPuestos=id=>emp.filter(x=>x===id).length;
+/* El bloque «Llévalo en su empaque» de la hoja. Se crea aquí —no está en el
+   HTML— para que ninguna de las ~180 páginas generadas tenga que cambiar. */
+let empUlt={piezas:0,subtotal:0};
+/* Kit pedido desde la ficha de un brazalete sin talla elegida: entra al
+   carrito en cuanto entre la pieza (ver render). */
+let empPend=null;
+/* La franja «¿Es para regalo?» de la ficha de un producto, debajo de los
+   botones de compra. Ofrece el kit que le sirve a esa pieza —el de brazalete
+   o el de charm— y solo si hay unidades. También se crea aquí, no en el HTML. */
+function pintarKitFicha(){
+  const pp=document.body.dataset.producto; if(!pp) return;
+  const cta=document.querySelector('#pp-compra .pp-cta'); if(!cta) return;
+  const id=PU[pp]?'empaque-brazalete':(CH[pp]&&!/^anillo-/.test(pp)?'empaque-charm':null);
+  let caja=document.getElementById('pp-kit');
+  if(!id||!(empHay(id)>0||empPuestos(id)>0)||agotado(pp)){ if(caja) caja.hidden=true; return; }
+  if(!caja){
+    caja=document.createElement('div'); caja.id='pp-kit'; caja.className='pp-kit';
+    cta.parentNode.insertBefore(caja,cta.nextSibling);
+    caja.addEventListener('click',e=>{
+      if(!e.target.closest('[data-kit-ficha]')) return;
+      if(emp.length<bases.length+sel.length){ emp.push(id); tocado=true; render(); abrir(true); return; }
+      /* Sin joyas a las que acompañar: primero entra esta pieza. Un charm se
+         agrega de una vez; un brazalete necesita su talla. */
+      empPend=id;
+      if(CH[pp]){ const b=cta.querySelector('[data-add]'); if(b) b.click(); empPend=null; }
+      else pedirTalla(pp);
+    });
+  }
+  caja.hidden=false;
+  const u=empPrecio(empUlt.subtotal), reb=u<EMPAQUE.precio;
+  caja.innerHTML='<img src="'+empFoto(id)+'" alt="" width="54" height="54" loading="lazy" decoding="async">'
+    +'<div class="pp-kit-t"><b>¿Es para regalo? Agrégale el kit de empaque</b>'
+    +'<span>'+EMP_QUE[id]+' · '+(reb?'<s>'+cop(EMPAQUE.precio)+'</s> ':'')+'<strong>'+cop(u)+'</strong></span>'
+    +(reb?'':'<small>A mitad de precio en compras desde '+cop(EMPAQUE.desde)+'</small>')+'</div>'
+    +(empPuestos(id)>0?'<span class="emp-chip emp-chip--ok">✓ En tu pedido</span>'
+      :'<button type="button" class="pp-kit-add" data-kit-ficha aria-label="Agregar '+escHTML(EMP_N[id])+'">Agregar</button>');
+}
+function pintarEmpaque(piezas,subtotal){
+  empUlt={piezas:piezas,subtotal:subtotal};
+  pintarKitFicha();
+  const extras=document.querySelector('#sheet .sheet-extras'); if(!extras) return;
+  let caja=document.getElementById('emp-of');
+  const hayAlguno=EMPAQUE.items.some(x=>empHay(x.id)>0||empPuestos(x.id)>0);
+  if(!piezas||!hayAlguno){ if(caja) caja.hidden=true; return; }
+  if(!caja){
+    caja=document.createElement('section'); caja.id='emp-of'; caja.className='emp-of';
+    caja.setAttribute('aria-label','Kit de empaque');
+    extras.parentNode.insertBefore(caja,extras);
+    caja.addEventListener('click',e=>{
+      const b=e.target.closest('[data-emp-add]'); if(!b||b.disabled) return;
+      emp.push(b.dataset.empAdd); tocado=true; render();
+    });
+  }
+  caja.hidden=false;
+  const reb=subtotal>=EMPAQUE.desde, lleno=emp.length>=piezas;
+  let h='<div class="emp-h"><b>¿Es para regalo? Llévalo en su empaque</b></div>'
+    +(reb?'<p class="emp-nota emp-nota--ok">Tu compra pasa de '+cop(EMPAQUE.desde)+': cada kit te queda en '+cop(EMP_REBAJADO)+'.</p>'
+         :'<p class="emp-nota">Te faltan <b>'+cop(EMPAQUE.desde-subtotal)+'</b> en joyas para llevarlo en <b>'+cop(EMP_REBAJADO)+'</b>.</p>');
+  EMPAQUE.items.forEach(x=>{
+    const puestos=empPuestos(x.id), quedan=empHay(x.id)-puestos;
+    const precio=reb?'<s>'+cop(EMPAQUE.precio)+'</s> <b>'+cop(EMP_REBAJADO)+'</b> <em>−'+EMPAQUE.pct+'&nbsp;%</em>':'<b>'+cop(EMPAQUE.precio)+'</b>';
+    const boton=quedan<=0&&!puestos?'<span class="emp-chip">Agotado</span>'
+      :(lleno||quedan<=0)?(puestos?'<span class="emp-chip emp-chip--ok">✓ En tu pedido</span>':'')
+      :'<button type="button" class="emp-add" data-emp-add="'+x.id+'" aria-label="Agregar '+escHTML(x.n)+'">'+(puestos?'Agregar otro':'Agregar')+'</button>';
+    h+='<div class="emp-it"><img src="'+empFoto(x.id)+'" alt="" width="58" height="58" loading="lazy" decoding="async">'
+      +'<div class="emp-t"><span class="emp-n">'+escHTML(empCorto(x.id))+'</span><small>'+EMP_QUE[x.id]+'</small>'
+      +'<span class="emp-p">'+precio+'</span></div>'+boton+'</div>';
+  });
+  if(lleno) h+='<p class="emp-tope">Va un kit por cada joya de tu pedido.</p>';
+  caja.innerHTML=h;
+}
 const MAX_BRAZALETES=10;
 const basesDe=id=>bases.filter(b=>b.id===id);
 const nBase=(id,talla)=>bases.filter(b=>b.id===id&&b.talla===talla).length;
@@ -553,7 +657,7 @@ function itemVit(id){
   const esB=!!PU[id], d=esB?PU[id]:CH[id], f=CAT.fotos[id], fuera=agotado(id);
   /* Urgencia con el dato real, el mismo texto de la ficha (estadoDe): «Agotado»,
      «Queda 1 unidad», «Quedan 2 unidades». Sin dato real no se pone nada. */
-  const e=estadoDe(id), marca=fuera?'Agotado':(e.k==='few'?(unidades(id)===1?'Última unidad':'Quedan '+unidades(id)):'');
+  const e=estadoDe(id), marca=fuera?fueraTxt(id):(e.k==='few'?(unidades(id)===1?'Última unidad':'Quedan '+unidades(id)):'');
   return '<div class="vit-it'+(fuera?' vit-it--agot':'')+'" data-vid="'+id+'" role="listitem">'
     +(marca?'<span class="vit-marca'+(fuera?'':' vit-marca--pocas')+'">'+marca+'</span>':'')
     +(f?'<img src="assets/'+f+VFOTO+'" alt="" width="96" height="96" loading="lazy" decoding="async" onerror="this.style.visibility=\'hidden\'">':'<span class="vit-nof"></span>')
@@ -855,11 +959,13 @@ function pintarCalculadora(){
   });
 }
 
-/* Enlace a WhatsApp para pedir por encargo algo agotado. */
-function waEncargo(nombre){
-  return 'https://wa.me/'+WA+'?text='+encodeURIComponent(
-    'Hola, Zephora Charms. Vi en la página que «'+nombre+'» está agotado. '+
-    '¿Me pueden avisar cuándo vuelve o pedirlo por encargo?');
+/* Enlace a WhatsApp para pedir por encargo algo agotado. Con el id de una
+   pieza que viene en camino, pide el aviso de llegada. */
+function waEncargo(nombre,id){
+  return 'https://wa.me/'+WA+'?text='+encodeURIComponent(id&&pronto(id)
+    ? 'Hola, Zephora Charms. Vi en la página que «'+nombre+'» llega pronto. ¿Me avisan cuando llegue?'
+    : 'Hola, Zephora Charms. Vi en la página que «'+nombre+'» está agotado. '+
+      '¿Me pueden avisar cuándo vuelve o pedirlo por encargo?');
 }
 
 /* ── «Avísame cuando llegue» (2026-11-28) ─────────────────────────────────
@@ -962,6 +1068,13 @@ document.addEventListener('click',e=>{
    quedan 1 o 2: no se inventa urgencia donde no la hay. */
 function etiquetaStock(p,id){
   let vieja=p.querySelector('.pc-stock'); if(vieja) vieja.remove();
+  const pie0=p.querySelector('.pc-foot');
+  if(pronto(id)&&pie0){
+    const e=document.createElement('p');
+    e.className='pc-stock pc-stock--0'; e.textContent='Próximamente';
+    pie0.parentNode.insertBefore(e,pie0);
+    return;
+  }
   /* Solo con la disponibilidad real de esta pieza. Mientras no llega —o si
      vino sin números— no se dice nada: mejor ninguna etiqueta que una
      «Última unidad» sobre algo agotado. El botón sí puede caer al conteo,
@@ -1133,7 +1246,7 @@ function pintarTarjetas(){
     let enc=pie.querySelector('.pc-encargo');
     if(sinStock){
       b.setAttribute('aria-disabled','true');
-      b.textContent='Agotado';
+      b.textContent=fueraTxt(id);
       /* Antes: enlace «Pedir por encargo» a WhatsApp. Ahora abre la ventana
          de «Avísame», que guarda el celular con permiso (el encargo por
          WhatsApp sigue dentro de la ventana). */
@@ -1327,6 +1440,7 @@ function estadoDe(id){
     if(agotado(id)) return {t:'Agotado — puedes pedirlo por encargo',k:'out'};
     return {t:'Disponible en talla '+ANI[id].tallas.filter(t=>!agotado(t)).map(t=>t.replace(/^.*-t/,'')).join(', '),k:'ok'};
   }
+  if(pronto(id)) return {t:'Próximamente — escríbenos y te avisamos cuando llegue',k:'out'};
   if(!real(id)) return {t:'',k:''};
   if(agotado(id)) return {t:'Agotado — puedes pedirlo por encargo',k:'out'};
   if(PU[id]) return {t:'Disponible en talla '+(tallasLibres(id)||[]).join(', ')+' cm',k:'ok'};
@@ -1376,7 +1490,13 @@ function pintarPagina(){
   const compra=$('#pp-compra'), sin=$('#pp-agotado'), enc=$('#pp-encargo');
   if(compra) compra.hidden=fuera;
   if(sin) sin.hidden=!fuera;
-  if(enc) enc.href=waEncargo((PU[id]||CH[id]||ANI[id]).n);
+  if(enc) enc.href=waEncargo((PU[id]||CH[id]||ANI[id]).n,id);
+  /* El texto de la página lo escribe gen_productos.py para una agotada; si
+     viene en camino, se dice eso. */
+  if(sin&&enc&&pronto(id)){
+    if(sin.firstChild&&sin.firstChild.nodeType===3) sin.firstChild.textContent='Esta pieza llega pronto. ';
+    enc.textContent='Escríbenos y te avisamos cuando llegue';
+  }
   /* En la página de un brazalete, la talla es lo primero que hay que elegir:
      el panel sale abierto en vez de esconderse tras «Elegir». */
   const t=tarjetaDe(id), tallas=t&&t.querySelector('.tallas');
@@ -1573,7 +1693,7 @@ function abrirFicha(id, lamina){
   add.hidden=esB;
   if(!esB){
     const lleno=sel.filter(x=>x===id).length>=tope(id);
-    add.textContent = sinStock ? 'Agotado' : (lleno?'Sin más unidades':'Agregar a mi pulsera');
+    add.textContent = sinStock ? fueraTxt(id) : (lleno?'Sin más unidades':'Agregar a mi pulsera');
     if(sinStock||lleno) add.setAttribute('aria-disabled','true'); else add.removeAttribute('aria-disabled');
   }
   const pag=$('#fx-pag');
@@ -1581,7 +1701,7 @@ function abrirFicha(id, lamina){
   pag.hidden = id===document.body.dataset.producto;
   const fw=$('#fx-wa');
   fw.hidden=!sinStock;
-  if(sinStock) fw.href=waEncargo(p.n);
+  if(sinStock) fw.href=waEncargo(p.n,id);
 
   $('#ficha').hidden=false;
   if(ppGal) ppGal.ajustar();   /* el video de la página se pausa bajo la ficha */
@@ -1696,6 +1816,10 @@ function render(){
       if(g) body.appendChild(fila(id,CH[id].n+(g>1?' ×'+g:''),(/^anillo-/.test(id)?'Anillo · Plata 925':'Charm · Plata 925'),CH[id].p*g,quitar,true));
     });
   }
+  /* El kit que se pidió desde la ficha antes de tener la pieza en el carrito. */
+  if(empPend&&emp.length<bases.length+sel.length&&empHay(empPend)>empPuestos(empPend)){ emp.push(empPend); empPend=null; }
+  /* A lo sumo un kit de empaque por joya: al quitar piezas, sobran kits. */
+  if(emp.length>bases.length+sel.length) emp.length=bases.length+sel.length;
 
   const nC=sel.length;
   const brutoC=sel.reduce((s,id)=>s+CH[id].p,0);
@@ -1716,7 +1840,27 @@ function render(){
   const contraLibre=CONTRA_GRATIS_DESDE>0&&piezas>=CONTRA_GRATIS_DESDE;
   const libre=alcanza&&(!LIBRE_SOLO_ANTICIPADO||pago==='anticipado'||contraLibre);
   const envio=(subtotal<=0||libre)?0:ENVIO[pago];
-  const total=subtotal+envio;
+  /* Los kits de empaque no son mercancía para la promo ni para el envío: se
+     suman aparte, al precio que les toque según lo que sumen las joyas. */
+  const empU=empPrecio(subtotal), empTot=emp.length*empU;
+  const total=subtotal+envio+empTot;
+  { const cE={}; emp.forEach(id=>{ cE[id]=(cE[id]||0)+1; });
+    Object.keys(cE).forEach(id=>{
+      const n=cE[id], r=document.createElement('div'); r.className='srow srow--emp';
+      r.innerHTML='<img src="'+empFoto(id)+'" alt="">'
+        +'<div class="srow-n">'+escHTML(empCorto(id))+(n>1?' ×'+n:'')+'<small>'+EMP_QUE[id]+'</small></div>'
+        +'<span class="srow-p">'+(empU<EMPAQUE.precio?'<s>'+cop(EMPAQUE.precio*n)+'</s> ':'')+cop(empU*n)+'</span>'
+        +'<button class="srow-x" type="button" aria-label="Quitar '+escHTML(EMP_N[id])+'">✕</button>';
+      r.querySelector('.srow-x').onclick=()=>{ emp.splice(emp.lastIndexOf(id),1); render(); };
+      body.appendChild(r);
+    });
+    let fe=document.getElementById('row-emp');
+    if(!fe){ const env=$('#v-ship').parentNode; fe=document.createElement('div'); fe.className='tot-row'; fe.id='row-emp';
+      fe.innerHTML='<span id="l-emp"></span><span id="v-emp"></span>'; env.parentNode.insertBefore(fe,env); }
+    fe.hidden=!emp.length;
+    if(emp.length){ $('#l-emp').textContent=emp.length>1?emp.length+' kits de empaque':'Kit de empaque'; $('#v-emp').textContent=cop(empTot); }
+  }
+  pintarEmpaque(piezas,subtotal);
 
   $('#l-b').textContent=!bases.length ? 'Brazalete'
     : bases.length>1 ? bases.length+' brazaletes'
@@ -1821,7 +1965,8 @@ function render(){
   pintarTarjetas();
   pintarLetras();
   estadoVit();
-  const estPromo={piezas:piezas,nGratis:nGratis,total:total,ahorro:desc,gratis:gratisLista};
+  /* Las escaleras de la promo hablan de las joyas: «Vas en $X» va sin el kit. */
+  const estPromo={piezas:piezas,nGratis:nGratis,total:subtotal+envio,ahorro:desc,gratis:gratisLista};
   pintarKitCampana(estPromo);
   pintarBannerBF();
   pintarEscaleraPortada(estPromo);
@@ -2040,7 +2185,7 @@ function guardar(){
       /* `bases` es la lista; `base` —el primero— se sigue escribiendo para un
          checkout.html que el navegador tenga guardado de antes del 2026-11-23:
          lee solo ese campo y vería el carrito sin brazalete. */
-      v:1, base:bases[0]||null, bases:bases, charms:sel,
+      v:1, base:bases[0]||null, bases:bases, charms:sel, empaques:emp,
       /* Siempre false. El Empaque Premium se retiró el 2026-09-13 y este
          campo se mantiene para pisar lo que quedó guardado de antes: un
          carrito de ayer trae empaque:true y, sin interfaz que lo muestre,
@@ -2090,7 +2235,7 @@ function delEnlace(){
     for(var i=0;i<n&&s.length<MAX_CHARMS;i++) s.push(id);
   });
   if(!bs.length&&!s.length) return false;
-  bases=bs; sel=s; tocado=true;
+  bases=bs; sel=s; emp=[]; tocado=true;
   /* El parámetro «e» (empaque) se ignora desde que se retiró el Premium.
      Los correos de recuperación enviados antes siguen trayéndolo. */
   if(q.get('pago')==='contraentrega'){
@@ -2151,6 +2296,7 @@ function recuperar(){
   if(!d.cuando||Date.now()-d.cuando>7*24*3600*1000) return;
   bases=guardadas.filter(b=>b&&b.id&&PU[b.id]).slice(0,MAX_BRAZALETES).map(b=>({id:b.id,talla:b.talla||null}));
   if(Array.isArray(d.charms)) sel=d.charms.filter(id=>CH[id]);
+  if(Array.isArray(d.empaques)) emp=d.empaques.filter(id=>EMP_N[id]).slice(0,bases.length+sel.length);
   if(d.pago==='contraentrega'){
     const b=document.querySelector('.pbtn[data-pago="contraentrega"]');
     if(b) b.click();          // click para que el grupo de radio quede coherente
@@ -3161,7 +3307,7 @@ function pintarBusqueda() {
     /* El estado se dice aquí y no al abrir la ficha: enterarse de que está
        agotado después de haber tocado es un clic perdido. */
     if (!x.letras && agotado(x.id)) {
-      const o = document.createElement('span'); o.className = 'out'; o.textContent = ' · Agotado';
+      const o = document.createElement('span'); o.className = 'out'; o.textContent = ' · ' + fueraTxt(x.id);
       meta.appendChild(o);
     }
     n.appendChild(meta);
@@ -3390,25 +3536,44 @@ const inventarioListo=fetch('assets/stock.json',{cache:'no-cache'})
  * ventas ordenadas de más a menos, sin cifras: `vendidas` solo trae las 12
  * primeras de toda la tienda y con 3 o más libres, y casi ninguna de Marvel
  * entraría. Las agotadas van al final aunque hayan vendido —abrir la colección
- * con un «Agotado» no vende—, y por eso espera también al inventario. Las que
- * no han vendido quedan en el orden de siempre. Si algo falla, no se mueve. */
+ * con un «Agotado» no vende— y, detrás de ellas, las que vienen en camino.
+ * Las que no han vendido quedan en el orden de siempre.
+ *
+ * 2026-11-15 (la Sesión 5 la vio en vivo abriendo con Iron Man, Escudo y
+ * Guantelete agotados, y el propietario aprobó el nuevo orden): se ordenaba una
+ * sola vez, con el conteo de stock.json, que no descuenta lo vendido —ahí Iron
+ * Man tenía 4—; y sin ranking no se movía nada. Ahora se vuelve a ordenar
+ * cuando llega la disponibilidad real, y sin ranking igual se mandan al final
+ * las que no hay. */
 const marvelGrid=(()=>{
   const g=$('#piezas .grid'); if(!g) return null;
   const cs=[...g.querySelectorAll(':scope > .pc')];
   return cs.length&&cs.every(el=>el.dataset.g==='Marvel')?g:null;
 })();
+let marvelRank=null;
+function ordenarMarvel(){
+  if(!marvelGrid||!marvelRank) return;
+  const pos={}; marvelRank.forEach((id,i)=>{ pos[id]=i; });
+  const clave=el=>{ const id=el.dataset.id;
+    return pronto(id) ? 3e6 : agotado(id) ? 2e6 : (id in pos ? pos[id] : 1e6); };
+  [...marvelGrid.querySelectorAll(':scope > .pc')].map((el,i)=>[el,i])
+    .sort((a,b)=>clave(a[0])-clave(b[0])||a[1]-b[1])
+    .forEach(([el])=>marvelGrid.appendChild(el));
+  /* El rótulo «Agotadas por ahora» (agotadasAlFinal) se queda donde empiezan
+     las agotadas: al reordenar las tarjetas quedaba arriba de todo. */
+  const rot=marvelGrid.querySelector(':scope > .agot-rotulo');
+  if(rot){
+    const primera=[...marvelGrid.querySelectorAll(':scope > .pc')].find(el=>agotado(el.dataset.id));
+    if(primera) marvelGrid.insertBefore(rot,primera); else rot.remove();
+  }
+}
 if(marvelGrid){
   Promise.all([
     fetch('.netlify/functions/mas-vendidos').then(r=>r.ok?r.json():null).catch(()=>null),
     inventarioListo,
   ]).then(([d])=>{
-    const rank=(d&&d.ranking)||[]; if(!rank.length) return;
-    const pos={}; rank.forEach((id,i)=>{ pos[id]=i; });
-    const clave=el=>{ const id=el.dataset.id;
-      return agotado(id) ? 2e6 : (id in pos ? pos[id] : 1e6); };
-    [...marvelGrid.querySelectorAll(':scope > .pc')].map((el,i)=>[el,i])
-      .sort((a,b)=>clave(a[0])-clave(b[0])||a[1]-b[1])
-      .forEach(([el])=>marvelGrid.appendChild(el));
+    marvelRank=(d&&d.ranking)||[];
+    ordenarMarvel();
   });
 }
 
@@ -3422,10 +3587,13 @@ fetch('.netlify/functions/disponibilidad',{cache:'no-cache'})
     const m={};
     (d.piezas||[]).concat(d.brazaletes||[]).forEach(x=>{ if(x&&x.id) m[x.id]=x; });
     DISP=m;
+    EMP_DISP={}; (d.empaques||[]).forEach(x=>{ if(x&&x.id) EMP_DISP[x.id]=x.disponible; });
     /* La vitrina se dibuja una sola vez con inventario; con el dato real hay
        que volver a dibujarla, porque esconde las piezas agotadas. */
     vitConStock=false;
     alLlegarInventario();
+    pintarEmpaque(empUlt.piezas,empUlt.subtotal);
+    ordenarMarvel();
     /* Señal de que ya manda el dato real, como `con-stock` lo es del conteo.
        Las pruebas esperan por esta y no por aquella: desde que las etiquetas
        solo salen con dato real, esperar `con-stock` pasaba por suerte de

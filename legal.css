@@ -93,3 +93,6 @@ h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;margin:0
 @media(prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+/* Las dos fotos del kit de empaque, en preguntas frecuentes. */
+.qa-kit{display:flex;gap:10px;margin:8px 0}
+.qa-kit img{width:110px;height:110px;object-fit:contain;border:1px solid #E4DDE0;border-radius:6px;background:#fff}

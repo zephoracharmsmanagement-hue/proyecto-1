@@ -322,6 +322,8 @@ ENVIOS = '''  <p>Aquí encuentras cómo enviamos, cuánto cuesta y qué hacer si
   que lo que ves en la página es lo que pagas.</p>
   <p>Todos los pedidos llegan en su <b>caja</b>, con un <b>paño para limpiar la plata</b> y, si
   la pides al pagar, una <b>dedicatoria escrita a mano</b>, sin costo.</p>
+  <p>Aparte, puedes sumar en tu carrito el <b>kit de empaque</b> —bolsa, caja, tarjeta con su
+  sobre y papel de seda—: vale $30.000, o $15.000 en compras desde $300.000 en joyas.</p>
 
   <h2>2. Tiempos de entrega</h2>
   <p>Enviamos por <b>Inter Rapidísimo</b> a todo el país. Preparamos cada pulsera a mano una vez
@@ -511,7 +513,13 @@ FAQS = [
      'contacto con perfumes, cloro o productos químicos.</p>'),
     ('¿Hacen empaque de regalo?',
      '<p>Sí, y sin costo: todos los pedidos llegan en su <b>caja</b>, con un <b>paño para limpiar '
-     'la plata</b> y una <b>dedicatoria escrita a mano</b> con las palabras que elijas al pagar.</p>'),
+     'la plata</b> y una <b>dedicatoria escrita a mano</b> con las palabras que elijas al pagar.</p>'
+     '<p>Si quieres un regalo más completo, puedes sumar el <b>kit de empaque</b> desde tu carrito.</p>'),
+    ('¿Qué trae el kit de empaque y cuánto cuesta?',
+     '<p>Es un empaque aparte del que ya va gratis: <b>bolsa, caja, tarjeta con su sobre y papel de seda</b>. Hay uno para brazalete y otro para charm.</p>'
+     '<p class="qa-kit"><img src="assets/kit-empaque-brazalete.webp?v=20261130b" alt="Kit de empaque para brazalete: bolsa, caja, tarjeta con sobre y papel de seda" width="110" height="110" loading="lazy" decoding="async">'
+     '<img src="assets/kit-empaque-charm.webp?v=20261130b" alt="Kit de empaque para charm: bolsa, cajita, tarjeta con sobre y papel de seda" width="110" height="110" loading="lazy" decoding="async"></p>'
+     '<p>Cada kit vale <b>$30.000</b>, y en compras desde <b>$300.000</b> en joyas te queda en <b>$15.000</b>. Lo agregas en tu carrito o al pagar, uno por cada joya como máximo.</p>'),
  ]),
 ]
 

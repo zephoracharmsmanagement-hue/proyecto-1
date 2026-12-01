@@ -101,8 +101,16 @@ const ids = h => new Set([...h.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
   // Se mira lo que se publica: el texto y los datos para Google (ld+json), no
   // los comentarios del código que explican el retiro.
   const publicado = h => h.replace(/<script(?![^>]*ld\+json)[\s\S]*?<\/script>/g, '').replace(/<!--[\s\S]*?-->/g, '');
-  const empaqueViejo = htmlRaiz.filter(f => /bolsa|bolsita|caja de lujo|empaque premium/i.test(publicado(leer(f))));
-  ok(!empaqueViejo.length, 'ninguna página promete bolsa, «caja de lujo» ni Empaque Premium' + lista(empaqueViejo));
+  // Desde el 2026-11-30 existe el kit de empaque, que se vende aparte y sí trae
+  // bolsa. Se quitan los párrafos, las respuestas para Google y los textos de
+  // foto que hablan del kit; en lo demás —el empaque que va gratis— la bolsa
+  // sigue sin poder prometerse.
+  const sinKit = h => h
+    .replace(/<p[^>]*>(?:(?!<\/p>)[\s\S])*?(?:kit de empaque|empaque aparte)(?:(?!<\/p>)[\s\S])*?<\/p>/gi, '')
+    .replace(/"text": "[^"]*(?:kit de empaque|empaque aparte)[^"]*"/gi, '')
+    .replace(/alt="Kit de empaque[^"]*"/g, '');
+  const empaqueViejo = htmlRaiz.filter(f => /bolsa|bolsita|caja de lujo|empaque premium/i.test(sinKit(publicado(leer(f)))));
+  ok(!empaqueViejo.length, 'ninguna página promete bolsa, «caja de lujo» ni Empaque Premium en el empaque que va gratis' + lista(empaqueViejo));
 
   // Los 4 bloques con foto o video (ENCARGO-FICHA-2 § 1). El brazalete es
   // baño de plata: su bloque 2 nunca dice «Plata 925». Los videos viven en

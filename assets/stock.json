@@ -672,6 +672,16 @@
         "20": 2
       }
     },
+    "empaque-brazalete": {
+      "tipo": "empaque",
+      "precio": 30000,
+      "stock": 0
+    },
+    "empaque-charm": {
+      "tipo": "empaque",
+      "precio": 30000,
+      "stock": 0
+    },
     "pulsera-avengers": {
       "tipo": "pulsera",
       "precio": 88000,
@@ -679,6 +689,15 @@
         "18": 8,
         "19": 8,
         "20": 8
+      }
+    },
+    "pulsera-spider-man": {
+      "tipo": "pulsera",
+      "precio": 88000,
+      "tallas": {
+        "18": 0,
+        "19": 0,
+        "20": 0
       }
     },
     "pulsera-mono-rosa-con-cadena": {
@@ -855,6 +874,42 @@
       "precio": 105000,
       "stock": 3,
       "familia": "pasador"
+    },
+    "doctor-doom": {
+      "tipo": "charm",
+      "precio": 105000,
+      "stock": 0,
+      "familia": "pasador"
+    },
+    "loki": {
+      "tipo": "charm",
+      "precio": 105000,
+      "stock": 0,
+      "familia": "pasador"
+    },
+    "casco-loki": {
+      "tipo": "charm",
+      "precio": 105000,
+      "stock": 0,
+      "familia": "pasador"
+    },
+    "viuda-negra": {
+      "tipo": "charm",
+      "precio": 105000,
+      "stock": 0,
+      "familia": "colgante"
+    },
+    "miles-morales": {
+      "tipo": "charm",
+      "precio": 105000,
+      "stock": 0,
+      "familia": "colgante"
+    },
+    "arana": {
+      "tipo": "charm",
+      "precio": 105000,
+      "stock": 0,
+      "familia": "colgante"
     },
     "virgen-de-fatima": {
       "tipo": "charm",

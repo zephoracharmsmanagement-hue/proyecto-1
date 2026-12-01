@@ -2274,3 +2274,40 @@ button.vit-avisa{font:inherit;cursor:pointer}
   display:flex;flex-direction:column;gap:3px;background:#fff}
 .agot-rotulo b{font-size:15px;font-weight:600;color:var(--ink)}
 .agot-rotulo span{font-size:13.5px;color:var(--gris);line-height:1.4}
+
+/* Kit de empaque en la hoja del carrito (2026-11-30). El bloque lo crea
+   pintarEmpaque() en tienda.js; va entre «Te puede interesar» y los totales. */
+.emp-of{padding:14px 18px 6px;margin-top:4px;border-top:1px solid var(--line)}
+.emp-h b{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:400;letter-spacing:.03em}
+.emp-nota{margin:3px 0 6px;font-size:12.5px;line-height:1.45;color:var(--gris-suave)}
+.emp-nota b{color:inherit;font-weight:600}
+.emp-nota--ok{color:#1F7A5C;font-weight:600}
+.emp-it{display:flex;gap:11px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.emp-it img{width:58px;height:58px;border-radius:6px;object-fit:contain;background:#fff;border:1px solid var(--line);flex:none}
+.emp-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.emp-n{font-size:14px;font-weight:600;line-height:1.2}
+.emp-t small{font-size:12px;color:var(--gris-suave)}
+.emp-p{font-size:14px;margin-top:2px}
+.emp-p s{font-size:12.5px;opacity:.6}
+.emp-p em{font-style:normal;font-size:11px;font-weight:700;background:#5b3a63;color:#fff;border-radius:99px;padding:2px 7px;white-space:nowrap}
+.emp-add{flex:none;min-height:44px;padding:0 15px;border:0;border-radius:99px;background:#a34c68;color:#fff;
+  font:600 13px/1 Jost,sans-serif;cursor:pointer}
+.emp-add:hover{background:#8f4059}
+.emp-chip{flex:none;font-size:12px;font-weight:600;border:1.5px solid currentColor;border-radius:99px;padding:7px 10px;opacity:.6}
+.emp-chip--ok{opacity:1;color:#1F7A5C}
+.emp-tope{margin:2px 0 6px;font-size:12px;color:var(--gris-suave)}
+.srow--emp .srow-p s{font-size:12px;opacity:.6}
+
+/* La franja del kit de empaque en la ficha de un producto (pintarKitFicha). */
+.pp-kit{display:flex;gap:11px;align-items:center;margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.pp-kit[hidden]{display:none}
+.pp-kit img{width:54px;height:54px;object-fit:contain;flex:none}
+.pp-kit-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.pp-kit-t b{font-size:14px;font-weight:600;line-height:1.25}
+.pp-kit-t span{font-size:12.5px;color:var(--gris-suave)}
+.pp-kit-t span strong{color:var(--ink,#2A1F2E);font-weight:600}
+.pp-kit-t span s{opacity:.6}
+.pp-kit-t small{font-size:12px;color:#1F7A5C}
+.pp-kit-add{flex:none;min-height:44px;padding:0 14px;border:1.5px solid #a34c68;border-radius:99px;background:#fff;color:#a34c68;
+  font:600 13px/1 Jost,sans-serif;cursor:pointer}
+.pp-kit-add:hover{background:#a34c68;color:#fff}

@@ -41,7 +41,7 @@
    carga con require, es la fuente que usa el checkout para cobrar, y así no
    dependemos de que el empaquetador de Netlify soporte import attributes. */
 import { reglas, nombres, fotos, grupos, inventario as stock,
-  ofertaVigente, precioDe, listaDe } from './_precios.js';
+  ofertaVigente, precioDe, listaDe, nombreDe } from './_precios.js';
 import { disponibles } from './_inventario.mjs';
 
 /* ── La foto, y por qué pasa por el CDN de imágenes ──
@@ -169,8 +169,16 @@ export default async (req) => {
 
   const piezas = [];
   const brazaletes = [];
+  /* Los kits de empaque: están en stock.json para contarse, pero no son piezas
+     del catálogo. Van en su propia lista, que usa el carrito de la página. */
+  const empaques = [];
 
   Object.entries(items).forEach(([id, it]) => {
+    if (it.tipo === 'empaque') {
+      empaques.push({ id, nombre: nombreDe(id), disponible: libres ? libres[id] : null,
+        agotado: libres ? !(libres[id] > 0) : null });
+      return;
+    }
     const base = {
       id,
       nombre: nombres[id] || id,
@@ -243,6 +251,7 @@ export default async (req) => {
       : 'Disponibilidad referencial: conteo manual menos lo apartado por pagos en curso.',
     piezas,
     brazaletes,
+    empaques,
   };
 
   const filtro = req ? leerFiltro(req) : null;

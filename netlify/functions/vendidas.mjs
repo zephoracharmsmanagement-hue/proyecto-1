@@ -25,7 +25,7 @@ export async function contar(ahora = Date.now()) {
   for (const p of pedidos) {
     if (!p || !VALIDOS.has(p.estado) || p.pago === 'regalo') continue;
     if (!(Date.parse(p.creado) >= desde)) continue;
-    new Set((p.lineas || []).map(l => l.id)).forEach(id => { cuenta[id] = (cuenta[id] || 0) + 1; });
+    new Set((p.lineas || []).filter(l => l && !l.empaque).map(l => l.id)).forEach(id => { cuenta[id] = (cuenta[id] || 0) + 1; });
   }
   const ventas = {};
   Object.entries(cuenta).forEach(([id, n]) => { if (n >= MINIMO) ventas[id] = n; });

@@ -602,11 +602,79 @@ const U = BASE + '/index.html';
     await m.goto(BASE + '/coleccion-marvel.html', { waitUntil: 'networkidle' });
     await m.waitForTimeout(400);
     const orden = await m.evaluate(() => [...document.querySelectorAll('#piezas .grid > .pc')].map(c => c.dataset.id));
+    /* Ni la cuenta ni «la última» van escritas a mano: al entrar las 6 piezas
+       Marvel del 14-nov (sin unidades todavía) esto se puso rojo con la página
+       en lo cierto —esperaba 16 piezas y que Iron Man fuera la única agotada—.
+       La cuenta sale de catalogo.json y la regla es la que importa: todas las
+       que no tienen unidades van juntas al final, Iron Man entre ellas. */
+    const cat = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'assets', 'catalogo.json'), 'utf8'));
+    const esperadas = Object.values(cat.grupos).filter(g => g === 'Marvel').length;
+    const sinUnidades = id => !(st.items[id] && st.items[id].stock > 0);
+    const primera = orden.findIndex(sinUnidades);
+    const cola = primera < 0 ? [] : orden.slice(primera);
+    const agotadasAlFinal = cola.includes('iron-man') && cola.every(sinUnidades);
     out.push('\nColección Marvel: lo más vendido primero'
       + `\n  abre con las más vendidas que hay (hulk, deadpool): ${orden[0] === 'hulk' && orden[1] === 'deadpool' ? 'sí ✓' : 'NO ✗ (' + orden.slice(0, 3).join(',') + ')'}`
-      + `\n  la agotada va al final aunque haya vendido más: ${orden[orden.length - 1] === 'iron-man' ? 'sí ✓' : 'NO ✗ (' + orden[orden.length - 1] + ')'}`
-      + `\n  ninguna pieza se pierde ni se repite (${orden.length}): ${orden.length === 16 && new Set(orden).size === 16 ? 'sí ✓' : 'NO ✗'}`);
+      + `\n  la agotada va al final aunque haya vendido más: ${agotadasAlFinal ? 'sí ✓' : 'NO ✗ (' + cola.join(',') + ')'}`
+      + `\n  ninguna pieza se pierde ni se repite (${orden.length}): ${orden.length === esperadas && new Set(orden).size === esperadas ? 'sí ✓' : 'NO ✗ (esperadas ' + esperadas + ')'}`);
     await m.close();
+  }
+
+  // ---- Colección Marvel con la disponibilidad real y sin ranking (2026-11-15) ----
+  /* En vivo abría con Iron Man agotado: stock.json le daba 4 (no descuenta lo
+     vendido), la página se ordenaba una sola vez con ese conteo y, sin ranking,
+     no se movía. Aquí stock.json dice 4, la disponibilidad real dice 0 y
+     mas-vendidos falla: Iron Man igual tiene que irse al final.
+     Las seis piezas del pedido de Black Friday estuvieron como «Próximamente»
+     hasta el 2026-11-30; ya llegaron y se venden como cualquier otra. */
+  {
+    const NUEVAS = ['doctor-doom', 'loki', 'casco-loki', 'viuda-negra', 'miles-morales', 'arana'];
+    const m = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
+    m.on('pageerror', e => errores.push('marvel-disp: ' + e.message));
+    const st = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'assets', 'stock.json'), 'utf8'));
+    st.items['iron-man'].stock = 4;
+    const piezas = [], brazaletes = [];
+    Object.entries(st.items).forEach(([id, it]) => {
+      if (it.tallas) brazaletes.push({ id, tallas: it.tallas });
+      else if (typeof it.stock === 'number') piezas.push({ id, disponible: id === 'iron-man' ? 0 : NUEVAS.includes(id) ? 5 : it.stock });
+    });
+    await m.route(/\/assets\/stock\.json/, r => r.fulfill({ json: st }));
+    await m.route(/\/\.netlify\/functions\/mas-vendidos/, r => r.fulfill({ status: 503, body: '' }));
+    await m.route(/\/\.netlify\/functions\/disponibilidad/, async r => {
+      await new Promise(ok => setTimeout(ok, 300));   // llega después del conteo
+      r.fulfill({ json: { fuente: 'conteo-menos-apartado', piezas, brazaletes } });
+    });
+    await m.goto(BASE + '/coleccion-marvel.html', { waitUntil: 'networkidle' });
+    await m.waitForSelector('body.con-disponibilidad', { timeout: 5000 }).catch(() => {});
+    await m.waitForTimeout(300);
+    const r = await m.evaluate(() => {
+      const cs = [...document.querySelectorAll('#piezas .grid > .pc')];
+      return { orden: cs.map(c => c.dataset.id),
+               nuevas: cs.filter(c => ['doctor-doom', 'loki', 'casco-loki', 'viuda-negra', 'miles-morales', 'arana'].includes(c.dataset.id)).map(c => ({
+                 id: c.dataset.id, bloqueada: c.querySelector('.pc-add')?.getAttribute('aria-disabled') === 'true',
+                 texto: c.textContent, aviso: !!c.querySelector('.pc-encargo') })) };
+    });
+    const ironAntes = r.orden.indexOf('iron-man');
+    const disponiblesAntes = r.orden.slice(0, ironAntes).every(id => {
+      const p = piezas.find(x => x.id === id); return p && p.disponible > 0; });
+    out.push('\nColección Marvel con la disponibilidad real y sin ranking'
+      + `\n  la agotada según la disponibilidad real (Iron Man) baja detrás de las que sí hay: ${ironAntes > 0 && disponiblesAntes && NUEVAS.every(id => r.orden.indexOf(id) < ironAntes) ? 'sí ✓' : 'NO ✗ (' + r.orden.join(',') + ')'}`
+      + `\n  las seis piezas nuevas están y se pueden agregar, sin «Próximamente»: ${r.nuevas.length === NUEVAS.length && r.nuevas.every(n => !n.bloqueada && !n.aviso && !/Próximamente/.test(n.texto)) ? 'sí ✓' : 'NO ✗ (' + JSON.stringify(r.nuevas.map(n => [n.id, n.bloqueada, n.aviso])) + ')'}`);
+    await m.close();
+
+    /* La página de producto de una de las nuevas: con unidades, se compra. */
+    const p = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true });
+    p.on('pageerror', e => errores.push('producto-nueva: ' + e.message));
+    await p.route(/\/\.netlify\/functions\/disponibilidad/, r => r.fulfill({ json: { fuente: 'conteo-menos-apartado', piezas, brazaletes } }));
+    await p.goto(BASE + '/producto-doctor-doom.html', { waitUntil: 'networkidle' });
+    await p.waitForTimeout(600);
+    const pp = await p.evaluate(() => ({
+      compra: !document.getElementById('pp-compra')?.hidden,
+      agotado: !document.getElementById('pp-agotado')?.hidden,
+      texto: document.body.textContent,
+    }));
+    out.push(`  su página deja comprar y no dice «Próximamente» ni «llega pronto»: ${pp.compra && !pp.agotado && !/Próximamente|llega pronto/.test(pp.texto) ? 'sí ✓' : 'NO ✗ (' + JSON.stringify({ compra: pp.compra, agotado: pp.agotado }) + ')'}`);
+    await p.close();
   }
 
   out.push(`\nErrores JS: ${errores.length ? errores.join(' | ') : 'ninguno ✓'}`);
