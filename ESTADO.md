@@ -5,7 +5,125 @@ aquí y sigue con el [`README.md`](README.md), que documenta cómo funciona el
 sitio; este archivo cuenta **en qué punto está y qué decisiones no hay que
 deshacer sin querer**.
 
-## Kit de empaque a la venta — rama `claude/kit-empaque`, SIN desplegar (2026-11-30)
+## Oferta de Navidad: −10 % en toda la tienda — desplegado el 2026-12-01 (PR #65)
+
+Decisión del propietario del 30-nov (en la Sesión 5): «−10 % en toda la tienda», «desde
+mañana», «hasta el 31-dic»; se mantiene «paga 3, lleva 1 · paga 4, lleva 2». Sale en el
+mismo despliegue que el envío por zonas (abajo).
+
+- `OFERTA={nombre:"Navidad",hasta:"2026-12-31",charms:10,brazaletes:10}` en tienda.js y la
+  cadena de siempre (extraer_catalogo → precios_tarjetas → gen_colecciones → gen_productos).
+  El 1-ene vuelve sola a precio de lista, en la página y en el servidor.
+- La barra de arriba (texto aprobado por él): «NAVIDAD · −10 % en toda la tienda + paga 3 y
+  llévate 1 gratis · hasta el jueves 31 de diciembre». La cuenta regresiva sale solo los
+  últimos tres días: «termina en 30 d» durante un mes no dice nada.
+- **Se retiró el banner de Black Friday** (`#bfb`): la sección y su guion en index.html, su
+  bloque en tienda.css y tienda.js, `pruebas/banner-bf.js`; la primera foto del banner de
+  siempre recuperó `fetchpriority="high"`. Los videos `media/bf-portada-*` siguen en Blobs.
+- **Banner principal de diciembre** (pedido del propietario, 30-nov): dos imágenes propias que se
+  turnan, cada una con versión de celular (780×944) y de computador (1920×860) en un `<picture>`:
+  «¿Héroes o villanos?» (`assets/banner-heroes-villanos-*.webp`; él lo prefirió al de Doctor
+  Doom) y «Regala una historia», general de la tienda (`assets/banner-navidad-*.webp`, fondo
+  claro: su texto va oscuro con `.hbanner-slide--claro`). Cada uno lleva su botón
+  (`.hbanner-cta`: Colección Marvel y `#charms`); como los dos ocupan el mismo sitio, el que no se
+  ve va con `visibility:hidden` dentro de la animación `hbf`, o su botón taparía al otro. Escenas originales ya existentes + fotos reales recortadas; el texto es
+  HTML. NO se usó el afiche oficial de la película (él lo propuso; es arte de Marvel).
+- **Tres atajos que salieron de Clarity (30-nov):** «Desliza para ver más →» ahora mueve su
+  carrusel (se tocaba ~100 veces por semana y no hacía nada); en el pago, tocar una pieza del
+  resumen lleva a `index.html?pedido=1`, que abre la hoja del pedido, y lo escrito en el
+  formulario se guarda en `sessionStorage` (`zephora.borrador`) y se repone al volver.
+  `pruebas/portada-diciembre.js`.
+- **Videos de las siete piezas nuevas** (Doctor Doom, Loki, Casco Loki, Viuda Negra, Miles Morales,
+  Araña y Pulsera Spider-Man; clips del propietario del 30-nov, IMG_2958…2969): armados con
+  `videos_joyas.py`, subidos a Blobs (`media/joya-<id>-v3.mp4`) y activos en `VIDEOS`; portadas en
+  `assets/vid-<id>.webp`. La herramienta ya corre en este equipo: usa el ffmpeg del sistema si no
+  está `imageio_ffmpeg`, busca el material en la copia principal del repo (carpeta
+  `material-sin-publicar/videos-joyas`) y acepta «y» por clip para centrar el recorte cuando la
+  joya quedó baja en el cuadro (Doctor Doom).
+- **Dos kits nuevos para los anuncios de diciembre** (kits.json): `kit-inicial-y-signo.html` (con
+  foto propia y `pagina.vitrina` = Iniciales, Zodiaco) y `kit-spider-verse.html`. «Brazalete
+  solo» muestra el precio de la pieza, sin el envío; los pasos del kit sin pieza gratis dicen
+  «con el −10 % de Navidad» (o «precio de lista» si no hay oferta). El prompt del bot tiene que
+  nombrar las piezas de cada kit (`pruebas/prompt-bot.js`).
+- **La miniatura del kit de empaque abre la foto grande** (`assets/hd/kit-empaque-*.webp`) en el
+  carrito y la ficha (visor `#lb`) y en el pago (visor propio `.kit-lb`).
+- Textos: solo el porcentaje y el precio, con la lista tachada; ni «antes» ni «precio
+  anterior» (SIC). El −10 % se aplica sobre una lista ($105.000 los charms) que casi no se
+  cobró antes; él lo sabe y lo aceptó.
+- Entre el fin de Black Friday (30-nov 23:59 + 30 min) y este despliegue (1-dic por la mañana)
+  la tienda en vivo cobró precio de lista, sin oferta en la barra.
+- **Fechas límite para pedir y recibir antes de Navidad** (aprobadas por el propietario el 1-dic,
+  con dos días hábiles de margen sobre los tiempos de envios-y-devoluciones.html): resto del país
+  11-dic, ciudades principales 15-dic, cercanos a Bogotá 17-dic, Bogotá 18-dic. Van en los
+  anuncios (Sesión 5); la tienda no las muestra todavía.
+- El prompt del bot en esta rama es el texto de diciembre de la Sesión 3 (Navidad, zonas, kit de
+  empaque y los dos kits nuevos), cargado en n8n como versión `de0047bc` y publicado por esa
+  sesión justo después de este despliegue (el propietario lo aprobó allá el 30-nov).
+- Las pruebas locales: el `http.server` de Python se cae con conexiones simultáneas en este
+  equipo (carritos vacíos, ERR_CONNECTION_REFUSED al azar). Con un servidor de Node la suite
+  pasa entera; si vuelven fallos sueltos, sospechar primero del servidor.
+
+## Envío por zonas — desplegado el 2026-12-01 (PR #65)
+
+Pedido del propietario (2026-11-24/25): «quiero que dejemos el envio gratis en cualquier modalidad
+osea pago anticipado y contraentrega despues de 2 piezas antes, si el cliente pide una pieza. precio
+15.000 anticipado y 25.000 contra entrega», y después «Vamos por zonas» / «Sí, dos zonas».
+
+- **Zona nacional:** 1 pieza paga $15.000 (anticipado) o $25.000 (contraentrega); con 2 piezas o
+  más el envío es gratis en las dos modalidades. Cuenta cada unidad de brazalete, charm o anillo;
+  las que salen gratis por la promo también cuentan (solo aparecen desde 4 piezas).
+- **Destinos especiales:** Amazonas, Guainía, San Andrés y Providencia, Vaupés y Vichada. $38.000
+  siempre, sin gratis por piezas, y **sin contraentrega** (la página la deshabilita y `crear-pago`
+  responde 400 si llega igual).
+- **De dónde sale la lista:** de las guías reales y de cotizaciones del 2026-11-25 en el panel de
+  la transportadora (las cifras no van aquí: el repo es público; están en las notas de la sesión
+  de tienda). La ciudad casi no cambia lo que vale una guía; lo que la cambia es la modalidad y
+  estos pocos departamentos, por eso son dos zonas y no una tabla por ciudad. **Mitú no aparece
+  en el cotizador**: Vaupés va en la lista por parecido, sin cotización.
+- **Fuente única:** `ENVIO`, `ENVIO_GRATIS_DESDE` y `ENVIO_ESPECIAL` en `tienda.js` →
+  `extraer_catalogo.py` → `reglas.envio`, `reglas.envioGratisDesdePiezas`, `reglas.envioEspecial`
+  en `catalogo.json`. **Ya no existen** `envioGratisDesde`, `envioGratisSoloAnticipado` ni
+  `contraentregaGratisDesde`: quien lea `reglas` desde `disponibilidad` (el bot, el boletín) tiene
+  que usar las nuevas. La zona se decide por el **departamento**, con el nombre de
+  `assets/codigos-dane.json`.
+- **Quién cobra:** `calcular(pedido, ahora, destino)` en `_precios.js`; `crear-pago` le pasa
+  `cliente.depto`. Sin destino (carrito, `armar-carrito`, catálogo) calcula la zona nacional. El
+  carrito de la tienda no sabe a dónde va el pedido: el precio especial aparece en `checkout.html`
+  al elegir el departamento (`destinoEspecial()`), y ahí se repinta el total.
+- **Textos:** franja de confianza de la portada, fichas (lista y acordeones «Envíos» y
+  «Contraentrega»), kits, colecciones, envíos y devoluciones, preguntas frecuentes, boletín y hoja
+  del asesor. `envios-y-devoluciones.html` y `preguntas-frecuentes.html` se editaron **a mano**:
+  `gen_paginas.py` va atrasado respecto del HTML publicado (no conoce Clarity ni la sección «Pagos
+  y compra») y regenerarlas las daña; el generador quedó con el mismo texto nuevo.
+- **Dónde se le dice a la clienta** (maquetas A–D, aprobadas por el propietario el 2026-11-25:
+  «las cuatro»), todo desde `tienda.js`, sin tocar el HTML de las páginas:
+  - *Carrito, pegado al total* (`pintarEnvioEnTotal()`, bloque `.tot-env` creado al vuelo): las
+    cuentas «Piezas» y «Envío» y, si falta una pieza, «Agrega 1 pieza más y el envío te sale
+    GRATIS». Antes el renglón del envío quedaba en la parte que rueda y el total subía sin que
+    se viera por qué.
+  - *Cinta de arriba*: un segundo aviso (`.ann-slide--envio`, `.ann-track--dos`) que se turna
+    cada 6 s con el de la oferta. Al quitar la oferta sigue turnándose con el aviso de siempre.
+  - *Aviso «✓ Agregado»*: ya **no lleva «Ir a pagar»** (propietario, 2026-11-25; en Clarity se
+    tocó 2 veces en ~550 «Agregar») y dura 2,6 s. En las grillas solo sale con una noticia: con
+    la primera pieza «con 1 más el envío es GRATIS», y al completar un tramo de la promo «ya
+    tienes 1 pieza GRATIS». En la ficha, las sugerencias y los kits se conserva siempre.
+  - *Sugerencias del carrito*: con una pieza el título pasa a «Suma una más y el envío es gratis».
+  En `checkout.html` no se invita a sumar piezas (decisión anterior, la vigila `pruebas/checkout.js`):
+  solo se dice la regla.
+- **Pantalla de pago en celular: resumen corto al llegar** (`#res-corto`, maqueta B aprobada el
+  2026-11-25). De Clarity (3 días, 57 vistas de `checkout.html`): un tercio se iba sin bajar, y lo
+  más tocado era «Ver pedido». Ahora se ven las fotos (hasta 5, y «+N»), las cuentas y el total, y
+  el campo «Nombre» queda a la vista. Va en el flujo de la página, no pegado: al bajar queda la
+  barra de siempre con el total y la escalera de la promo, que **ya no se muestra al llegar** (el
+  propietario lo sabe). «Ver detalle» abre la lista completa y esconde el corto. En computador no
+  cambia nada. Lo vigila `pruebas/checkout.js`.
+- `gen_productos.py` vuelve a correr desde `main`: faltaban seis ids opcionales en
+  `IDS_OPCIONALES` (`bfb`, `cp-kit`, `destacadas`, `piezas`, `promo-esc`, `tot-ahorro`).
+- **Al publicar:** los anuncios y mensajes de Black Friday prometen «envío gratis» sin condición
+  hasta el 30-nov; el propietario decide la fecha. Avisar a la Sesión 3 (prompt del bot: lee
+  `reglas`) y a la Sesión 5 (anuncios).
+
+## Kit de empaque a la venta — desplegado el 2026-11-30 (PR #72)
 
 Pedido del propietario: vender el empaque (bolsa, caja y sobre) en la página. Dos
 kits al mismo precio, uno para brazalete y otro para charm. Decisiones suyas del
@@ -49,12 +167,17 @@ sumo un kit por joya; 10 unidades de cada uno; fotos en fondo blanco (`assets/ki
   `?p=` (bot, rescate) ni se reanuda con un pago caído (`reanudar` lo salta); no
   tiene página propia ni sale en la portada; la hoja de inventario no tiene aún
   sus filas de producto.
-- **Al desplegar:** cargar 10 y 10; avisar a la Sesión 3 (el prompt del bot
+- **Desplegado el 30-nov a las 21:03 COT** (main 65859c6) y cargadas las unidades con
+  ajustes «reposición» (AJ-261201-…): Doctor Doom 20, Miles Morales 10, Casco Loki 10,
+  Viuda Negra 10, Loki 15, Araña 10, Pulsera Spider-Man 4/4/4 (tallas 18-20) y los kits 10 y
+  10. Verificado en vivo sin crear pedidos. Falta: compra real de prueba con kit y las filas
+  de estas piezas en la hoja de inventario.
+- **Al desplegar (hecho):** cargar 10 y 10; avisar a la Sesión 3 (el prompt del bot
   prohíbe hoy ofrecer empaque de pago, y `disponibilidad` trae el campo nuevo
   `empaques`); en anuncios no se nombra la marca del empaque.
 - Pruebas: `pruebas/kit-empaque.js` (en `correr.sh`).
 
-## Fichas de las 6 piezas Marvel del pedido de Black Friday — rama `claude/fichas-marvel-doomsday`, SIN fusionar
+## Fichas de las 6 piezas Marvel y la Pulsera Spider-Man — desplegado el 2026-11-30 (PR #72, que traía el #51)
 
 Pedido del propietario (2026-11-14): «Prepara las fichas, aunque aún faltan los
 videos». La mercancía no ha llegado. El 15-nov eligió cómo se muestran: «ponerlas
@@ -451,6 +574,10 @@ midieron 15 ejecuciones reales a $0,20 por mensaje de media y hasta $0,64.
 
 ## Datos de envío para la guía de Skydropx — función `pedido-envio` (desplegada el 2026-11-16, PR #52)
 
+> **2026-11-30 (NO desplegado, va con el envío por zonas):** el destinatario lleva también
+> el correo de la clienta, en minúsculas (`destinatario.correo`), para la orden precargada de
+> Skydropx. Pedido del propietario. El documento, la dedicatoria y los datos del pago siguen sin ir.
+
 Etapa 2 de los avisos, aprobada por el propietario el 2026-11-15 y desplegada con
 su «deploy» el 2026-11-16 (diseño en la
 rama `claude/avisos-whatsapp-diseno`, § 7). **Mientras `PEDIDO_ENVIO_KEY` no
@@ -770,7 +897,7 @@ cambia textos.
 - Pruebas: `regresion.js` (portada y Marvel), `mas-vendidos.js` (ranking) y
   `paginas.js` (cuenta piezas enlazadas, no enlaces). Suite en verde.
 
-## Mejoras del celular — 2026-11-28 (NO desplegado: espera el «deploy» del propietario)
+## Mejoras del celular — desplegado el 2026-11-28, 11:19 a. m. (PR #71)
 
 De Clarity (21–28 nov) y de los pedidos de la semana: casi todo el tráfico es
 de celular y dentro de Instagram/Facebook; en el pago la mitad se va al empezar
@@ -820,7 +947,7 @@ PR #67). Esto es lo que faltaba. Rama `claude/mejoras-celular`.
   - «Te escribimos en 15 minutos»: no hay automatización que lo cumpla todavía.
 - **Pruebas:** `pruebas/mejoras-celular.js` (nueva, en `correr.sh`).
 
-## Sistecrédito reactivado — 2026-11-27 (NO desplegado: espera el «deploy» del propietario)
+## Sistecrédito reactivado — desplegado el 2026-11-27, 2:51 p. m. (PR #70)
 
 Estuvo en pausa del 2026-10-23 al 2026-11-27 porque su integración no funcionaba.
 Sistecrédito le confirmó al propietario que activó el comercio, y el 27-nov se

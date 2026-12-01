@@ -18,7 +18,7 @@
  *
  * ── Por qué es tan estrecha ──
  *
- * Entrega nombre, celular y dirección de una clienta: exactamente lo que
+ * Entrega nombre, celular, correo y dirección de una clienta: exactamente lo que
  * `_pedidos.mjs` dice que no hay que exponer sin más. Por eso:
  *
  *  · Sin la clave no se mira ni el cuerpo ni el pedido. La clave es propia de
@@ -28,8 +28,11 @@
  *    de recorrer los pedidos: quien tenga la clave pero no una referencia no
  *    saca nada. Y solo por POST, para que la referencia no quede en la
  *    dirección ni en los registros de acceso.
- *  · Solo lo que la guía necesita. No van el correo, el documento, la
- *    dedicatoria, el permiso de publicidad, los precios ni nada del pago.
+ *  · Solo lo que la guía necesita. No van el documento, la dedicatoria, el
+ *    permiso de publicidad, los precios ni nada del pago. El correo sí va
+ *    desde el 2026-11-30 (pedido del propietario): la orden de Skydropx lo
+ *    lleva como dato de contacto del destinatario. Va en minúsculas, y vacío
+ *    si el pedido no lo tiene.
  *  · Solo pedidos en firme: pagado y cobrado, o contraentrega confirmada. Uno
  *    pendiente, rechazado, anulado o de prueba no entrega nada.
  *  · No cambia el estado del pedido ni toca el cobro ni el inventario.
@@ -144,6 +147,7 @@ function datosDeEnvio(pedido, tipo) {
     destinatario: {
       nombre: [texto(c.nombre), texto(c.apellido)].filter(Boolean).join(' '),
       celular: texto(c.celular),
+      correo: texto(c.correo).toLowerCase(),
     },
     destino: Object.assign({
       direccion: texto(c.direccion),

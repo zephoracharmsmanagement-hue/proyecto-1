@@ -25,16 +25,20 @@ Las claves de Blobs no se pisan: cambiar el video es subir otra versión.
 La joya no se toca: ni filtros de color ni retoque; estabilizar mueve el
 cuadro entero, no la pieza.
 """
-import json, pathlib, re, subprocess, sys
-import imageio_ffmpeg
+import json, pathlib, re, shutil, subprocess, sys
+try:
+    import imageio_ffmpeg
+except ImportError:        # equipo nuevo (2026-12): no está el paquete, pero sí ffmpeg con vidstab
+    imageio_ffmpeg = None
 from PIL import Image
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
-REPO = RAIZ if (RAIZ / 'material-sin-publicar').exists() else pathlib.Path(r'C:\Users\Martin\projects\proyecto-1')
+REPO = next((c for c in (RAIZ, pathlib.Path(r'C:\Users\USUARIO\projects\proyecto-1'), pathlib.Path(r'C:\Users\Martin\projects\proyecto-1'))
+             if (c / 'material-sin-publicar' / 'videos-joyas' / 'originales').exists()), RAIZ)
 SRC = REPO / 'material-sin-publicar' / 'videos-joyas' / 'originales' / 'Videos pagina web'
 WEB = REPO / 'material-sin-publicar' / 'videos-joyas' / 'web'
 ASSETS = RAIZ / 'assets'
-FF = imageio_ffmpeg.get_ffmpeg_exe()
+FF = imageio_ffmpeg.get_ffmpeg_exe() if imageio_ffmpeg else shutil.which('ffmpeg')
 ANCHO, ALTO, FPS, FUNDIDO, CRF = 720, 900, 30, 0.4, 27
 VERSION = 'v3'
 GIRO = {'horario': 'transpose=1,', 'antihorario': 'transpose=2,'}
@@ -57,7 +61,8 @@ def clips(lista):
         ruta = SRC / (c['clip'] + '.MOV')
         d = duracion(ruta)
         desde, hasta = c.get('desde', 0), min(c.get('hasta', d), d)
-        out.append((ruta, desde, hasta - desde, GIRO.get(c.get('giro'), '')))
+        # «y»: dónde queda la joya de arriba (0) a abajo (1) en el cuadro; el recorte 4:5 se centra ahí.
+        out.append((ruta, desde, hasta - desde, GIRO.get(c.get('giro'), ''), float(c.get('y', 0.5))))
     return out
 
 
@@ -70,18 +75,18 @@ def armar(pid, lista):
     # desde WEB con nombre relativo: la ruta de Windows lleva «:» y el filtro
     # lo leería como separador de opciones.
     trfs = []
-    for k, (ruta, desde, dur, _) in enumerate(cs):
+    for k, (ruta, desde, dur, _, _y) in enumerate(cs):
         trf = f'_{pid}-{k}.trf'
         subprocess.run([FF, '-v', 'error', '-y', '-ss', str(desde), '-t', str(dur), '-i', str(ruta),
                         '-vf', DETECTA.format(trf=trf), '-f', 'null', '-'], check=True, cwd=WEB)
         trfs.append(trf)
     args = [FF, '-v', 'error', '-y']
-    for ruta, desde, dur, _ in cs:
+    for ruta, desde, dur, _, _y in cs:
         args += ['-ss', str(desde), '-t', str(dur), '-i', str(ruta)]
     cad = []
     for i in range(len(cs)):
         cad.append(f'[{i}:v]{CORRIGE.format(trf=trfs[i])},{cs[i][3]}'
-                   f'crop=min(iw\\,ih*4/5):min(ih\\,iw*5/4),scale={ANCHO}:{ALTO}:flags=lanczos,'
+                   f'crop=min(iw\\,ih*4/5):min(ih\\,iw*5/4):(iw-ow)/2:(ih-oh)*{cs[i][4]},scale={ANCHO}:{ALTO}:flags=lanczos,'
                    f'fps={FPS},setsar=1,format=yuv420p,settb=AVTB[v{i}]')
     if len(cs) == 1:
         filtro = ';'.join(cad); final = '[v0]'

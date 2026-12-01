@@ -71,7 +71,7 @@ button{font-family:inherit}
 .res-caja{display:none;border-top:1px solid var(--line);background:#fbf9fa}
 .res.is-on .res-caja{display:block}
 .res-in{max-width:var(--w);margin:0 auto;padding:14px 16px}
-.rrow{display:flex;align-items:center;gap:11px;padding:8px 0}
+.rrow{display:flex;align-items:center;gap:11px;padding:8px 0;cursor:pointer}
 .rrow+.rrow{border-top:1px solid var(--line)}
 .rrow img{width:44px;height:44px;object-fit:contain;background:#fff;border:1px solid var(--line);
   border-radius:2px;flex:0 0 auto}
@@ -272,6 +272,15 @@ button{font-family:inherit}
 .kit-op .kit-p s{opacity:.6}
 .kit-op .kit-p em{font-style:normal;font-size:11px;font-weight:700;background:#5b3a63;color:#fff;border-radius:99px;padding:2px 7px;white-space:nowrap}
 .kit-nota{margin:0;font-size:12.5px;line-height:1.45;color:var(--gris)}
+/* La miniatura del kit abre la foto grande (pedido del propietario, 2026-12-01). */
+.kit-ver{position:relative;flex:0 0 auto;padding:0;border:0;background:none;cursor:zoom-in;line-height:0}
+.kit-ver::after{content:'';position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;
+  background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235C3D63' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='6'/%3E%3Cpath d='M20 20l-4.3-4.3M11 8.5v5M8.5 11h5'/%3E%3C/svg%3E") center/13px no-repeat;
+  box-shadow:0 1px 3px rgba(42,31,46,.35)}
+.kit-lb{position:fixed;inset:0;z-index:400;background:rgba(42,31,46,.93);display:none;align-items:center;justify-content:center;padding:22px}
+.kit-lb.is-on{display:flex}
+.kit-lb img{max-width:min(92vw,560px);max-height:86vh;width:auto;border-radius:4px;background:#fff}
+.kit-lb button{position:absolute;top:10px;right:14px;background:none;border:0;color:#f4ecf6;font-size:27px;line-height:1;padding:8px 12px;cursor:pointer}
 .kit-nota--ok{color:#1F7A5C;font-weight:600}
 /* La forma de pago que ya se eligió en el carrito, en una línea. */
 .pago-elegido{display:flex;align-items:center;gap:12px;border:1px solid var(--pagar);border-radius:3px;
@@ -419,7 +428,7 @@ button{font-family:inherit}
           <div class="env-bar" id="env-bar" aria-hidden="true"><i></i></div>
           <p class="env-nota" id="env-nota"></p>
           <p class="env-nota env-nota--regalo">🎁 Incluye caja, paño para limpiar la plata y dedicatoria escrita a mano — sin costo.</p>
-        <a class="res-editar" href="index.html#brazaletes">← Modificar mi selección</a>
+        <a class="res-editar" href="index.html?pedido=1">← Modificar mi selección</a>
       </div>
     </div>
   </div>
@@ -614,7 +623,7 @@ button{font-family:inherit}
               <span class="op-tx">
                 <span class="op-t"><b>Pagar ahora</b><span class="precio" id="p-anticipado">—</span></span>
                 <span class="op-c">Nequi, PSE, Bancolombia, Daviplata o tarjeta</span>
-                <span class="op-d">Pasarela segura de Wompi (Bancolombia): Nequi, Bancolombia, PSE, Daviplata, tarjetas, hasta 36 cuotas. Envío gratis.</span>
+                <span class="op-d">Pasarela segura de Wompi (Bancolombia): Nequi, Bancolombia, PSE, Daviplata, tarjetas, hasta 36 cuotas.</span>
               </span>
             </label>
             <label class="op">
@@ -623,6 +632,7 @@ button{font-family:inherit}
                 <span class="op-t"><b>Pago contraentrega</b><span class="precio" id="p-contraentrega">—</span></span>
                 <span class="op-c">Pagas en efectivo al recibir</span>
                 <span class="op-d" id="d-contra">Pagas en efectivo cuando el mensajero te entregue el paquete. El recaudo lo cobra la transportadora, por eso el envío cuesta más.</span>
+                <span class="op-d op-tope" id="contra-tope" hidden></span>
               </span>
             </label>
             <!-- Addi entre los pagos principales (pedido del propietario,
@@ -636,7 +646,7 @@ button{font-family:inherit}
               <span class="op-tx">
                 <span class="op-t"><b>Pagar con Addi</b><span class="precio" id="p-addi">—</span></span>
                 <span class="op-c">Hasta 3 cuotas sin interés, solo con tu cédula</span>
-                <span class="op-d">Hasta 3 cuotas sin interés. Te llevamos a Addi y apruebas tu cupo en minutos, solo con tu cédula. Envío gratis.</span>
+                <span class="op-d">Hasta 3 cuotas sin interés. Te llevamos a Addi y apruebas tu cupo en minutos, solo con tu cédula.</span>
                 <span class="op-d op-tope" id="addi-tope" hidden></span>
               </span>
             </label>
@@ -650,7 +660,7 @@ button{font-family:inherit}
               <span class="op-tx">
                 <span class="op-t"><b>Pagar con Sistecrédito</b><span class="precio" id="p-sistecredito">—</span></span>
                 <span class="op-c">A cuotas con tu crédito Sistecrédito</span>
-                <span class="op-d">Paga a cuotas con tu crédito Sistecrédito. Te llevamos a Sistecrédito y confirmas con tu cédula y un código a tu celular. Envío gratis.</span>
+                <span class="op-d">Paga a cuotas con tu crédito Sistecrédito. Te llevamos a Sistecrédito y confirmas con tu cédula y un código a tu celular.</span>
                 <span class="op-d op-tope" id="siste-tope" hidden></span>
               </span>
             </label>
@@ -877,6 +887,12 @@ function gratisDe(c){
    descuento-suscripcion (0 o 15000) y crear-pago lo vuelve a decidir con el
    mismo correo. Aplica desde 2 piezas, charms y brazaletes por igual. */
 let DESC_SUSC=0, DESC_MIN=2, DESC_CORREO='';
+/* ¿El departamento elegido es de los destinos especiales (San Andrés, Amazonas…)?
+   Mientras no se elija ninguno, se muestra la zona nacional. */
+function destinoEspecial(){
+  const d=(document.getElementById('depto')||{}).value||'';
+  return ((CAT.reglas.envioEspecial||{}).departamentos||[]).indexOf(d)>=0;
+}
 function calcular(c){
   const R=CAT.reglas;
   const brutoC=c.charms.reduce((s,id)=>s+CAT.precios[id],0);
@@ -884,16 +900,15 @@ function calcular(c){
   const libres=gratisDe(c);
   const desc=libres.reduce((s,x)=>s+x.p,0);
   const subtotal=brutoC+brutoB-desc;
-  /* El envío gratis es solo del pago anticipado; la contraentrega lo paga
-     siempre. Misma regla que index.html y que _precios.js, que es quien cobra. */
-  const alcanza=subtotal>=R.envioGratisDesde;
+  /* Envío por zonas, la misma regla de _precios.js, que es quien cobra.
+     Nacional: 1 pieza paga según el pago; desde `envioGratisDesdePiezas` es
+     gratis. Destino especial (según el departamento elegido): precio fijo. */
   /* Addi y Sistecrédito son pago por adelantado: mismo envío que «Pagar ahora». */
   const pe=c.pago==='contraentrega'?'contraentrega':'anticipado';
-  /* Desde `contraentregaGratisDesde` piezas (2), la contraentrega tampoco. */
   const nPiezas=nPiezasDe(c);
-  const contraLibre=R.contraentregaGratisDesde>0&&nPiezas>=R.contraentregaGratisDesde;
-  const gratis=alcanza&&(!R.envioGratisSoloAnticipado||pe==='anticipado'||contraLibre);
-  const envio=(subtotal<=0||gratis)?0:R.envio[pe];
+  const especial=destinoEspecial();
+  const gratis=!especial&&nPiezas>=R.envioGratisDesdePiezas;
+  const envio=subtotal<=0?0:especial?R.envioEspecial.precio:gratis?0:R.envio[pe];
   /* El kit de empaque: su precio depende de lo que sumen las joyas. */
   const K=R.kitEmpaque||null, nEmp=K?empaquesDe(c).length:0;
   const empReb=!!K&&nEmp>0&&subtotal>=K.desde;
@@ -902,7 +917,7 @@ function calcular(c){
   /* Después de la promo y del envío, como en crear-pago. */
   const descSusc=(DESC_SUSC>0&&nPiezas>=DESC_MIN&&subtotal+empaque+envio>DESC_SUSC)?DESC_SUSC:0;
   return {brutoC:brutoC,brutoB:brutoB,descuento:Math.round(desc),nGratis:libres.length,
-    subtotal:Math.round(subtotal),envio:envio,gratis:gratis,alcanza:alcanza,descSusc:descSusc,
+    subtotal:Math.round(subtotal),envio:envio,gratis:gratis,especial:especial,nPiezas:nPiezas,descSusc:descSusc,
     empaque:empaque,empaqueLista:K?nEmp*K.precio:0,empaqueRebajado:empReb,empaqueUnidad:empU,nEmpaques:nEmp,
     total:Math.round(subtotal+empaque+envio-descSusc)};
 }
@@ -979,7 +994,7 @@ function pintarKit(){
   campo.innerHTML=ops.map(x=>{
     const puestos=n(x.id);
     return '<label class="kit-op"><input type="checkbox" data-kit="'+x.id+'"'+(puestos?' checked':'')+(!puestos&&(lleno||hay(x.id)<=0)?' disabled':'')+'>'
-      +'<img src="assets/kit-'+x.id+'.webp?v=20261130b" alt="" width="54" height="54" loading="lazy">'
+      +'<button type="button" class="kit-ver" data-kit-foto="'+x.id+'" aria-label="Ver la foto del '+esc(x.n)+'"><img src="assets/kit-'+x.id+'.webp?v=20261130b" alt="" width="54" height="54" loading="lazy"></button>'
       +'<span><b>'+esc(x.n.replace('Kit de empaque ','Kit '))+(puestos>1?' ×'+puestos:'')+'</b><small>'+KIT_QUE[x.id]+'</small>'
       +'<span class="kit-p">'+(reb?'<s>'+cop(K.precio)+'</s> <b style="display:inline;font-weight:600">'+cop(unidad)+'</b> <em>−'+K.pct+'&nbsp;%</em>':cop(K.precio))+'</span></span></label>';
   }).join('')
@@ -1000,6 +1015,20 @@ function iniciarKit(){
       if(ops.length===1&&!empaquesDe(carrito).length) carrito.empaques=[ops[0].id];
     }
     aplicar();
+  });
+  /* Tocar la miniatura abre la foto grande, sin marcar ni desmarcar el kit. */
+  const lb=document.createElement('div'); lb.className='kit-lb'; lb.setAttribute('role','dialog'); lb.setAttribute('aria-modal','true');
+  lb.setAttribute('aria-label','Foto ampliada'); lb.setAttribute('aria-hidden','true');
+  lb.innerHTML='<button type="button" aria-label="Cerrar">&#10005;</button><img alt="">';
+  document.body.appendChild(lb);
+  const cerrarLb=()=>{ lb.classList.remove('is-on'); lb.setAttribute('aria-hidden','true'); lb.querySelector('img').removeAttribute('src'); };
+  lb.addEventListener('click',e=>{ if(e.target.tagName!=='IMG') cerrarLb(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&lb.classList.contains('is-on')) cerrarLb(); });
+  campo.addEventListener('click',e=>{
+    const b=e.target.closest('[data-kit-foto]'); if(!b) return;
+    e.preventDefault();
+    const im=lb.querySelector('img'); im.src='assets/hd/kit-'+b.dataset.kitFoto+'.webp?v=20261201'; im.alt=b.getAttribute('aria-label').replace('Ver la foto del ','');
+    lb.classList.add('is-on'); lb.setAttribute('aria-hidden','false');
   });
   campo.addEventListener('change',e=>{
     const c=e.target.closest('[data-kit]'); if(!c) return;
@@ -1044,7 +1073,7 @@ function pintarResumen(){
     +(t.empaqueRebajado?' · −'+CAT.reglas.kitEmpaque.pct+' %':'')+'</span><b>'+cop(t.empaque)+'</b></div>';
   h+=t.gratis
     ? '<div class="tot-row ok"><span>Envío</span><b>Gratis</b></div>'
-    : '<div class="tot-row"><span>Envío ('+(c.pago==='contraentrega'?'contraentrega':'anticipado')+')</span><b>'+cop(t.envio)+'</b></div>';
+    : '<div class="tot-row"><span>Envío ('+(t.especial?'destino especial':c.pago==='contraentrega'?'contraentrega':'anticipado')+')</span><b>'+cop(t.envio)+'</b></div>';
   if(t.descSusc>0) h+='<div class="tot-row save tot-susc"><span>🎁 Descuento de suscriptora</span><b>− '+cop(t.descSusc)+'</b></div>';
   /* El resumen corto del celular: las mismas cuentas, las fotos en fila y el
      total. Hasta 5 fotos; si hay más piezas, las que faltan van como «+N». */
@@ -1084,34 +1113,23 @@ function pintarResumen(){
    * el umbral es 0 —envío gratis siempre con pago anticipado—, así que lo que
    * queda por decir no es cuánto falta sino a qué forma de pago le toca. */
   const bar=$('#env-bar'), nota=$('#env-nota');
-  /* Con umbral 0 no hay progreso que medir: `t.subtotal/0` es Infinity y, si
-     el carrito llegara vacío, NaN — un ancho roto justo en el checkout. La
-     barra solo existe mientras exista un mínimo que alcanzar. */
-  const umbral=CAT.reglas.envioGratisDesde;
-  const falta=Math.max(0, umbral - t.subtotal);
-  if(t.subtotal<=0 || umbral<=0){
-    bar.hidden=true;
-    bar.firstElementChild.style.width='0';
-  }else{
-    bar.hidden=false;
-    bar.classList.toggle('is-ok', t.gratis);
-    bar.firstElementChild.style.width=Math.min(100, t.subtotal/umbral*100)+'%';
-  }
+  /* La barra medía el avance hacia un umbral en pesos que ya no existe: el
+     envío gratis se gana por piezas y se dice con palabras. */
+  bar.hidden=true;
+  bar.firstElementChild.style.width='0';
   if(t.subtotal<=0){
     nota.textContent=''; nota.className='env-nota';
   }else if(t.gratis){
     nota.textContent='✓ Tu pedido lleva envío gratis';
     nota.className='env-nota is-ok';
-  }else if(t.alcanza){
-    /* Le corresponde por monto pero eligió contraentrega. Se le dice aquí,
-       con el ahorro en pesos, en vez de dejar que lo descubra en el total. */
-    nota.textContent=(umbral>0?'Ya pasas de '+cop(umbral)+'. ':'')
-      +'Pagando por adelantado el envío te sale gratis: '+cop(t.envio)+' menos.'
-      +(CAT.reglas.contraentregaGratisDesde>0?' Con contraentrega es gratis desde '+CAT.reglas.contraentregaGratisDesde+' piezas.':'');
+  }else if(t.especial){
+    nota.textContent='El envío a '+$('#depto').value+' cuesta '+cop(t.envio)
+      +': es un destino especial y la guía vale más. Solo con pago anticipado.';
     nota.className='env-nota';
   }else{
-    nota.textContent='Te faltan '+cop(falta)+' para el envío gratis'
-      +(CAT.reglas.envioGratisSoloAnticipado?' con pago anticipado':'')+'.';
+    /* Sin «agrega»: en el pago no se invita a sumar piezas (pruebas/checkout.js);
+       se dice la regla y ya. */
+    nota.textContent='Con '+CAT.reglas.envioGratisDesdePiezas+' piezas o más el envío es gratis.';
     nota.className='env-nota';
   }
 
@@ -1161,15 +1179,29 @@ function pintarResumen(){
     guardarCarrito();
   }
 
+  /* Destinos especiales: sin contraentrega. Se deshabilita y dice por qué,
+     como Addi fuera de sus topes; el servidor lo vuelve a exigir. */
+  const rc=document.querySelector('#ops-pago input[value="contraentrega"]');
+  rc.disabled=t.especial;
+  rc.closest('.op').classList.toggle('op--off',t.especial);
+  $('#contra-tope').hidden=!t.especial;
+  $('#contra-tope').textContent=t.especial?'A '+$('#depto').value+' solo enviamos con pago anticipado.':'';
+  if(t.especial&&carrito.pago==='contraentrega'){
+    carrito.pago='anticipado';
+    document.querySelector('#ops-pago input[value="anticipado"]').checked=true;
+    guardarCarrito();
+    return pintarResumen();
+  }
+
   /* Si el carrito alcanza el umbral, la contraentrega dice por qué su envío no
      es gratis. Es la misma advertencia que da el carrito: se repite aquí porque
      este es el momento en que se elige, y una sorpresa de $25.000 en el último
      paso es una compra abandonada. */
   const dc=$('#d-contra');
   const tc=calcular(Object.assign({},c,{pago:'contraentrega'}));
-  const cd=CAT.reglas.contraentregaGratisDesde;
+  const cd=CAT.reglas.envioGratisDesdePiezas;
   const base='Pagas en efectivo cuando el mensajero te entregue el paquete.';
-  dc.textContent=tc.gratis
+  dc.textContent=t.especial ? base : tc.gratis
     ? base+' Tu pedido lleva envío gratis también con contraentrega.'
     : base+' El recaudo lo cobra la transportadora, por eso el envío cuesta '+cop(tc.envio)
       +(cd>0?': desde '+cd+' piezas es gratis.':'.');
@@ -1814,12 +1846,20 @@ Promise.all([
 
   /* Elegir departamento repuebla las ciudades y deja la ciudad en blanco otra
      vez: se le quita el rojo porque es un campo nuevo, no uno mal llenado. */
-  $('#depto').addEventListener('change',()=>{ pintarCiudades(); marcar('ciudad',false); });
+  $('#depto').addEventListener('change',()=>{ pintarCiudades(); marcar('ciudad',false); pintarResumen(); });
   $('#ciudad').addEventListener('change',verOtra);
   $('#confirmar').addEventListener('click',confirmar);
   addEventListener('scroll',()=>{ $('#res').classList.toggle('is-compacto',scrollY>140); },{passive:true});
   plegable('#con-dedicatoria','#campo-dedicatoria');
   plegable('#con-notas','#campo-notas');
+  /* Tocar una pieza del resumen lleva a la tienda con el pedido abierto, para
+     cambiarla o quitarla (2026-12-01: en Clarity se tocaban ~45 veces por
+     semana y no pasaba nada). Lo ya escrito en el formulario se guarda en la
+     sesión (`zephora.borrador`) y se repone al volver, como tras un pago
+     rechazado: nadie tiene que llenar todo otra vez por cambiar una pieza. */
+  const borrador=()=>{ try{ sessionStorage.setItem('zephora.borrador',JSON.stringify({cliente:datos()})); }catch(_){} };
+  $('#res-lineas').addEventListener('click',e=>{ if(e.target.closest('.rrow')){ borrador(); location.href='index.html?pedido=1'; } });
+  document.querySelectorAll('.res-editar,.atras').forEach(a=>a.addEventListener('click',borrador));
   iniciarKit();
   /* «Cambiar» abre las dos formas de pago; elegir una la deja puesta y las
      vuelve a plegar. */
@@ -1849,13 +1889,14 @@ Promise.all([
      que este mismo checkout guardó en la sesión antes de irse a la pasarela.
      Solo se llenan campos vacíos, y solo en esta pestaña (sessionStorage). */
   try{
-    const cl=(JSON.parse(sessionStorage.getItem('zephora.pedido')||'null')||{}).cliente;
+    const cl=(JSON.parse(sessionStorage.getItem('zephora.pedido')||'null')||{}).cliente
+      ||(JSON.parse(sessionStorage.getItem('zephora.borrador')||'null')||{}).cliente;
     if(cl){
       const pon=(id,v)=>{ const el=$('#'+id); if(el&&v&&!el.value){ el.value=v; return true; } return false; };
       ['nombre','apellido','celular','correo','direccion','adicional','barrio'].forEach(k=>pon(k,cl[k]));
       pon('cedula',cl.documento);
       if(cl.depto&&GEO.departamentos[cl.depto]&&pon('depto',cl.depto)){
-        pintarCiudades();
+        pintarCiudades(); pintarResumen();
         if((GEO.departamentos[cl.depto]||[]).indexOf(cl.ciudad)>=0) $('#ciudad').value=cl.ciudad;
         else if(cl.ciudad){ $('#ciudad').value=OTRO; verOtra(); $('#ciudadotra').value=cl.ciudad; }
       }

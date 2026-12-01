@@ -1,21 +1,23 @@
 (function(){
-const WA='573018990672', LIBRE=0;
-/* Envío con tarifa plana nacional. La contraentrega cuesta más porque la
-   transportadora cobra el recaudo. Gratis a partir de LIBRE en ambos casos. */
-const ENVIO={anticipado:15000, contraentrega:20000};
-/* El envío gratis premia el prepago y solo el prepago. La contraentrega le
-   cuesta a la tienda la comisión de recaudo de la transportadora y el riesgo
-   de que el paquete se devuelva sin cobrar: regalar ese envío es subsidiar la
-   opción más cara. Se dice de frente en el carrito, no en letra chica. */
-const LIBRE_SOLO_ANTICIPADO=true;
-/* …salvo desde este número de piezas (propietario, 2026-11-20): con 2 o más,
-   la contraentrega tampoco paga envío. Con 1 pieza se siguen cobrando los
-   $20.000. Cuenta piezas —brazalete o charm—, no pesos. 0 lo apaga. */
-const CONTRA_GRATIS_DESDE=2;
+const WA='573018990672';
+/* Envío (propietario, 2026-11-25). Dos zonas:
+   · Nacional: con 1 pieza se cobra ENVIO según el pago —la contraentrega
+     cuesta más porque la transportadora cobra el recaudo y la protección—; con
+     ENVIO_GRATIS_DESDE piezas o más es gratis en las dos modalidades. Cuenta
+     piezas —brazalete, charm o anillo, cada unidad—, no pesos.
+   · Destinos especiales: los departamentos apartados, donde la guía vale
+     mucho más (cotizado el 2026-11-25). Ahí el envío vale ENVIO_ESPECIAL.precio
+     siempre, sin gratis por piezas, y no hay contraentrega.
+   El carrito no sabe a dónde va el pedido: muestra la zona nacional. El
+   destino se elige en checkout.html, y quien cobra es _precios.js. */
+const ENVIO={anticipado:15000, contraentrega:25000};
+const ENVIO_GRATIS_DESDE=2;
+const ENVIO_ESPECIAL={precio:38000, departamentos:["Amazonas","Guainía","San Andrés y Providencia","Vaupés","Vichada"]};
 let pago='anticipado';
 const DATA={"charms": [{"id": "mickey-mouse", "n": "Mickey Mouse", "p": 105000}, {"id": "minnie-mouse", "n": "Minnie Mouse", "p": 105000}, {"id": "dalmata", "n": "Dálmata", "p": 105000}, {"id": "ariel", "n": "Ariel", "p": 105000}, {"id": "jasmine", "n": "Jasmine", "p": 105000}, {"id": "blancanieves", "n": "Blancanieves", "p": 105000}, {"id": "princesa-bella", "n": "Princesa Bella", "p": 105000}, {"id": "olaf-de-frozen", "n": "Olaf de Frozen", "p": 105000}, {"id": "stitch-azul", "n": "Stitch Plateado", "p": 105000}, {"id": "stitch", "n": "Stitch", "p": 105000}, {"id": "angel", "n": "Angel", "p": 105000}, {"id": "lilo-stitch", "n": "Lilo & Stitch", "p": 105000}, {"id": "gato-cheshire", "n": "Gato Cheshire", "p": 105000}, {"id": "jack-sally", "n": "Jack & Sally", "p": 105000}, {"id": "buzz-lightyear", "n": "Buzz Lightyear", "p": 105000}, {"id": "casa-de-los-globos", "n": "Casa de los Globos", "p": 105000}, {"id": "mike-wazowski", "n": "Mike Wazowski", "p": 105000}, {"id": "sulley", "n": "Sulley", "p": 105000}, {"id": "walle", "n": "WALL·E", "p": 105000}, {"id": "capitan-america", "n": "Capitán América", "p": 105000}, {"id": "escudo-capitan-america", "n": "Escudo Capitán América", "p": 105000}, {"id": "spider-man", "n": "Spider-Man", "p": 105000}, {"id": "wolverine", "n": "Wolverine", "p": 105000}, {"id": "hulk", "n": "Hulk", "p": 105000}, {"id": "guantelete-del-infinito", "n": "Guantelete del Infinito", "p": 105000}, {"id": "iron-man", "n": "Iron Man", "p": 105000}, {"id": "deadpool", "n": "Deadpool", "p": 105000}, {"id": "mjolnir-martillo-de-thor", "n": "Mjolnir – Martillo de Thor", "p": 105000}, {"id": "groot-bebe", "n": "Groot Bebé", "p": 105000}, {"id": "casco-iron-man", "n": "Casco Iron Man", "p": 105000}, {"id": "mascara-un-gran-poder", "n": "Máscara Un Gran Poder", "p": 105000}, {"id": "esfera-telarana-spider-man", "n": "Esfera Telaraña Spider-Man", "p": 105000}, {"id": "spider-man-pave", "n": "Spider-Man Pavé", "p": 105000}, {"id": "mascara-spider-man-roja", "n": "Máscara Spider-Man Roja", "p": 105000}, {"id": "corazon-de-filigrana", "n": "Corazón de Filigrana", "p": 98000}, {"id": "clip-orquideas-moradas", "n": "Clip Orquídeas Moradas", "p": 88000}, {"id": "clip-mariposas-de-colores", "n": "Clip Mariposas de Colores", "p": 88000}, {"id": "clip-forever-multicolor", "n": "Clip Forever Multicolor", "p": 88000}, {"id": "clip-infinito-con-corazon", "n": "Clip Infinito con Corazón", "p": 88000}, {"id": "cadena-seguridad-love-forever", "n": "Cadena Seguridad Love Forever", "p": 85000}, {"id": "cadena-seguridad-hamsa-y-ojo", "n": "Cadena Seguridad Hamsa y Ojo", "p": 85000}, {"id": "cadena-seguridad-luna-y-sol", "n": "Cadena Seguridad Luna y Sol", "p": 85000}, {"id": "bola-rosa-con-flores", "n": "Murano Rosa con Flores", "p": 92000}, {"id": "osito-pave-con-corazon", "n": "Osito Pavé con Corazón", "p": 100000}, {"id": "angel-guardian", "n": "Ángel Guardián", "p": 96000}, {"id": "pulpo-azul-cristal", "n": "Pulpo Azul Cristal", "p": 104000}, {"id": "osito-graduacion", "n": "Osito Graduación", "p": 104000}, {"id": "caballo-herradura", "n": "Caballo Herradura", "p": 92000}, {"id": "manos-orando-con-cruz", "n": "Manos Orando con Cruz", "p": 96000}, {"id": "trebol-verde-giratorio", "n": "Trébol Verde Giratorio", "p": 104000}, {"id": "torre-eiffel-y-camara", "n": "Torre Eiffel y Cámara", "p": 92000}, {"id": "gatito-con-corazon-azul", "n": "Gatito con Corazón Azul", "p": 92000}, {"id": "huella-con-huesito", "n": "Huella con Huesito", "p": 92000}, {"id": "atrapasuenos-azul", "n": "Atrapasueños Azul", "p": 92000}, {"id": "tortuga-marina-cristal", "n": "Tortuga Marina Cristal", "p": 92000}, {"id": "osito-con-rosa-y-corazon", "n": "Osito con Rosa y Corazón", "p": 96000}, {"id": "atrapasuenos-corazon-multicolor", "n": "Atrapasueños Corazón Multicolor", "p": 92000}, {"id": "mariposas-tricolor-colgantes", "n": "Mariposas Tricolor Colgantes", "p": 92000}, {"id": "avion-globo-y-pasaporte", "n": "Avión, Globo y Pasaporte", "p": 92000}, {"id": "sol-y-luna-con-cristales", "n": "Sol y Luna con Cristales", "p": 92000}, {"id": "bola-roja-remolino", "n": "Murano Fucsia Remolino", "p": 92000}, {"id": "libelula-morada", "n": "Libélula Morada", "p": 92000}, {"id": "virgen-maria", "n": "Virgen María", "p": 96000}, {"id": "bola-azul-con-flor-rosa", "n": "Murano Azul con Flor Rosa", "p": 92000}, {"id": "elefantito-rosa", "n": "Elefantito Rosa", "p": 98000}, {"id": "conejita-con-corazon-rosa", "n": "Conejita con Corazón Rosa", "p": 96000}, {"id": "flor-azul-con-cristales", "n": "Flor Azul con Cristales", "p": 92000}, {"id": "camaleon-verde", "n": "Camaleón Verde", "p": 92000}, {"id": "esfera-azul-con-cristales", "n": "Esfera Azul con Cristales", "p": 92000}, {"id": "luciernaga-you-are-my-light", "n": "Luciérnaga Evangeline", "p": 92000}, {"id": "corazon-arbol-de-la-vida", "n": "Corazón Árbol de la Vida", "p": 98000}, {"id": "charm-psicologia", "n": "Charm Psicología", "p": 92000}, {"id": "charm-odontologia", "n": "Charm Odontología", "p": 92000}, {"id": "charm-fisioterapia", "n": "Charm Fisioterapia", "p": 92000}, {"id": "charm-medicina", "n": "Charm Medicina", "p": 92000}, {"id": "carrusel-rosado", "n": "Carrusel Rosado", "p": 102000}, {"id": "aries", "n": "Aries", "p": 96000}, {"id": "tauro", "n": "Tauro", "p": 96000}, {"id": "geminis", "n": "Géminis", "p": 96000}, {"id": "cancer", "n": "Cáncer", "p": 96000}, {"id": "leo", "n": "Leo", "p": 96000}, {"id": "virgo", "n": "Virgo", "p": 96000}, {"id": "libra", "n": "Libra", "p": 96000}, {"id": "escorpio", "n": "Escorpio", "p": 96000}, {"id": "sagitario", "n": "Sagitario", "p": 96000}, {"id": "capricornio", "n": "Capricornio", "p": 96000}, {"id": "acuario", "n": "Acuario", "p": 96000}, {"id": "piscis", "n": "Piscis", "p": 96000}, {"id": "cenicienta", "n": "Cenicienta", "p": 105000}, {"id": "corazon-mama-e-hija", "n": "Corazón Mamá e Hija", "p": 88000}, {"id": "letra-a", "n": "Letra A", "p": 96000}, {"id": "letra-b", "n": "Letra B", "p": 96000}, {"id": "letra-c", "n": "Letra C", "p": 96000}, {"id": "letra-d", "n": "Letra D", "p": 96000}, {"id": "letra-e", "n": "Letra E", "p": 96000}, {"id": "letra-f", "n": "Letra F", "p": 96000}, {"id": "letra-g", "n": "Letra G", "p": 96000}, {"id": "letra-h", "n": "Letra H", "p": 96000}, {"id": "letra-i", "n": "Letra I", "p": 96000}, {"id": "letra-j", "n": "Letra J", "p": 96000}, {"id": "letra-k", "n": "Letra K", "p": 96000}, {"id": "letra-l", "n": "Letra L", "p": 96000}, {"id": "letra-m", "n": "Letra M", "p": 96000}, {"id": "letra-n", "n": "Letra N", "p": 96000}, {"id": "letra-ñ", "n": "Letra Ñ", "p": 96000}, {"id": "letra-o", "n": "Letra O", "p": 96000}, {"id": "letra-p", "n": "Letra P", "p": 96000}, {"id": "letra-q", "n": "Letra Q", "p": 96000}, {"id": "letra-r", "n": "Letra R", "p": 96000}, {"id": "letra-s", "n": "Letra S", "p": 96000}, {"id": "letra-t", "n": "Letra T", "p": 96000}, {"id": "letra-u", "n": "Letra U", "p": 96000}, {"id": "letra-v", "n": "Letra V", "p": 96000}, {"id": "letra-w", "n": "Letra W", "p": 96000}, {"id": "letra-x", "n": "Letra X", "p": 96000}, {"id": "letra-y", "n": "Letra Y", "p": 96000}, {"id": "letra-z", "n": "Letra Z", "p": 96000}, {"id": "black-panther", "n": "Black Panther", "p": 105000}, {"id": "doctor-doom", "n": "Doctor Doom", "p": 105000}, {"id": "loki", "n": "Loki", "p": 105000}, {"id": "casco-loki", "n": "Casco Loki", "p": 105000}, {"id": "viuda-negra", "n": "Viuda Negra", "p": 105000}, {"id": "miles-morales", "n": "Miles Morales", "p": 105000}, {"id": "arana", "n": "Araña", "p": 105000}, {"id": "virgen-de-fatima", "n": "Virgen de Fátima", "p": 104000}, {"id": "virgen-aparecida", "n": "Virgen Aparecida", "p": 104000}, {"id": "simbolo-de-la-medicina", "n": "Símbolo de la Medicina", "p": 104000}, {"id": "maquina-de-coser", "n": "Máquina de Coser", "p": 104000}, {"id": "graduacion-diploma-y-flores", "n": "Graduación con Diploma y Flores", "p": 104000}, {"id": "brindis-cheers", "n": "Brindis Cheers", "p": 104000}, {"id": "mano-rock-y-guitarra", "n": "Mano Rock y Guitarra", "p": 104000}, {"id": "anillo-corazon-elevado-blanco-t5", "n": "Anillo Corazón Elevado Blanco · Talla 5", "p": 125000}, {"id": "anillo-corazon-elevado-blanco-t6", "n": "Anillo Corazón Elevado Blanco · Talla 6", "p": 125000}, {"id": "anillo-corazon-elevado-blanco-t7", "n": "Anillo Corazón Elevado Blanco · Talla 7", "p": 125000}, {"id": "anillo-corazon-elevado-blanco-t8", "n": "Anillo Corazón Elevado Blanco · Talla 8", "p": 125000}, {"id": "anillo-corazon-elevado-rojo-t5", "n": "Anillo Corazón Elevado Rojo · Talla 5", "p": 125000}, {"id": "anillo-corazon-elevado-rojo-t6", "n": "Anillo Corazón Elevado Rojo · Talla 6", "p": 125000}, {"id": "anillo-corazon-elevado-rojo-t7", "n": "Anillo Corazón Elevado Rojo · Talla 7", "p": 125000}, {"id": "anillo-corazon-elevado-rojo-t8", "n": "Anillo Corazón Elevado Rojo · Talla 8", "p": 125000}, {"id": "anillo-doble-corazon-t5", "n": "Anillo Doble Corazón · Talla 5", "p": 125000}, {"id": "anillo-doble-corazon-t6", "n": "Anillo Doble Corazón · Talla 6", "p": 125000}, {"id": "anillo-doble-corazon-t7", "n": "Anillo Doble Corazón · Talla 7", "p": 125000}, {"id": "anillo-doble-corazon-t8", "n": "Anillo Doble Corazón · Talla 8", "p": 125000}, {"id": "corazon-liso-plateado", "n": "Corazón Liso Plateado", "p": 102000}, {"id": "corazon-liso-rojo", "n": "Corazón Liso Rojo", "p": 102000}, {"id": "estetoscopio-con-corazon", "n": "Estetoscopio con Corazón", "p": 102000}, {"id": "paleta-de-pintor", "n": "Paleta de Pintor", "p": 102000}, {"id": "corazon-mom-rosa", "n": "Corazón Mom Rosa", "p": 102000}, {"id": "pesa-rosa-con-corazon", "n": "Pesa Rosa con Corazón", "p": 102000}, {"id": "avion-globo-y-maleta", "n": "Avión, Globo y Maleta", "p": 102000}], "pulseras": [{"id": "pulsera-corona-con-cristales", "n": "Pulsera Corona con Cristales", "p": 92000}, {"id": "pulsera-avengers", "n": "Pulsera Avengers", "p": 88000}, {"id": "pulsera-spider-man", "n": "Pulsera Spider-Man", "p": 88000}, {"id": "pulsera-corazon-con-diamante", "n": "Pulsera Corazón con Diamante", "p": 88000}, {"id": "pulsera-corazon-liso", "n": "Pulsera Corazón Liso", "p": 88000}, {"id": "pulsera-clasica-cierre-barril", "n": "Pulsera Clásica Cierre Barril", "p": 88000}, {"id": "pulsera-corazon-pave", "n": "Pulsera Corazón Pavé", "p": 92000}, {"id": "pulsera-corazon-pave-pequeno", "n": "Pulsera Corazón Pavé Pequeño", "p": 88000}, {"id": "pulsera-sol-con-cadena-seguridad", "n": "Pulsera Sol con Cadena Seguridad", "p": 98000}, {"id": "pulsera-corona-pave", "n": "Pulsera Corona Pavé", "p": 92000}, {"id": "pulsera-mano-de-hamsa", "n": "Pulsera Mano de Hamsa", "p": 92000}, {"id": "pulsera-corazon-rosado-con-cadena", "n": "Pulsera Corazón Rosado con Cadena", "p": 98000}, {"id": "pulsera-corazon-luminoso", "n": "Pulsera Corazón Luminoso", "p": 92000}, {"id": "pulsera-copo-de-nieve", "n": "Pulsera Copo de Nieve", "p": 88000}, {"id": "pulsera-mickey-mouse-pave", "n": "Pulsera Mickey Mouse Pavé", "p": 92000}, {"id": "pulsera-candado-rosa-con-cadena", "n": "Pulsera Candado Rosa con Cadena", "p": 98000}, {"id": "pulsera-trebol-verde", "n": "Pulsera Trébol Verde", "p": 88000}, {"id": "pulsera-mono-rosa-con-cadena", "n": "Pulsera Moño Rosa con Cadena", "p": 98000}, {"id": "pulsera-rosa-clasica", "n": "Pulsera Rosa Clásica", "p": 88000}, {"id": "pulsera-corazon-abierto", "n": "Pulsera Corazón Abierto", "p": 92000}, {"id": "pulsera-corazon-infinito", "n": "Pulsera Corazón Infinito", "p": 92000}, {"id": "pulsera-corazon-arbol-de-la-vida", "n": "Pulsera Corazón Árbol de la Vida", "p": 92000}, {"id": "pulsera-barril-pandora", "n": "Pulsera Barril Pandora", "p": 92000}]};
 /* OFERTA — el único sitio donde vive el descuento de temporada y su fecha de
-   cierre (Black Friday 2026, pedido del propietario del 2026-11-20).
+   cierre (Black Friday 2026, pedido del propietario del 2026-11-20; desde el
+   2026-12-01, Navidad: −10 % en toda la tienda hasta el 31-dic).
 
    DATA trae el PRECIO DE LISTA de cada pieza. Mientras la oferta está vigente
    se cobra lista − % (charms, anillos, cadenas y clips por un lado; brazaletes
@@ -27,7 +29,7 @@ const DATA={"charms": [{"id": "mickey-mouse", "n": "Mickey Mouse", "p": 105000},
 
    Tras este bloque, en toda la página `x.p` es lo que se cobra HOY y
    `x.lista` el precio de lista; `x.off` es el % (0 sin oferta). */
-const OFERTA={nombre:"Black Friday",hasta:"2026-11-30",charms:20,brazaletes:10};
+const OFERTA={nombre:"Navidad",hasta:"2026-12-31",charms:10,brazaletes:10};
 const OFERTA_FIN=OFERTA?Date.parse(OFERTA.hasta+'T23:59:59-05:00'):0;
 const ofertaVigente=()=>!!OFERTA&&Date.now()<=OFERTA_FIN;
 (function(){
@@ -172,6 +174,15 @@ const $=s=>document.querySelector(s);
    la haya cambiado a mano en index.html. Cuando vence, vuelve el aviso de
    siempre. La cuenta es contra el cierre real (fin del día en Colombia), no
    un reloj que se reinicia. */
+/* …y un segundo aviso, el del envío (2026-11-25), que se turna con ese. Se
+   agrega aquí y no en el HTML para que valga en todas las páginas; la cinta
+   no cambia de alto porque los dos avisos ocupan la misma celda. */
+(function(){
+  const tr=$('.ann-track'); if(!tr||tr.querySelector('.ann-slide--envio')) return;
+  const e=document.createElement('a'); e.className='ann-slide ann-slide--envio'; e.href='envios-y-devoluciones.html';
+  e.innerHTML='<b>ENVÍO GRATIS desde '+ENVIO_GRATIS_DESDE+' piezas</b> · pagando en línea o contraentrega';
+  tr.appendChild(e); tr.classList.add('ann-track--dos');
+})();
 (function(){
   const a=$('.ann-slide--oferta'); if(!a) return;
   const normal=()=>{ a.classList.remove('ann-slide--oferta');
@@ -187,6 +198,7 @@ const $=s=>document.querySelector(s);
     const f=OFERTA_FIN-Date.now();
     if(f<=0){ clearInterval(reloj); normal(); return; }
     const s=Math.floor(f/1000), d=Math.floor(s/86400);
+    if(d>=3){ c.textContent=''; return; }
     c.textContent='· termina en '+(d?d+' d ':'')+dos(Math.floor(s%86400/3600))+':'+dos(Math.floor(s%3600/60))+':'+dos(s%60);
   };
   tic(); reloj=setInterval(tic,1000);
@@ -205,89 +217,6 @@ if(hbPause && hbTrack){
     hbPause.setAttribute('aria-pressed', paused ? 'true' : 'false');
   });
 }
-
-/* Banner de Black Friday de la portada (#bfb, 2026-11-23). Dos caras que se
-   turnan cada 6 s —5 no daban para leer el título y llegar al botón—. Se
-   detiene mientras el mouse está encima o un rato después de tocarlo, y con
-   la pestaña oculta. A quien pidió «reducir movimiento» se le deja la primera
-   cara quieta, sin video. El video está en /media/ (Netlify Blobs), uno solo
-   según el ancho, y no se pide con ahorro de datos. Lo arranca el guion en
-   línea de index.html apenas se pinta el banner —esperando a que cargara toda
-   la página se quedaba varios segundos en la foto y parecía trabado
-   (propietario, 2026-11-23)—; mientras llega se ve la portada, que es su
-   primer cuadro. Al vencer OFERTA la sección se quita y vuelve el de siempre. */
-var pintarBannerBF=function(){};
-(function(){
-  const s=$('#bfb'); if(!s) return;
-  if(!ofertaVigente()){ s.remove(); return; }
-  const todos=q=>Array.prototype.slice.call(s.querySelectorAll(q));
-  const caras=todos('.bfb-cara'), pts=todos('.bfb-pts button');
-  const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  /* Los números salen de OFERTA, no de lo escrito en el HTML. */
-  todos('[data-bfb-charms]').forEach(e=>e.textContent=OFERTA.charms);
-  todos('[data-bfb-brazaletes]').forEach(e=>e.textContent=OFERTA.brazaletes);
-  try{ const f=new Intl.DateTimeFormat('es-CO',{weekday:'long',day:'numeric',month:'long',timeZone:'America/Bogota'})
-    .format(new Date(OFERTA_FIN)).replace(',','');
-    todos('[data-bfb-hasta]').forEach(e=>e.textContent='hasta el '+f); }catch(e){}
-  const dos=n=>String(n).padStart(2,'0');
-  let reloj=0, turno=0;
-  const cuenta=()=>{
-    const f=OFERTA_FIN-Date.now();
-    if(f<=0){ clearInterval(reloj); clearInterval(turno); s.remove(); return; }
-    const m=Math.floor(f/60000), d=Math.floor(m/1440);
-    const tx=(d?d+' d ':'')+dos(Math.floor(m%1440/60))+' h '+dos(m%60)+' min';
-    todos('[data-bfb-cuenta]').forEach(e=>e.textContent=tx);
-    todos('.bfb-chip').forEach(e=>e.hidden=false);
-  };
-  cuenta(); reloj=setInterval(cuenta,20000);
-
-  let i=0, pausa=false, suelta=0;
-  const ver=n=>{ i=n;
-    caras.forEach((c,j)=>{ const on=j===i; c.classList.toggle('is-on',on); c.inert=!on;
-      if(on) c.removeAttribute('aria-hidden'); else c.setAttribute('aria-hidden','true'); });
-    pts.forEach((b,j)=>b.setAttribute('aria-pressed',j===i?'true':'false')); };
-  const andar=()=>{ clearInterval(turno); if(quieto||caras.length<2) return;
-    turno=setInterval(()=>{ if(!pausa&&!document.hidden) ver((i+1)%caras.length); },6000); };
-  pts.forEach((b,j)=>b.addEventListener('click',()=>{ ver(j); andar(); }));
-  s.addEventListener('pointerenter',e=>{ if(e.pointerType==='mouse') pausa=true; });
-  s.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse') pausa=false; });
-  s.addEventListener('touchstart',()=>{ pausa=true; clearTimeout(suelta); suelta=setTimeout(()=>{ pausa=false; },8000); },{passive:true});
-  s.addEventListener('focusin',()=>{ pausa=true; });
-  s.addEventListener('focusout',()=>{ pausa=false; });
-  /* El turno empieza cuando el video ya corre (o a los 2,5 s si no va a
-     correr): que los 6 s de la primera cara sean de video, no de espera. */
-  { const v0=s.querySelector('.bfb-a video'); let ya=false; const ir=()=>{ if(!ya){ ya=true; andar(); } };
-    if(!v0||quieto||(!v0.paused&&v0.readyState>2)) ir();
-    else { v0.addEventListener('playing',ir,{once:true}); setTimeout(ir,2500); } }
-
-  /* Tres charms con existencias, con su foto de la tienda y el descuento. */
-  let firma='';
-  pintarBannerBF=function(){
-    const f=s.querySelector('[data-bfb-fotos]'); if(!f||!s.isConnected) return;
-    const ids=Array.prototype.slice.call(document.querySelectorAll('#charms .pc[data-id]'))
-      .filter(c=>!c.classList.contains('is-out')&&c.querySelector('img')).slice(0,3).map(c=>c.dataset.id);
-    const fm=ids.join(',')+'|'+!!CAT; if(fm===firma) return; firma=fm;
-    f.innerHTML=ids.map(id=>'<a href="#charms" tabindex="-1"><em>−'+OFERTA.charms+' %</em><span><img src="'+imgDe(id)+'" alt="" width="440" height="440" loading="lazy" decoding="async"></span></a>').join('');
-  };
-
-  const ahorro=navigator.connection&&navigator.connection.saveData;
-  if(quieto||ahorro) return;
-  const vids=todos('video');
-  /* La cara A ya viene andando desde index.html; por si acaso se le pone lo
-     que le falte. A la cara C se le da el mismo archivo cuando la primera ya
-     corre: sale del caché y no le compite la descarga. */
-  const va=vids[0];
-  const src=(va&&va.getAttribute('src'))||'media/bf-portada-'+(matchMedia('(min-width:760px)').matches?'escritorio':'celular')+'-v1.mp4';
-  const corre=v=>!v.paused&&v.readyState>2;
-  const pon=v=>{ if(!v.getAttribute('src')){ v.muted=true; v.src=src; }
-    if(corre(v)) v.classList.add('is-viva'); else v.addEventListener('playing',()=>v.classList.add('is-viva'),{once:true});
-    const p=v.play(); if(p&&p.catch) p.catch(()=>{}); };
-  let dado=false; const resto=()=>{ if(dado) return; dado=true; vids.slice(1).forEach(pon); };
-  if(va){ pon(va); if(corre(va)) resto(); else { va.addEventListener('playing',resto,{once:true}); setTimeout(resto,4000); } }
-  /* Fuera de pantalla no gasta batería ni datos. */
-  if('IntersectionObserver' in window) new IntersectionObserver(es=>{ const a=es[0].isIntersecting;
-    vids.forEach(v=>{ if(!v.getAttribute('src')) return; if(a){ const p=v.play(); if(p&&p.catch) p.catch(()=>{}); } else v.pause(); }); },{threshold:.05}).observe(s);
-})();
 
 /* Videos de clientas: no se descargan hasta que la seccion entra en pantalla.
  *
@@ -422,8 +351,11 @@ const FOTOS = {
  * assets/vid-<id>.webp. Los arma herramientas/videos_joyas.py desde
  * herramientas/videos_joyas.json; pruebas/regresion.js comprueba que esta
  * lista y ese archivo digan lo mismo y que cada portada exista. */
+/* 2026-12-01: la primera línea son las siete piezas del pedido Marvel de diciembre. El
+   comentario va fuera de la lista: pruebas/regresion.js la lee tal cual. */
 const VIDEOS = new Set((
-  'iron-man capitan-america wolverine buzz-lightyear atrapasuenos-azul sol-y-luna-con-cristales '
+  'doctor-doom loki casco-loki viuda-negra miles-morales arana pulsera-spider-man '
+  +'iron-man capitan-america wolverine buzz-lightyear atrapasuenos-azul sol-y-luna-con-cristales '
   +'mjolnir-martillo-de-thor ariel angel-guardian flor-azul-con-cristales dalmata spider-man '
   +'osito-con-rosa-y-corazon mickey-mouse charm-psicologia blancanieves cenicienta jasmine princesa-bella '
   +'letra-a letra-b letra-c letra-d letra-e letra-f letra-g letra-h letra-i letra-j letra-k letra-l letra-m '
@@ -505,6 +437,18 @@ const EMP_N={}; EMPAQUE.items.forEach(x=>{ EMP_N[x.id]=x.n; });
 const EMP_QUE={'empaque-brazalete':'Bolsa, caja, tarjeta y papel de seda','empaque-charm':'Bolsa, cajita, tarjeta y papel de seda'};
 const empCorto=id=>EMP_N[id].replace('Kit de empaque ','Kit ');
 const empFoto=id=>'assets/kit-'+id+'.webp?v=20261130b';
+/* La foto grande del kit (1200 px), para verla bien al tocar la miniatura
+   (pedido del propietario, 2026-12-01). */
+const empFotoHD=id=>'assets/hd/kit-'+id+'.webp?v=20261201';
+const empMini=(id,lado)=>'<button type="button" class="emp-ver" data-emp-foto="'+id+'" aria-label="Ver la foto del '+escHTML(EMP_N[id])+'">'
+  +'<img src="'+empFoto(id)+'" alt="" width="'+lado+'" height="'+lado+'" loading="lazy" decoding="async"></button>';
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-emp-foto]'); if(!b) return;
+  const lb=document.getElementById('lb'), im=document.getElementById('lb-img'); if(!lb||!im) return;
+  e.preventDefault();
+  im.src=empFotoHD(b.dataset.empFoto); im.alt=EMP_N[b.dataset.empFoto];
+  lb.classList.add('is-on'); lb.setAttribute('aria-hidden','false');
+});
 const EMP_REBAJADO=Math.round(EMPAQUE.precio*(100-EMPAQUE.pct)/100);
 /* Lo que cuesta cada kit según lo que sumen las joyas (ya con la promo). */
 const empPrecio=subtotal=>subtotal>=EMPAQUE.desde?EMP_REBAJADO:EMPAQUE.precio;
@@ -540,7 +484,7 @@ function pintarKitFicha(){
   }
   caja.hidden=false;
   const u=empPrecio(empUlt.subtotal), reb=u<EMPAQUE.precio;
-  caja.innerHTML='<img src="'+empFoto(id)+'" alt="" width="54" height="54" loading="lazy" decoding="async">'
+  caja.innerHTML=empMini(id,54)
     +'<div class="pp-kit-t"><b>¿Es para regalo? Agrégale el kit de empaque</b>'
     +'<span>'+EMP_QUE[id]+' · '+(reb?'<s>'+cop(EMPAQUE.precio)+'</s> ':'')+'<strong>'+cop(u)+'</strong></span>'
     +(reb?'':'<small>A mitad de precio en compras desde '+cop(EMPAQUE.desde)+'</small>')+'</div>'
@@ -574,7 +518,7 @@ function pintarEmpaque(piezas,subtotal){
     const boton=quedan<=0&&!puestos?'<span class="emp-chip">Agotado</span>'
       :(lleno||quedan<=0)?(puestos?'<span class="emp-chip emp-chip--ok">✓ En tu pedido</span>':'')
       :'<button type="button" class="emp-add" data-emp-add="'+x.id+'" aria-label="Agregar '+escHTML(x.n)+'">'+(puestos?'Agregar otro':'Agregar')+'</button>';
-    h+='<div class="emp-it"><img src="'+empFoto(x.id)+'" alt="" width="58" height="58" loading="lazy" decoding="async">'
+    h+='<div class="emp-it">'+empMini(x.id,58)
       +'<div class="emp-t"><span class="emp-n">'+escHTML(empCorto(x.id))+'</span><small>'+EMP_QUE[x.id]+'</small>'
       +'<span class="emp-p">'+precio+'</span></div>'+boton+'</div>';
   });
@@ -642,6 +586,13 @@ function pestanasDe(v){
   /* data-vit-solo: solo la primera pestaña. Lo usan las páginas de campaña
      (2026-11-20): quien llegó por un kit de Marvel no ve pestañas de Disney,
      Zodiaco… que la sacan del tema. */
+  /* data-vit-orden="Iniciales,Zodiaco": esas pestañas van primero, en ese
+     orden, y la primera sale abierta. Lo usa el kit de inicial y signo
+     (2026-12-01): lo que la clienta viene a hacer ahí es cambiar la letra y el
+     signo por los suyos. */
+  const orden=(v.dataset.vitOrden||'').split(',').filter(Boolean);
+  if(orden.length){ const pos=n=>{ const i=orden.indexOf(n); return i<0?99:i; };
+    listas.sort((a,b)=>pos(a[0])-pos(b[0])); }
   return v.dataset.vitSolo==='1'?listas.slice(0,1):listas;
 }
 function itemVit(id){
@@ -1832,13 +1783,9 @@ function render(){
      de lo contrario el propio envío ayudaría a alcanzarlo. */
   const subtotal=brutoC+brutoB-desc;
   const ahorro=desc;
-  /* alcanza: llegó al umbral. libre: además le corresponde el beneficio.
-     Se separan para poder decirle a quien eligió contraentrega que ya alcanzó
-     el monto pero el envío gratis es del pago anticipado — callarlo sería
-     prometer algo en la barra de progreso y quitarlo al final. */
-  const alcanza=subtotal>=LIBRE;
-  const contraLibre=CONTRA_GRATIS_DESDE>0&&piezas>=CONTRA_GRATIS_DESDE;
-  const libre=alcanza&&(!LIBRE_SOLO_ANTICIPADO||pago==='anticipado'||contraLibre);
+  /* libre: con ENVIO_GRATIS_DESDE piezas o más no se paga envío, sea cual sea
+     el pago. */
+  const libre=piezas>=ENVIO_GRATIS_DESDE;
   const envio=(subtotal<=0||libre)?0:ENVIO[pago];
   /* Los kits de empaque no son mercancía para la promo ni para el envío: se
      suman aparte, al precio que les toque según lo que sumen las joyas. */
@@ -1847,7 +1794,7 @@ function render(){
   { const cE={}; emp.forEach(id=>{ cE[id]=(cE[id]||0)+1; });
     Object.keys(cE).forEach(id=>{
       const n=cE[id], r=document.createElement('div'); r.className='srow srow--emp';
-      r.innerHTML='<img src="'+empFoto(id)+'" alt="">'
+      r.innerHTML=empMini(id,46)
         +'<div class="srow-n">'+escHTML(empCorto(id))+(n>1?' ×'+n:'')+'<small>'+EMP_QUE[id]+'</small></div>'
         +'<span class="srow-p">'+(empU<EMPAQUE.precio?'<s>'+cop(EMPAQUE.precio*n)+'</s> ':'')+cop(empU*n)+'</span>'
         +'<button class="srow-x" type="button" aria-label="Quitar '+escHTML(EMP_N[id])+'">✕</button>';
@@ -1882,37 +1829,25 @@ function render(){
     if(ahorro>0) ta.innerHTML='Te ahorras <b>'+cop(ahorro)+'</b> · '+nGratis+(nGratis===1?' pieza gratis':' piezas gratis'); }
 
   const ship=$('#v-ship'), nota=$('#ship-note'), barra=$('#ship-bar');
-  /* La barra de progreso solo tiene sentido mientras haya un umbral que
-     alcanzar. Con LIBRE=0 no falta nada: medir el avance hacia cero es
-     dividir por cero —NaN en el ancho— y, peor, insinuar una condición que
-     ya no existe. Se esconde y en su lugar se dice el beneficio de frente. */
-  const conUmbral=LIBRE>0;
-  barra.hidden=!conUmbral;
+  /* La barra de progreso era del umbral en pesos, que ya no existe: el envío
+     gratis se gana por piezas y se dice con palabras. */
+  barra.hidden=true;
   const relleno=barra.firstElementChild;
+  const faltanEnvio=ENVIO_GRATIS_DESDE-piezas;
   if(subtotal<=0){
     ship.textContent='—'; ship.className='';
     nota.textContent=''; nota.className='ship-note'; relleno.style.width='0';
   }else if(libre){
     ship.textContent='Gratis'; ship.className='ship-ok';
-    nota.textContent='✓ Tu pedido tiene envío gratis a toda Colombia';
+    nota.textContent='✓ Tu pedido tiene envío gratis';
     nota.className='ship-note ship-ok'; relleno.style.width='100%';
-  }else if(alcanza){
-    /* Le corresponde envío gratis por monto pero eligió contraentrega. Se le
-       dice aquí, con el ahorro en pesos y un botón que lo aplica, en vez de
-       dejar que lo descubra en el último paso. */
-    ship.textContent=cop(envio); ship.className='';
-    nota.innerHTML=(conUmbral?'Tu pedido ya pasa de '+cop(LIBRE)+'. ':'')
-      +(CONTRA_GRATIS_DESDE>0?'Con contraentrega el envío es gratis desde '+CONTRA_GRATIS_DESDE+' piezas. O paga '
-        :'El envío gratis aplica al pagar ')
-      +'por adelantado: <button type="button" class="ship-cta" id="ship-cta">'
-      +'cámbiate y ahórrate '+cop(envio)+'</button>';
-    nota.className='ship-note ship-casi'; relleno.style.width='100%';
   }else{
     ship.textContent=cop(envio); ship.className='';
-    nota.textContent='Agrega '+cop(LIBRE-subtotal)+' más y el envío es gratis'
-      +(LIBRE_SOLO_ANTICIPADO?' con pago anticipado':'');
-    nota.className='ship-note'; relleno.style.width=Math.min(100,subtotal/LIBRE*100)+'%';
+    nota.textContent='Agrega '+(faltanEnvio===1?'1 pieza':faltanEnvio+' piezas')+' más y el envío te sale gratis';
+    nota.className='ship-note ship-casi'; relleno.style.width='0';
   }
+
+  pintarEnvioEnTotal(subtotal,envio,libre,faltanEnvio);
 
   /* Barra de progreso de la promo (pedido del propietario).
    *
@@ -1952,14 +1887,12 @@ function render(){
      la diferencia se vea antes de elegir y no después. */
   const ant=$('#pb-ant'), con=$('#pb-con');
   if(subtotal<=0){
-    ant.textContent='Envío '+cop(ENVIO.anticipado);
-    con.textContent=CONTRA_GRATIS_DESDE>0?'Envío gratis desde '+CONTRA_GRATIS_DESDE+' piezas':'Envío '+cop(ENVIO.contraentrega);
+    ant.textContent=con.textContent='Envío gratis desde '+ENVIO_GRATIS_DESDE+' piezas';
     ant.className=''; con.className='';
   }else{
-    ant.textContent=alcanza?'Envío GRATIS':'Envío '+cop(ENVIO.anticipado);
-    ant.className=alcanza?'pb-gratis':'';
-    con.textContent=(alcanza&&contraLibre)?'Envío GRATIS':'Envío '+cop(ENVIO.contraentrega);
-    con.className=(alcanza&&contraLibre)?'pb-gratis':'';
+    ant.textContent=libre?'Envío GRATIS':'Envío '+cop(ENVIO.anticipado);
+    con.textContent=libre?'Envío GRATIS':'Envío '+cop(ENVIO.contraentrega);
+    ant.className=con.className=libre?'pb-gratis':'';
   }
 
   pintarTarjetas();
@@ -1968,15 +1901,13 @@ function render(){
   /* Las escaleras de la promo hablan de las joyas: «Vas en $X» va sin el kit. */
   const estPromo={piezas:piezas,nGratis:nGratis,total:subtotal+envio,ahorro:desc,gratis:gratisLista};
   pintarKitCampana(estPromo);
-  pintarBannerBF();
   pintarEscaleraPortada(estPromo);
   pintarEscaleraProducto(estPromo);
   pintarEscalerasSimples(estPromo);
 
   /* Lo que falta para el envío gratis, en la barra fija. Dentro de la hoja ya
-     estaba, pero solo lo veía quien abría el detalle: el resto armaba sin
-     saber que le faltaban $20.000 para no pagar envío. */
-  const falta=Math.max(0,LIBRE-subtotal);
+     estaba, pero solo lo veía quien abría el detalle. */
+  const unaEnvio=subtotal>0&&faltanEnvio===1;
   /* La promo manda sobre el envío en la barra fija: el envío gratis ya se dice
      en el banner y en la hoja, y «1 más y es GRATIS» es lo que hace sumar una. */
   const unaMas=piezas&&tramoPromo(piezas).fin-piezas===1&&!tramoPromo(piezas).completo;
@@ -1984,11 +1915,12 @@ function render(){
      se agregaba ~150 veces y se tocaba «Comprar» 2. */
   $('#dock-n').textContent = piezas
     /* Con «1 más» va sin «Tienes»: a 375 px se cortaba en «…es GR…». */
-    ? (unaMas?'':'Tienes ')+piezas+(piezas===1?' pieza':' piezas')
+    /* …y también con «1 más: envío gratis» (2026-11-25), por lo mismo. */
+    ? (unaMas||unaEnvio?'':'Tienes ')+piezas+(piezas===1?' pieza':' piezas')
       +(unaMas?' · ¡1 más GRATIS!'
         :nGratis?' · '+nGratis+' GRATIS'
         :libre?' · envío gratis'
-        :(subtotal>0&&falta>0?' · '+cop(falta)+' para envío gratis':''))
+        :(unaEnvio?' · 1 más: envío gratis':''))
     /* Corto a propósito: al lado de «Elige tu primera pieza», «Tu selección
        está vacía» se cortaba a 375 px. */
     : 'Sin piezas aún';
@@ -2010,7 +1942,7 @@ function render(){
 
   const dbar=$('#dock-bar');
   dbar.classList.toggle('is-ok',libre);
-  dbar.firstElementChild.style.width=subtotal>0?Math.min(100,subtotal/LIBRE*100)+'%':'0';
+  dbar.firstElementChild.style.width=subtotal>0?Math.min(100,piezas/ENVIO_GRATIS_DESDE*100)+'%':'0';
 
   pintarSug();
   pintarCross(piezas);
@@ -2073,6 +2005,10 @@ function pintarSug(){
   caja.hidden=false;
   /* El «por qué» se escribe siempre, antes de la salida de abajo: puede
      cambiar (sumó un charm de otra categoría) sin que cambien las piezas. */
+  /* Con una sola pieza, el título dice lo que se gana con la segunda. */
+  const sugT=caja.querySelector('.sug-h b');
+  if(sugT) sugT.textContent=(sel.length+bases.length===ENVIO_GRATIS_DESDE-1)
+    ? 'Suma una más y el envío es gratis' : 'Te puede interesar';
   $('#sug-por').textContent = categorias.length
     ? '· parecidos a '+categorias.slice(0,2).join(' y ')
     : '· los favoritos de las clientas';
@@ -2446,14 +2382,40 @@ document.addEventListener('click',e=>{
 /* «Agregado · Ir a pagar»: hasta el 2026-11-20 tocar «Agregar» no daba más
    señal que un número en la barra de abajo. El botón lleva al pago por el
    mismo camino que «Comprar» (comprar()). */
+/* El envío, pegado al total del carrito (propietario, 2026-11-25). El renglón
+   «Envío» y su nota viven más abajo, en la parte que rueda: con una sola pieza
+   el total subía $15.000 y no se veía por qué. Aquí van las dos cuentas —piezas
+   y envío— y, si falta una pieza para el envío gratis, se dice. El bloque se
+   crea al vuelo, sin id, para que valga en todas las páginas sin regenerarlas. */
+let cajaEnvioTotal=null;
+function pintarEnvioEnTotal(subtotal,envio,libre,faltan){
+  const tb=document.querySelector('.sheet-tot .tot-big'); if(!tb) return;
+  if(!cajaEnvioTotal||!cajaEnvioTotal.isConnected){
+    cajaEnvioTotal=document.createElement('div'); cajaEnvioTotal.className='tot-env';
+    cajaEnvioTotal.innerHTML='<p class="tot-env-aviso"></p>'
+      +'<div class="tot-env-fila"><span>Piezas</span><span data-te="piezas"></span></div>'
+      +'<div class="tot-env-fila"><span>Envío</span><span data-te="envio"></span></div>';
+    tb.parentNode.insertBefore(cajaEnvioTotal,tb);
+  }
+  cajaEnvioTotal.hidden=subtotal<=0;
+  if(subtotal<=0) return;
+  const av=cajaEnvioTotal.querySelector('.tot-env-aviso');
+  av.hidden=libre;
+  if(!libre) av.innerHTML='Agrega <b>'+(faltan===1?'1 pieza':faltan+' piezas')+' más</b> y el envío te sale <b>GRATIS</b>';
+  cajaEnvioTotal.querySelector('[data-te="piezas"]').textContent=cop(subtotal);
+  const e=cajaEnvioTotal.querySelector('[data-te="envio"]');
+  e.textContent=libre?'Gratis':cop(envio); e.className=libre?'tot-env-ok':'';
+}
+
 function avisoAgregado(nota){
   /* Sin «Ir a pagar» (propietario, 2026-11-25: «¿no se siente el cliente
      acosado?»). El botón grande de la barra ya lo dice, y en Clarity el del
      aviso se tocó 2 veces en ~550 «Agregar». El aviso queda para cuando trae
-     una noticia: al completar un tramo de la promo, que ya tiene una pieza
-     gratis. */
+     una noticia: con la primera pieza, lo que gana con la segunda; y cuando
+     completa un tramo de la promo, que ya tiene una pieza gratis. */
   const n=sel.length+bases.length, tramo=PROMO.tramos.find(x=>x[0]===n);
-  if(!nota&&tramo) nota='ya tienes '+(tramo[1]===1?'1 pieza':tramo[1]+' piezas')+' GRATIS';
+  if(!nota&&n===ENVIO_GRATIS_DESDE-1) nota='con 1 más el envío es GRATIS';
+  else if(!nota&&tramo) nota='ya tienes '+(tramo[1]===1?'1 pieza':tramo[1]+' piezas')+' GRATIS';
   /* En una grilla, sin noticia no hace falta: el botón pasa a «Agregado», la
      tarjeta se marca y la barra sube la cuenta. En la ficha, las sugerencias
      y los kits no hay otra señal tan clara, y ahí se conserva. */
@@ -3179,6 +3141,20 @@ document.querySelectorAll('.rail-wrap').forEach(caja=>{
   estado();
 });
 
+/* «Desliza para ver más →» también desliza (2026-12-01). En Clarity lo tocaron
+   unas 100 veces en una semana y no hacía nada: es un texto, pero se lee como
+   botón. Mueve el carrusel de su bloque; al llegar al final, vuelve al inicio. */
+document.querySelectorAll('.rail-hint').forEach(h=>{
+  const caja=h.closest('.rail-wrap')||h.parentNode;
+  const rodable=()=>[...caja.querySelectorAll('*')].find(e=>e.scrollWidth>e.clientWidth+8&&/auto|scroll/.test(getComputedStyle(e).overflowX));
+  h.setAttribute('role','button'); h.tabIndex=0;
+  const ir=()=>{ const r=rodable(); if(!r) return;
+    const fin=r.scrollLeft>=r.scrollWidth-r.clientWidth-8;
+    r.scrollTo({left:fin?0:r.scrollLeft+Math.max(200,r.clientWidth*.8),behavior:'smooth'}); };
+  h.addEventListener('click',ir);
+  h.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); ir(); } });
+});
+
 /* Búsqueda de la cabecera.
  *
  * El buscador del catálogo solo recorre charms, y vive dentro de su sección:
@@ -3404,6 +3380,12 @@ document.getElementById('year').textContent=new Date().getFullYear();
    El fetch de inventario que viene abajo la depura contra lo que hay hoy. */
 recuperar();
 render();
+/* `?pedido=1`: llegar con el pedido abierto. Lo usa el resumen del pago, donde
+   tocar una pieza lleva aquí a cambiarla o quitarla (2026-12-01). */
+try{ if(new URLSearchParams(location.search).get('pedido')==='1'){
+  if(bases.length||sel.length) abrir(true);
+  const u=new URL(location.href); u.searchParams.delete('pedido');
+  history.replaceState(null,'',u.pathname+(u.search||'')+u.hash); } }catch(_){}
 
 /* Llegó con dijes sugeridos por un kit: se abre el catálogo completo —donde
    viven, no en los destacados—. Si todos comparten categoría (el caso normal:

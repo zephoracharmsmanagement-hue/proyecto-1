@@ -6,8 +6,8 @@
  * que demostrar es, antes que nada, lo que NO hace:
  *   - sin la clave correcta no responde nada, ni lee el pedido;
  *   - no lista pedidos ni entrega más de uno por llamada;
- *   - no entrega lo que la guía no necesita: correo, documento, dedicatoria,
- *     datos del pago ni precios;
+ *   - no entrega lo que la guía no necesita: documento, dedicatoria, datos
+ *     del pago ni precios (el correo sí va desde el 2026-11-30);
  *   - no entrega nada de un pedido que no esté en firme;
  *   - una contraentrega nunca sale marcada para comprarse sola.
  * Y después, que los números (valor declarado, tope, recaudo máximo) los pone
@@ -167,6 +167,8 @@ async function main() {
     comprobar(d.tipo === 'pagado', 'dice que es un pedido pagado', d.tipo);
     comprobar(d.destinatario.nombre === 'Valentina Ríos' && d.destinatario.celular === '3018990672',
       'trae nombre completo y celular', JSON.stringify(d.destinatario));
+    comprobar(d.destinatario.correo === CLIENTA.correo.toLowerCase() && Object.keys(d.destinatario).sort().join() === 'celular,correo,nombre',
+      'y el correo, en minúsculas; el destinatario no lleva nada más', Object.keys(d.destinatario).join(', '));
     comprobar(d.destino.direccion === CLIENTA.direccion && d.destino.detalles === CLIENTA.adicional
       && d.destino.barrio === 'Laureles' && d.destino.ciudad === 'Medellín' && d.destino.departamento === 'Antioquia',
       'trae la dirección tal como la escribió la clienta');
@@ -190,7 +192,7 @@ async function main() {
     comprobar(d.skydropx.orden_id === null && d.skydropx.guia_id === null, 'todavía sin orden ni guía de Skydropx');
 
     const prohibidos = {
-      'el correo': CLIENTA.correo, 'el documento': CLIENTA.documento, 'la dedicatoria': 'cariño secreto',
+      'el documento': CLIENTA.documento, 'la dedicatoria': 'cariño secreto',
       'la transacción de la pasarela': 'TX-WOMPI-SECRETA-991', 'el medio de pago': 'NEQUI',
       'lo cobrado': '240000', 'el precio de una pieza': '110000', 'la fecha de pago': '2026-11-07T15:02',
     };

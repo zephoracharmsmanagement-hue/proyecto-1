@@ -146,5 +146,12 @@
   "acuario": ["N6_acuario"],
   "cancer": ["N6_cancer"],
   "avion-globo-y-pasaporte": ["N6_avion-globo-y-pasaporte"],
-  "torre-eiffel-y-camara": ["N6_torre-eiffel-y-camara"]
+  "torre-eiffel-y-camara": ["N6_torre-eiffel-y-camara"],
+  "pulsera-spider-man": ["IMG_2958"],
+  "loki": ["IMG_2959"],
+  "viuda-negra": ["IMG_2960"],
+  "miles-morales": ["IMG_2962"],
+  "arana": ["IMG_2963"],
+  "casco-loki": ["IMG_2965"],
+  "doctor-doom": [{"clip": "IMG_2969", "y": 0.8}]
 }
