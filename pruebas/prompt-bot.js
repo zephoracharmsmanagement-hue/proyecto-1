@@ -165,6 +165,17 @@ function main() {
   if (reglas.empaque) permitidas.add(reglas.empaque);
   /* El kit de empaque (2026-11-30): su precio, el umbral y lo que queda con la rebaja. */
   if (reglas.kitEmpaque) { const k = reglas.kitEmpaque; [k.precio, k.desde, Math.round(k.precio * (100 - k.pct) / 100)].forEach(n => permitidas.add(n)); }
+  /* Los dos totales de ejemplo del bloque del kit («por ejemplo $…»): uno que
+     pasa del umbral y otro que no. Valen solo si salen de calcular() con piezas
+     reales —cinco charms Marvel; un brazalete Avengers con dos charms—, así que
+     al cambiar los precios (la oferta de turno) vuelven a salir en rojo y hay
+     que ponerlos al día en el prompt. */
+  if (reglas.kitEmpaque) {
+    const P = require(path.join(RAIZ, 'netlify', 'functions', '_precios.js'));
+    [{ charms: ['hulk', 'loki', 'arana', 'deadpool', 'wolverine'] },
+      { bases: [{ id: 'pulsera-avengers', talla: '18' }], charms: ['hulk', 'loki'] }]
+      .forEach(c => permitidas.add(P.calcular(P.leerPedido(c)).subtotal));
+  }
   /* El mínimo de Sistecrédito («compras desde $50.000», de vuelta el
      2026-11-27): sale de _sistecredito.mjs, que es quien lo exige. */
   const minSiste = /SISTECREDITO_MINIMO\) \|\| (\d+)/.exec(
