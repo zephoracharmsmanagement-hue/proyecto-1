@@ -36,6 +36,15 @@ sumo un kit por joya; 10 unidades de cada uno; fotos en fondo blanco (`assets/ki
   `pintarEmpaque()` dentro de la hoja del carrito (no está en el HTML: ninguna
   página generada cambió). Solo se ofrece con disponibilidad real y unidades.
   checkout.html lo pinta en el resumen y lo manda a crear-pago.
+- **Dónde más se ofrece (maquetas aprobadas por el propietario el 30-nov):**
+  en el pago, una casilla plegada como la de la dedicatoria (`#extra-kit`,
+  `pintarKit()` en checkout.html; él pidió que no ocupara espacio a quien no le
+  interesa); en cada ficha, una franja bajo los botones (`pintarKitFicha()`);
+  y en preguntas frecuentes y envíos, que aclaran que la caja de siempre sigue
+  yendo sin costo. OJO: `gen_paginas.py` está atrasado frente a las páginas
+  legales (les falta, p. ej., el script de Clarity): los textos del kit se
+  pusieron en el generador Y a mano en las dos páginas; no regenerarlas sin
+  ponerlo al día. Sus precios escritos los vigila `pruebas/kit-empaque.js`.
 - **Lo que NO hace (a propósito, por ahora):** el kit no viaja en los enlaces
   `?p=` (bot, rescate) ni se reanuda con un pago caído (`reanudar` lo salta); no
   tiene página propia ni sale en la portada; la hoja de inventario no tiene aún

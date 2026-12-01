@@ -262,6 +262,17 @@ button{font-family:inherit}
 .extra-t input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--pagar);flex:0 0 auto;cursor:pointer}
 .extra-t b{display:block;font-weight:400;font-size:14.5px;color:var(--ink)}
 .extra-t small{display:block;font-size:12.5px;color:var(--gris);margin-top:2px}
+.kit-ops{display:grid;gap:8px;margin-left:31px}
+.kit-op{display:flex;gap:11px;align-items:center;cursor:pointer}
+.kit-op input{width:20px;height:20px;accent-color:var(--pagar);flex:0 0 auto;cursor:pointer}
+.kit-op img{width:54px;height:54px;object-fit:contain;border:1px solid var(--line);border-radius:6px;background:#fff;flex:0 0 auto}
+.kit-op b{display:block;font-weight:400;font-size:14.5px;color:var(--ink)}
+.kit-op small{display:block;font-size:12.5px;color:var(--gris);margin-top:1px}
+.kit-op .kit-p{display:block;font-size:14px;margin-top:2px;color:var(--ink)}
+.kit-op .kit-p s{opacity:.6}
+.kit-op .kit-p em{font-style:normal;font-size:11px;font-weight:700;background:#5b3a63;color:#fff;border-radius:99px;padding:2px 7px;white-space:nowrap}
+.kit-nota{margin:0;font-size:12.5px;line-height:1.45;color:var(--gris)}
+.kit-nota--ok{color:#1F7A5C;font-weight:600}
 /* La forma de pago que ya se eligió en el carrito, en una línea. */
 .pago-elegido{display:flex;align-items:center;gap:12px;border:1px solid var(--pagar);border-radius:3px;
   padding:13px 14px;margin:6px 0 14px;background:#fff}
@@ -544,6 +555,15 @@ button{font-family:inherit}
                 <label for="dedicatoria" class="sr">Dedicatoria</label>
                 <textarea id="dedicatoria" name="dedicatoria" maxlength="200" placeholder="«Para Ana, por todo lo que aguantaste este año.»"></textarea>
               </div>
+            </div>
+            <!-- Kit de empaque (2026-11-30): plegado como las otras casillas, para
+                 que solo ocupe espacio a quien le interesa (pedido del
+                 propietario). Lo llena y lo muestra pintarKit(); sin kits
+                 disponibles se queda oculto. -->
+            <div class="extra" id="extra-kit" hidden>
+              <label class="extra-t"><input type="checkbox" id="con-kit" aria-controls="campo-kit" aria-expanded="false">
+                <span><b>Agregar kit de empaque para regalo</b><small id="kit-sub"></small></span></label>
+              <div class="kit-ops" id="campo-kit" hidden></div>
             </div>
             <div class="extra">
               <label class="extra-t"><input type="checkbox" id="con-notas" aria-controls="campo-notas" aria-expanded="false">
@@ -931,6 +951,71 @@ function lineas(c){
 
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 
+/* ——— Kit de empaque: la casilla del formulario ———
+   Plegada, como la dedicatoria. Cerrada es un renglón con el precio que le
+   toca a ESTE carrito; abierta, los kits que le sirven —el de charm si lleva
+   charms, el de brazalete si lleva brazalete, y los que ya traiga del
+   carrito—, cada uno con su casilla. Cuántos hay lo dice /disponibilidad
+   (KIT_DISP); sin ese dato, o sin unidades, no se ofrece. */
+let KIT_DISP=null;
+const KIT_QUE={'empaque-brazalete':'Bolsa, caja, tarjeta y papel de seda','empaque-charm':'Bolsa, cajita, tarjeta y papel de seda'};
+function pintarKit(){
+  const caja=$('#extra-kit'), K=CAT&&CAT.reglas.kitEmpaque;
+  if(!caja||!K||!carrito) return;
+  const emp=empaquesDe(carrito), n=id=>emp.filter(x=>x===id).length;
+  const hay=id=>(KIT_DISP&&typeof KIT_DISP[id]==='number')?KIT_DISP[id]:0;
+  const sirve=id=>id==='empaque-brazalete'?basesDe(carrito).length>0:carrito.charms.length>0;
+  const ops=K.items.filter(x=>n(x.id)>0||(hay(x.id)>0&&sirve(x.id)));
+  caja.hidden=!ops.length;
+  if(!ops.length) return;
+  const t=calcular(carrito), reb=t.subtotal>=K.desde, unidad=reb?Math.round(K.precio*(100-K.pct)/100):K.precio;
+  const con=$('#con-kit');
+  if(emp.length&&!con.checked){ con.checked=true; }
+  con.setAttribute('aria-expanded',con.checked?'true':'false');
+  $('#kit-sub').textContent='Bolsa, caja, tarjeta y papel de seda · '+cop(unidad)+(reb?' (−'+K.pct+' %)':'');
+  const campo=$('#campo-kit');
+  campo.hidden=!con.checked;
+  const lleno=emp.length>=nPiezasDe(carrito);
+  campo.innerHTML=ops.map(x=>{
+    const puestos=n(x.id);
+    return '<label class="kit-op"><input type="checkbox" data-kit="'+x.id+'"'+(puestos?' checked':'')+(!puestos&&(lleno||hay(x.id)<=0)?' disabled':'')+'>'
+      +'<img src="assets/kit-'+x.id+'.webp?v=20261130b" alt="" width="54" height="54" loading="lazy">'
+      +'<span><b>'+esc(x.n.replace('Kit de empaque ','Kit '))+(puestos>1?' ×'+puestos:'')+'</b><small>'+KIT_QUE[x.id]+'</small>'
+      +'<span class="kit-p">'+(reb?'<s>'+cop(K.precio)+'</s> <b style="display:inline;font-weight:600">'+cop(unidad)+'</b> <em>−'+K.pct+'&nbsp;%</em>':cop(K.precio))+'</span></span></label>';
+  }).join('')
+    +(reb?'<p class="kit-nota kit-nota--ok">Tu compra pasa de '+cop(K.desde)+': cada kit te queda en '+cop(unidad)+'.</p>'
+         :'<p class="kit-nota">Te faltan <b>'+cop(K.desde-t.subtotal)+'</b> en joyas para llevarlo en <b>'+cop(Math.round(K.precio*(100-K.pct)/100))+'</b>.</p>');
+}
+function iniciarKit(){
+  const con=$('#con-kit'), campo=$('#campo-kit');
+  if(!con) return;
+  const aplicar=()=>{ guardarCarrito(); pintarResumen(); };
+  con.addEventListener('change',()=>{
+    /* Desmarcar la casilla es «sin kit»: se quitan todos. Marcarla solo abre;
+       si hay un único kit posible, se agrega de una vez. */
+    if(!con.checked){ carrito.empaques=[]; }
+    else{
+      const K=CAT.reglas.kitEmpaque, hay=id=>(KIT_DISP&&KIT_DISP[id]>0);
+      const ops=K.items.filter(x=>hay(x.id)&&(x.id==='empaque-brazalete'?basesDe(carrito).length>0:carrito.charms.length>0));
+      if(ops.length===1&&!empaquesDe(carrito).length) carrito.empaques=[ops[0].id];
+    }
+    aplicar();
+  });
+  campo.addEventListener('change',e=>{
+    const c=e.target.closest('[data-kit]'); if(!c) return;
+    const id=c.dataset.kit, emp=empaquesDe(carrito).filter(x=>x!==id);
+    if(c.checked&&emp.length<nPiezasDe(carrito)) emp.push(id);
+    carrito.empaques=emp;
+    aplicar();
+  });
+  /* Cuántos kits hay. `ids` deja la respuesta en lo mínimo: `empaques` viene siempre. */
+  fetch('/.netlify/functions/disponibilidad?ids=empaque-charm',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{
+    if(!d||d.fuente!=='conteo-menos-apartado') return;
+    KIT_DISP={}; (d.empaques||[]).forEach(x=>{ if(x&&x.id) KIT_DISP[x.id]=x.disponible; });
+    pintarKit();
+  }).catch(()=>{});
+}
+
 function pintarResumen(){
   const c=carrito, t=calcular(c);
   $('#res-total').textContent=cop(t.total);
@@ -983,6 +1068,7 @@ function pintarResumen(){
   if(DESC_SUSC>0&&nP<DESC_MIN) h+='<p class="susc-ck">🎁 Agrega '+(DESC_MIN-nP)+' pieza más y se descuentan '+cop(DESC_SUSC)+' por estar suscrita.</p>';
   else if(!DESC_CORREO&&suscrita) h+='<p class="susc-ck">🎁 Escribe el correo con el que te suscribiste y se descuentan $15.000 de tu primera compra.</p>';
   $('#res-totales').innerHTML=h;
+  pintarKit();
   pintarDescuento(c,t);
 
   /* Cuánto falta para el envío gratis.
@@ -1734,6 +1820,7 @@ Promise.all([
   addEventListener('scroll',()=>{ $('#res').classList.toggle('is-compacto',scrollY>140); },{passive:true});
   plegable('#con-dedicatoria','#campo-dedicatoria');
   plegable('#con-notas','#campo-notas');
+  iniciarKit();
   /* «Cambiar» abre las dos formas de pago; elegir una la deja puesta y las
      vuelve a plegar. */
   $('#cambiar-pago').addEventListener('click',()=>{

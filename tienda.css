@@ -2297,3 +2297,17 @@ button.vit-avisa{font:inherit;cursor:pointer}
 .emp-chip--ok{opacity:1;color:#1F7A5C}
 .emp-tope{margin:2px 0 6px;font-size:12px;color:var(--gris-suave)}
 .srow--emp .srow-p s{font-size:12px;opacity:.6}
+
+/* La franja del kit de empaque en la ficha de un producto (pintarKitFicha). */
+.pp-kit{display:flex;gap:11px;align-items:center;margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:#fff}
+.pp-kit[hidden]{display:none}
+.pp-kit img{width:54px;height:54px;object-fit:contain;flex:none}
+.pp-kit-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.pp-kit-t b{font-size:14px;font-weight:600;line-height:1.25}
+.pp-kit-t span{font-size:12.5px;color:var(--gris-suave)}
+.pp-kit-t span strong{color:var(--ink,#2A1F2E);font-weight:600}
+.pp-kit-t span s{opacity:.6}
+.pp-kit-t small{font-size:12px;color:#1F7A5C}
+.pp-kit-add{flex:none;min-height:44px;padding:0 14px;border:1.5px solid #a34c68;border-radius:99px;background:#fff;color:#a34c68;
+  font:600 13px/1 Jost,sans-serif;cursor:pointer}
+.pp-kit-add:hover{background:#a34c68;color:#fff}

@@ -222,6 +222,103 @@ const REB = Math.round(K.precio * (100 - K.pct) / 100);
     await p.context().close();
   }
 
+  console.log('\n4 · La casilla del pago, la franja de la ficha y las preguntas frecuentes');
+  const BZ = Object.keys(INV).find(k => INV[k].tallas && CAT.precios[k]);
+  const TZ = Object.keys(INV[BZ].tallas)[0];
+  for (const vp of [{ width: 390, height: 844 }, { width: 1366, height: 900 }]) {
+    const en = vp.width < 700 ? 'celular' : 'computador';
+    const abrirPago = async (kits, carrito) => {
+      const p = await pagina(vp, kits, 'terminos.html');
+      await p.evaluate(c => localStorage.setItem('zephora.carrito.v1', JSON.stringify(Object.assign({ v: 1, base: null, bases: [], empaques: [], pago: 'anticipado', cuando: Date.now() }, c))), carrito);
+      await p.goto(BASE + '/checkout.html', { waitUntil: 'networkidle' }); await p.waitForTimeout(500);
+      return p;
+    };
+    const ver = p => p.evaluate(() => ({ oculta: document.getElementById('extra-kit').hidden, marcada: document.getElementById('con-kit').checked,
+      abierta: !document.getElementById('campo-kit').hidden, sub: document.getElementById('kit-sub').textContent,
+      ops: [...document.querySelectorAll('#campo-kit [data-kit]')].map(c => c.dataset.kit + (c.checked ? '✓' : '') + (c.disabled ? '✗' : '')),
+      texto: document.getElementById('campo-kit').textContent.replace(/\s+/g, ' '), total: document.getElementById('res-total').textContent,
+      guardado: (JSON.parse(localStorage.getItem('zephora.carrito.v1') || '{}').empaques || []).join(),
+      alto: document.getElementById('extra-kit').getBoundingClientRect().height, altoDed: document.getElementById('con-dedicatoria').closest('.extra').getBoundingClientRect().height,
+      desborde: document.documentElement.scrollWidth - innerWidth }));
+
+    let p = await abrirPago(10, { charms: [A, B] });
+    let v = await ver(p);
+    const base = num(v.total);
+    ok(!v.oculta && !v.marcada && !v.abierta && /\$30\.000$/.test(v.sub) && v.alto <= v.altoDed + 30,
+      `${en}: en el pago el kit es una casilla cerrada, del tamaño de la de la dedicatoria, con su precio`, `${v.sub} · ${Math.round(v.alto)} px`);
+    await p.check('#con-kit'); await p.waitForTimeout(200);
+    v = await ver(p);
+    ok(v.abierta && v.ops.join() === KC + '✓' && num(v.total) === base + K.precio && v.guardado === KC && /Te faltan/.test(v.texto),
+      `${en}: marcarla la abre y, con un solo kit posible (solo charms), lo agrega: +$30.000`, `${v.ops.join()} · ${v.total}`);
+    await p.uncheck('#con-kit'); await p.waitForTimeout(200);
+    v = await ver(p);
+    ok(!v.abierta && num(v.total) === base && v.guardado === '', `${en}: desmarcarla lo quita y el total vuelve`, v.total);
+    ok(v.desborde <= 0, `${en}: sin desborde`, String(v.desborde));
+    await p.context().close();
+
+    p = await abrirPago(10, { charms: [A, B, C, D, E], bases: [{ id: BZ, talla: TZ }], base: { id: BZ, talla: TZ } });
+    v = await ver(p);
+    ok(/\$15\.000 \(−50 %\)$/.test(v.sub), `${en}: sobre el umbral la casilla ya dice $15.000`, v.sub);
+    await p.check('#con-kit'); await p.waitForTimeout(200);
+    v = await ver(p);
+    const b2 = num(v.total);
+    ok(v.abierta && v.ops.length === 2 && v.ops.every(o => !/✓/.test(o)) && v.guardado === '' && /cada kit te queda en \$15\.000/.test(v.texto),
+      `${en}: con brazalete y charms ofrece los dos kits y no agrega ninguno por su cuenta`, v.ops.join());
+    await p.check('[data-kit="' + KB + '"]'); await p.waitForTimeout(200);
+    v = await ver(p);
+    ok(num(v.total) === b2 + REB && v.guardado === KB, `${en}: elegir el de brazalete suma $15.000`, v.total);
+    await p.context().close();
+
+    p = await abrirPago(10, { charms: [A, B], empaques: [KC] });
+    v = await ver(p);
+    ok(v.marcada && v.abierta && v.ops.includes(KC + '✓'), `${en}: si el kit viene del carrito, la casilla llega marcada y abierta`);
+    await p.context().close();
+    p = await abrirPago(0, { charms: [A, B] });
+    ok((await ver(p)).oculta, `${en}: sin kits disponibles la casilla no aparece`);
+    await p.context().close();
+
+    /* La franja de la ficha. */
+    const f = await pagina(vp, 10, 'producto-' + A + '.html');
+    await f.waitForFunction(() => document.body.classList.contains('con-disponibilidad'), null, { timeout: 8000 }).catch(() => {});
+    await f.waitForTimeout(300);
+    let k = await f.evaluate(() => { const c = document.getElementById('pp-kit'); return { hay: !!c && !c.hidden, texto: c ? c.textContent.replace(/\s+/g, ' ') : '', desborde: document.documentElement.scrollWidth - innerWidth }; });
+    ok(k.hay && /kit de empaque/.test(k.texto) && k.texto.includes('$30.000') && /desde \$300\.000/.test(k.texto) && k.desborde <= 0,
+      `${en}: la ficha de un charm ofrece el kit de charm bajo los botones`, k.texto.slice(0, 110));
+    await f.evaluate(() => document.querySelector('[data-kit-ficha]').click()); await f.waitForTimeout(400);
+    const g = await f.evaluate(() => JSON.parse(localStorage.getItem('zephora.carrito.v1') || '{}'));
+    k = await f.evaluate(() => document.getElementById('pp-kit').textContent);
+    ok((g.charms || []).join() === A && (g.empaques || []).join() === KC && /En tu pedido/.test(k),
+      `${en}: «Agregar» con el carrito vacío mete la pieza y su kit`, JSON.stringify([g.charms, g.empaques]));
+    await f.context().close();
+    const f0 = await pagina(vp, 0, 'producto-' + A + '.html');
+    await f0.waitForFunction(() => document.body.classList.contains('con-disponibilidad'), null, { timeout: 8000 }).catch(() => {});
+    await f0.waitForTimeout(300);
+    ok(await f0.evaluate(() => { const c = document.getElementById('pp-kit'); return !c || c.hidden; }), `${en}: sin kits disponibles la ficha no ofrece nada`);
+    await f0.context().close();
+    const fb = await pagina(vp, 10, 'producto-' + BZ + '.html');
+    await fb.waitForFunction(() => document.body.classList.contains('con-disponibilidad'), null, { timeout: 8000 }).catch(() => {});
+    await fb.waitForTimeout(300);
+    ok(await fb.evaluate(() => { const c = document.getElementById('pp-kit'); return !!c && !c.hidden && /Bolsa, caja,/.test(c.textContent); }),
+      `${en}: la ficha de un brazalete ofrece el kit de brazalete`);
+    await fb.context().close();
+  }
+  {
+    const fs = require('fs');
+    const faq = fs.readFileSync(path.join(RAIZ, 'preguntas-frecuentes.html'), 'utf8');
+    const env = fs.readFileSync(path.join(RAIZ, 'envios-y-devoluciones.html'), 'utf8');
+    const gen = fs.readFileSync(path.join(RAIZ, 'herramientas', 'gen_paginas.py'), 'utf8');
+    const ld = JSON.parse(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/.exec(faq)[1]);
+    ok(/¿Qué trae el kit de empaque y cuánto cuesta\?<\/summary>/.test(faq) && /sin costo: todos los pedidos llegan en su <b>caja<\/b>/.test(faq)
+      && ld.mainEntity.some(q => /kit de empaque y cuánto/.test(q.name)),
+      'preguntas frecuentes explica el kit y mantiene que la caja de siempre va sin costo (también en los datos estructurados)');
+    ok(/kit de empaque/.test(env) && /¿Qué trae el kit de empaque/.test(gen) && /kit de empaque/.test(gen.slice(gen.indexOf('1. Cobertura'))),
+      'la página de envíos lo menciona, y el generador de estas páginas trae los mismos textos');
+    /* Los números de esos textos son los de la regla: si cambia el precio, esto avisa. */
+    const cop = n => '$' + n.toLocaleString('es-CO').replace(/,/g, '.');
+    ok([faq, env].every(x => x.includes(cop(K.precio)) && x.includes(cop(K.desde)) && x.includes(cop(REB))),
+      'los precios escritos en esas páginas son los de la regla', [K.precio, K.desde, REB].map(cop).join(' · '));
+  }
+
   ok(!errores.length, 'consola limpia', errores.slice(0, 3).join(' | '));
   await b.close();
   console.log(fallos ? `\nKit de empaque: ${fallos} en rojo` : '\nKit de empaque en verde ✓');

@@ -513,8 +513,43 @@ const empPuestos=id=>emp.filter(x=>x===id).length;
 /* El bloque «Llévalo en su empaque» de la hoja. Se crea aquí —no está en el
    HTML— para que ninguna de las ~180 páginas generadas tenga que cambiar. */
 let empUlt={piezas:0,subtotal:0};
+/* Kit pedido desde la ficha de un brazalete sin talla elegida: entra al
+   carrito en cuanto entre la pieza (ver render). */
+let empPend=null;
+/* La franja «¿Es para regalo?» de la ficha de un producto, debajo de los
+   botones de compra. Ofrece el kit que le sirve a esa pieza —el de brazalete
+   o el de charm— y solo si hay unidades. También se crea aquí, no en el HTML. */
+function pintarKitFicha(){
+  const pp=document.body.dataset.producto; if(!pp) return;
+  const cta=document.querySelector('#pp-compra .pp-cta'); if(!cta) return;
+  const id=PU[pp]?'empaque-brazalete':(CH[pp]&&!/^anillo-/.test(pp)?'empaque-charm':null);
+  let caja=document.getElementById('pp-kit');
+  if(!id||!(empHay(id)>0||empPuestos(id)>0)||agotado(pp)){ if(caja) caja.hidden=true; return; }
+  if(!caja){
+    caja=document.createElement('div'); caja.id='pp-kit'; caja.className='pp-kit';
+    cta.parentNode.insertBefore(caja,cta.nextSibling);
+    caja.addEventListener('click',e=>{
+      if(!e.target.closest('[data-kit-ficha]')) return;
+      if(emp.length<bases.length+sel.length){ emp.push(id); tocado=true; render(); abrir(true); return; }
+      /* Sin joyas a las que acompañar: primero entra esta pieza. Un charm se
+         agrega de una vez; un brazalete necesita su talla. */
+      empPend=id;
+      if(CH[pp]){ const b=cta.querySelector('[data-add]'); if(b) b.click(); empPend=null; }
+      else pedirTalla(pp);
+    });
+  }
+  caja.hidden=false;
+  const u=empPrecio(empUlt.subtotal), reb=u<EMPAQUE.precio;
+  caja.innerHTML='<img src="'+empFoto(id)+'" alt="" width="54" height="54" loading="lazy" decoding="async">'
+    +'<div class="pp-kit-t"><b>¿Es para regalo? Agrégale el kit de empaque</b>'
+    +'<span>'+EMP_QUE[id]+' · '+(reb?'<s>'+cop(EMPAQUE.precio)+'</s> ':'')+'<strong>'+cop(u)+'</strong></span>'
+    +(reb?'':'<small>A mitad de precio en compras desde '+cop(EMPAQUE.desde)+'</small>')+'</div>'
+    +(empPuestos(id)>0?'<span class="emp-chip emp-chip--ok">✓ En tu pedido</span>'
+      :'<button type="button" class="pp-kit-add" data-kit-ficha aria-label="Agregar '+escHTML(EMP_N[id])+'">Agregar</button>');
+}
 function pintarEmpaque(piezas,subtotal){
   empUlt={piezas:piezas,subtotal:subtotal};
+  pintarKitFicha();
   const extras=document.querySelector('#sheet .sheet-extras'); if(!extras) return;
   let caja=document.getElementById('emp-of');
   const hayAlguno=EMPAQUE.items.some(x=>empHay(x.id)>0||empPuestos(x.id)>0);
@@ -1781,6 +1816,8 @@ function render(){
       if(g) body.appendChild(fila(id,CH[id].n+(g>1?' ×'+g:''),(/^anillo-/.test(id)?'Anillo · Plata 925':'Charm · Plata 925'),CH[id].p*g,quitar,true));
     });
   }
+  /* El kit que se pidió desde la ficha antes de tener la pieza en el carrito. */
+  if(empPend&&emp.length<bases.length+sel.length&&empHay(empPend)>empPuestos(empPend)){ emp.push(empPend); empPend=null; }
   /* A lo sumo un kit de empaque por joya: al quitar piezas, sobran kits. */
   if(emp.length>bases.length+sel.length) emp.length=bases.length+sel.length;
 
