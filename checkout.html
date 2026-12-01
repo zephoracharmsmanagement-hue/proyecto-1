@@ -1008,8 +1008,8 @@ function iniciarKit(){
     carrito.empaques=emp;
     aplicar();
   });
-  /* Cuántos kits hay. `ids` deja la respuesta en lo mínimo: `empaques` viene siempre. */
-  fetch('/.netlify/functions/disponibilidad?ids=empaque-charm',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{
+  /* Cuántos kits hay: la misma consulta que hace la tienda (`empaques` viene siempre). */
+  fetch('/.netlify/functions/disponibilidad',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(d=>{
     if(!d||d.fuente!=='conteo-menos-apartado') return;
     KIT_DISP={}; (d.empaques||[]).forEach(x=>{ if(x&&x.id) KIT_DISP[x.id]=x.disponible; });
     pintarKit();
