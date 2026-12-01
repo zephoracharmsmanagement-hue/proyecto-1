@@ -182,8 +182,8 @@ const solo = calcular({base: null, charms: charms.slice(0, 1), pago: 'anticipado
 const sola = calcular({base, charms: [], pago: 'anticipado'});
 const dos = con(2), tres = con(3);
 console.log(JSON.stringify({
-  charmSolo: cop(solo.total),
-  pulseraSola: cop(sola.total),
+  charmSolo: cop(solo.subtotal),
+  pulseraSola: cop(sola.subtotal),   // la pieza, sin el envío: una sola pieza lo paga aparte
   dos: cop(dos.total),
   tres: cop(tres.total),
   ahorroTres: cop(tres.descuento),
@@ -201,7 +201,7 @@ console.log(JSON.stringify({
     # La nota de envío bajo el combo. Desde el 2026-11-20 la contraentrega no
     # paga envío con 2 piezas o más, así que el combo cuesta lo mismo de las dos
     # formas; si la regla cambia y vuelve a costar distinto, se dice cuánto.
-    p['contraentrega'] = ('Precios con envío gratis, pagando en línea o contraentrega.'
+    p['contraentrega'] = ('Desde 2 piezas, envío gratis pagando en línea o contraentrega. Una sola pieza paga el envío aparte.'
                           if p['contraentrega'] == p['tres'] else
                           'Precios con pago anticipado y envío gratis. Contraentrega: %s '
                           '(el envío lo cobra la transportadora al recaudar).' % p['contraentrega'])
@@ -543,12 +543,12 @@ console.log(JSON.stringify(pasos));
     return json.loads(r.stdout)
 
 
-def vitrina(primeras, titulo='Relacionados', sin='', brazaletes=True, solo=False):
+def vitrina(primeras, titulo='Relacionados', sin='', brazaletes=True, solo=False, orden=None):
     """El hueco del carrusel con pestañas que llena tienda.js (ver «Vitrina»
     allí). Aquí solo van las piezas de la primera pestaña, en orden; las demás
     salen en vivo de assets/catalogo.json, así que ni un nombre ni un precio se
     copia en el HTML."""
-    return ('<div class="vit" data-vit="%s" data-vit-t="%s"%s%s%s>'
+    return ('<div class="vit" data-vit="%s" data-vit-t="%s"%s%s%s%s>'
             '<div class="vit-tabs" role="tablist" aria-label="Elige una colección"></div>'
             '<div class="vit-rail" role="list"></div>'
             '<p class="vit-desliza">Toca una colección y desliza para ver más</p></div>'
@@ -556,7 +556,9 @@ def vitrina(primeras, titulo='Relacionados', sin='', brazaletes=True, solo=False
                '' if brazaletes else ' data-vit-b="0"',
                # Solo la primera pestaña: en una página de campaña no se ofrecen
                # otras colecciones (tienda.js, data-vit-solo).
-               ' data-vit-solo="1"' if solo else ''))
+               ' data-vit-solo="1"' if solo else '',
+               # Las pestañas que van primero, en ese orden (kits.json, pagina.vitrina).
+               ' data-vit-orden="%s"' % ','.join(orden) if orden else ''))
 
 
 TARJETA_KIT = '''    <article class="kit" id="kit-{id}">
@@ -690,6 +692,18 @@ PAGINA_KITS = '''<!DOCTYPE html>
 '''
 
 
+def marca_sin_gratis(cat):
+    """Lo que dice un escalón del kit que todavía no gana pieza gratis. Con una
+    oferta de temporada el precio ya viene rebajado, y «precio de lista» lo
+    contradecía (2026-12-01); sin oferta, sigue siendo el precio de lista."""
+    o = cat['reglas'].get('oferta')
+    if not o:
+        return 'precio de lista'
+    if o.get('charms') == o.get('brazaletes'):
+        return 'con el −%d&nbsp;%% de %s' % (o['charms'], o['nombre'])
+    return 'con el descuento de %s' % o['nombre']
+
+
 def generar_kits(html, escribir):
     cat = json.loads((RAIZ / 'assets' / 'catalogo.json').read_text(encoding='utf-8'))
     kits = json.loads(KITS_JSON.read_text(encoding='utf-8'))['kits']
@@ -725,7 +739,7 @@ def generar_kits(html, escribir):
                 total=p['totalTexto'],
                 lista=p['listaTexto'] if p['dto'] > 0 else '',
                 marca=('%d piezas: %s · ahorras %s' % (pz, 'una GRATIS' if gratis == 1 else '%d GRATIS' % gratis, p['ahorro']))
-                      if gratis else 'precio de lista',
+                      if gratis else marca_sin_gratis(cat),
             ))
 
         tercero = pasos[2]
@@ -869,12 +883,13 @@ def generar_paginas_kit(html, escribir):
                 piezas=','.join(p['piezas']), n=p['n'], s='s' if p['n'] > 1 else '',
                 total=p['totalTexto'], lista=p['listaTexto'] if p['dto'] > 0 else '',
                 marca=('%d piezas: %s · ahorras %s' % (n_pz, 'una GRATIS' if g == 1 else '%d GRATIS' % g, p['ahorro']))
-                      if g else 'precio de lista'))
+                      if g else marca_sin_gratis(cat)))
         tarjeta = TARJETA_KIT.format(
             id=k['id'], eyebrow=k['eyebrow'], nombre=k['nombre'], lema=k['lema'], entrada=k['entrada'],
             fotos=miniaturas, ahorro_cuatro=pasos[2]['ahorro'], pasos='\n'.join(filas),
             base=k['base'], base_nombre=nombres[k['base']].replace('Pulsera ', ''),
-            vitrina=vitrina([k['base']] + k['charms'], 'De esta colección', solo=campana))
+            vitrina=vitrina([k['base']] + k['charms'], 'De esta colección', solo=campana,
+                            orden=(k.get('pagina') or {}).get('vitrina')))
         # En su propia página, el enlace «ver la página de este kit» sobra.
         tarjeta = tarjeta.replace('        <a class="kit-ir" href="kit-%s.html">Ver la página de este kit →</a>\n' % k['id'], '')
 

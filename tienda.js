@@ -571,6 +571,13 @@ function pestanasDe(v){
   /* data-vit-solo: solo la primera pestaña. Lo usan las páginas de campaña
      (2026-11-20): quien llegó por un kit de Marvel no ve pestañas de Disney,
      Zodiaco… que la sacan del tema. */
+  /* data-vit-orden="Iniciales,Zodiaco": esas pestañas van primero, en ese
+     orden, y la primera sale abierta. Lo usa el kit de inicial y signo
+     (2026-12-01): lo que la clienta viene a hacer ahí es cambiar la letra y el
+     signo por los suyos. */
+  const orden=(v.dataset.vitOrden||'').split(',').filter(Boolean);
+  if(orden.length){ const pos=n=>{ const i=orden.indexOf(n); return i<0?99:i; };
+    listas.sort((a,b)=>pos(a[0])-pos(b[0])); }
   return v.dataset.vitSolo==='1'?listas.slice(0,1):listas;
 }
 function itemVit(id){
