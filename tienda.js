@@ -351,8 +351,9 @@ const FOTOS = {
  * assets/vid-<id>.webp. Los arma herramientas/videos_joyas.py desde
  * herramientas/videos_joyas.json; pruebas/regresion.js comprueba que esta
  * lista y ese archivo digan lo mismo y que cada portada exista. */
+/* 2026-12-01: la primera línea son las siete piezas del pedido Marvel de diciembre. El
+   comentario va fuera de la lista: pruebas/regresion.js la lee tal cual. */
 const VIDEOS = new Set((
-  /* 2026-12-01: las siete piezas del pedido Marvel de diciembre. */
   'doctor-doom loki casco-loki viuda-negra miles-morales arana pulsera-spider-man '
   +'iron-man capitan-america wolverine buzz-lightyear atrapasuenos-azul sol-y-luna-con-cristales '
   +'mjolnir-martillo-de-thor ariel angel-guardian flor-azul-con-cristales dalmata spider-man '
