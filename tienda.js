@@ -352,7 +352,9 @@ const FOTOS = {
  * herramientas/videos_joyas.json; pruebas/regresion.js comprueba que esta
  * lista y ese archivo digan lo mismo y que cada portada exista. */
 const VIDEOS = new Set((
-  'iron-man capitan-america wolverine buzz-lightyear atrapasuenos-azul sol-y-luna-con-cristales '
+  /* 2026-12-01: las siete piezas del pedido Marvel de diciembre. */
+  'doctor-doom loki casco-loki viuda-negra miles-morales arana pulsera-spider-man '
+  +'iron-man capitan-america wolverine buzz-lightyear atrapasuenos-azul sol-y-luna-con-cristales '
   +'mjolnir-martillo-de-thor ariel angel-guardian flor-azul-con-cristales dalmata spider-man '
   +'osito-con-rosa-y-corazon mickey-mouse charm-psicologia blancanieves cenicienta jasmine princesa-bella '
   +'letra-a letra-b letra-c letra-d letra-e letra-f letra-g letra-h letra-i letra-j letra-k letra-l letra-m '
