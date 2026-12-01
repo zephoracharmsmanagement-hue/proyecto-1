@@ -81,12 +81,39 @@ function piezasGratis(pedido, ahora) {
   return orden.slice(0, cuantasGratis(piezas.length)).map(([x]) => x);
 }
 
+/* Kit de empaque (2026-11-30, pedido del propietario): bolsa, caja y sobre, uno
+   para brazalete y otro para charm, al mismo precio. `reglas.kitEmpaque` =
+   {precio, desde, pct, items:[{id, n}]} sale de EMPAQUE en tienda.js.
+
+   · NO es una pieza: no cuenta para «paga 3, lleva 1» (sería siempre lo más
+     barato y saldría gratis), ni para el envío gratis de la contraentrega, ni
+     para el descuento de suscriptora, ni entra en la oferta de temporada.
+   · Cuando las joyas —ya con la promo, sin el kit y sin el envío— llegan a
+     `desde`, cada kit baja `pct` %.
+   · A lo sumo un kit por joya: nadie compra solo cajas, ni diez a mitad de
+     precio con un charm.
+   El pedido los lleva en `empaques`, una lista de ids (dos iguales, dos veces).
+   No se llama `empaque`: ese campo fue el Empaque Premium, retirado el
+   2026-09-13, y los carritos guardados aún pueden traerlo. */
+const EMPAQUE = reglas.kitEmpaque || null;
+const EMPAQUES = new Map(((EMPAQUE && EMPAQUE.items) || []).map(x => [x.id, x.n]));
+const empaquesDe = pedido => (pedido && Array.isArray(pedido.empaques) ? pedido.empaques : []);
+/* Lo que cuesta cada kit en un pedido cuyas joyas suman `subtotal`. */
+const empaqueRebajado = subtotal => !!EMPAQUE && subtotal >= EMPAQUE.desde;
+const precioEmpaque = subtotal => (!EMPAQUE ? 0
+  : empaqueRebajado(subtotal) ? Math.round(EMPAQUE.precio * (100 - EMPAQUE.pct) / 100) : EMPAQUE.precio);
+/* El nombre de cualquier cosa que se pueda pedir, joya o kit. */
+const nombreDe = id => nombres[id] || EMPAQUES.get(id) || id;
+
 class PedidoInvalido extends Error {}
 
 /* Normaliza lo que llegó por la red antes de tocarlo. Todo lo que no reconozca
    lo rechaza en vez de ignorarlo: un charm que se cae en silencio es un pedido
    que llega incompleto y una clienta que reclama con razón. */
-function leerPedido(cuerpo) {
+function leerPedido(cuerpo, opciones) {
+  /* `soloInventario`: ajustar-inventario mueve unidades, no vende. Ahí un
+     ajuste puede ser solo de kits, y cuántos van no depende de las joyas. */
+  const soloInventario = !!(opciones && opciones.soloInventario);
   if (!cuerpo || typeof cuerpo !== 'object') throw new PedidoInvalido('Pedido vacío');
 
   const charms = Array.isArray(cuerpo.charms) ? cuerpo.charms : [];
@@ -125,7 +152,23 @@ function leerPedido(cuerpo) {
     return { id, talla };
   });
 
-  if (!bases.length && charms.length === 0) throw new PedidoInvalido('El pedido no tiene piezas');
+  if (cuerpo.empaques != null && !Array.isArray(cuerpo.empaques)) {
+    throw new PedidoInvalido('`empaques` debe ser una lista de kits de empaque');
+  }
+  const empaques = cuerpo.empaques || [];
+  if (empaques.length > MAX_CHARMS) throw new PedidoInvalido(`Máximo ${MAX_CHARMS} kits de empaque`);
+  empaques.forEach(id => {
+    if (typeof id !== 'string' || !EMPAQUES.has(id)) {
+      throw new PedidoInvalido(`Kit de empaque desconocido: ${String(id).slice(0, 40)}`);
+    }
+  });
+
+  if (!bases.length && charms.length === 0 && !(soloInventario && empaques.length)) {
+    throw new PedidoInvalido('El pedido no tiene piezas');
+  }
+  if (!soloInventario && empaques.length > bases.length + charms.length) {
+    throw new PedidoInvalido('Máximo un kit de empaque por cada joya del pedido');
+  }
 
   const pago = cuerpo.pago === 'contraentrega' ? 'contraentrega' : 'anticipado';
   /* El Empaque Premium se retiró el 2026-09-13: ya no hay dónde elegirlo ni
@@ -134,7 +177,7 @@ function leerPedido(cuerpo) {
      navegador de una clienta o un enlace de recuperación de la semana pasada
      todavía puede traerlo en true, y cobrar $40.000 por algo que no aparece en
      ninguna línea del pedido es la clase de cargo que termina en reclamo. */
-  return { base: bases[0] || null, bases, charms, pago, empaque: false };
+  return { base: bases[0] || null, bases, charms, pago, empaque: false, empaques };
 }
 
 /* ¿Hay de verdad lo que se está pidiendo?
@@ -162,6 +205,7 @@ function skusDeInventario(pedido) {
     if (it && it.tallas) Object.keys(it.tallas).forEach(t => s.add(b.id + '|' + t));
     if (b.talla) s.add(b.id + '|' + b.talla);
   });
+  empaquesDe(pedido).forEach(id => s.add(id));
   return [...s];
 }
 
@@ -219,14 +263,15 @@ function comprobarInventario(pedido, libres) {
     }
   });
 
+  /* Los kits de empaque se cuentan igual que un charm: por unidades. */
   const cuenta = {};
-  pedido.charms.forEach(id => { cuenta[id] = (cuenta[id] || 0) + 1; });
+  pedido.charms.concat(empaquesDe(pedido)).forEach(id => { cuenta[id] = (cuenta[id] || 0) + 1; });
   Object.entries(cuenta).forEach(([id, piden]) => {
     const hay = hayDe(id, null);
     if (!Number.isFinite(hay)) return;   // pieza sin conteo: pasa
-    if (hay <= 0) faltan.push(`${nombres[id]} se agotó`);
+    if (hay <= 0) faltan.push(`${nombreDe(id)} se agotó`);
     else if (piden > hay) {
-      faltan.push(`${nombres[id]}: pediste ${piden} y queda${hay === 1 ? '' : 'n'} ${hay}`);
+      faltan.push(`${nombreDe(id)}: pediste ${piden} y queda${hay === 1 ? '' : 'n'} ${hay}`);
     }
   });
 
@@ -274,10 +319,15 @@ function calcular(pedido, ahora, destino) {
     : especial ? reglas.envioEspecial.precio
     : envioGratis ? 0 : reglas.envio[pedido.pago];
 
+  /* Los kits de empaque van aparte de `subtotal`: no son mercancía para el
+     envío ni para la promo. Su precio depende de cuánto suman las joyas. */
+  const nEmpaques = empaquesDe(pedido).length;
+  const empaque = nEmpaques * precioEmpaque(subtotal);
+
   /* Wompi cobra en centavos y en enteros. Se redondea una sola vez, al final:
      redondear cada línea deja el total descuadrado frente al que vio la
      clienta en pantalla. */
-  const total = Math.round(subtotal + envio);
+  const total = Math.round(subtotal + empaque + envio);
 
   return {
     brutoCharms: brutoC,
@@ -287,6 +337,11 @@ function calcular(pedido, ahora, destino) {
        cuál fue y no solo cuánto. */
     gratis: gratis.map(x => x.id),
     subtotal: Math.round(subtotal),
+    /* Lo cobrado por los kits de empaque, lo que valdrían sin la rebaja y si
+       la tuvieron. 0 y false sin kits. */
+    empaque,
+    empaqueLista: EMPAQUE ? nEmpaques * EMPAQUE.precio : 0,
+    empaqueRebajado: nEmpaques > 0 && empaqueRebajado(subtotal),
     envio,
     envioGratis,
     zona: especial ? 'especial' : 'nacional',
@@ -334,6 +389,20 @@ function detallar(pedido, ahora) {
   Object.entries(cuenta).forEach(([id, n]) => {
     lineas.push({ id, nombre: nombres[id], talla: null, unidades: n, precio: precios[id] * n, gratis: libres[id] || 0 });
   });
+  /* Los kits de empaque, al final. `precio` es lo que se cobra por ellos —ya
+     con la rebaja si la hubo—, para que la suma de las líneas siga dando el
+     total en el correo, la hoja y Addi sin que nadie tenga que saber de kits.
+     `lista` es lo que valdrían sin rebaja, para mostrarlo tachado. */
+  const emp = {};
+  empaquesDe(pedido).forEach(id => { emp[id] = (emp[id] || 0) + 1; });
+  if (Object.keys(emp).length) {
+    const c = calcular(pedido, ahora);
+    const unidad = precioEmpaque(c.subtotal);
+    Object.entries(emp).forEach(([id, n]) => {
+      lineas.push({ id, nombre: nombreDe(id), talla: null, unidades: n, precio: unidad * n, gratis: 0,
+        empaque: true, lista: EMPAQUE.precio * n });
+    });
+  }
   return lineas;
 }
 
@@ -343,6 +412,6 @@ const cop = n => '$' + Math.round(n).toLocaleString('es-CO').replace(/,/g, '.');
    stock.json por su cuenta: siendo ESM, cargar JSON le obligaría a atributos de
    importación o a createRequire, y las dos formas se comportan distinto según
    si Netlify empaqueta o no. Pasando por aquí, hay un solo sitio que lo lee. */
-module.exports = { leerPedido, comprobarInventario, skusDeInventario, calcular, esDestinoEspecial, detallar, piezasGratis, brazaletesDe, cop,
+module.exports = { leerPedido, comprobarInventario, skusDeInventario, calcular, esDestinoEspecial, detallar, piezasGratis, brazaletesDe, empaquesDe, nombreDe, cop,
   PedidoInvalido, SinInventario, reglas, nombres, fotos, grupos, inventario: INV,
   ofertaVigente, precioDe, listaDe };

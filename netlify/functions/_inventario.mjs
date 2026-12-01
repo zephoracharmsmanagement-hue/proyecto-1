@@ -75,7 +75,7 @@
  * en vez de degradarse en silencio en producción, que es justo el cambio que
  * hacía falta. */
 import { getStore } from '@netlify/blobs';
-import { SinInventario, nombres, inventario as INV, brazaletesDe } from './_precios.js';
+import { SinInventario, nombres, inventario as INV, brazaletesDe, empaquesDe, nombreDe } from './_precios.js';
 
 /* En producción, el almacén de verdad —el nombre no cambia, para no perder la
    cuenta que ya lleva—. En cualquier otro contexto (deploy preview, branch
@@ -153,6 +153,8 @@ function itemsDe(pedido) {
     piden[s] = (piden[s] || 0) + 1;
   });
   pedido.charms.forEach(id => { piden[id] = (piden[id] || 0) + 1; });
+  /* Los kits de empaque se apartan y se venden como cualquier otra unidad. */
+  empaquesDe(pedido).forEach(id => { piden[id] = (piden[id] || 0) + 1; });
   return piden;
 }
 
@@ -221,7 +223,7 @@ function libre(estado, s, salvo) {
 
 function describir(s, hay, piden) {
   const [id, talla] = partir(s);
-  const nombre = nombres[id] || id;
+  const nombre = nombreDe(id);
   if (talla !== null) {
     return hay <= 0
       ? `${nombre} talla ${talla} cm se agotó`

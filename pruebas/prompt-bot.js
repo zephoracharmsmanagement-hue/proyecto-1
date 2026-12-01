@@ -163,6 +163,8 @@ function main() {
      otra cifra es cobrar de palabra algo que el checkout no cobra. */
   const permitidas = new Set([reglas.envio.anticipado, reglas.envio.contraentrega, reglas.envioEspecial.precio]);
   if (reglas.empaque) permitidas.add(reglas.empaque);
+  /* El kit de empaque (2026-11-30): su precio, el umbral y lo que queda con la rebaja. */
+  if (reglas.kitEmpaque) { const k = reglas.kitEmpaque; [k.precio, k.desde, Math.round(k.precio * (100 - k.pct) / 100)].forEach(n => permitidas.add(n)); }
   /* El mínimo de Sistecrédito («compras desde $50.000», de vuelta el
      2026-11-27): sale de _sistecredito.mjs, que es quien lo exige. */
   const minSiste = /SISTECREDITO_MINIMO\) \|\| (\d+)/.exec(

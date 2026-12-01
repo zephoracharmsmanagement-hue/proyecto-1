@@ -75,6 +75,18 @@ def main():
             or any(not 0 < x[1] < x[0] for x in t)):
         sys.exit('PROMO en tienda.js no tiene la forma {tramos:[[piezas,gratis],…]} creciente: %r' % promo)
 
+    # EMPAQUE={"precio","desde","pct","items":[{"id","n"},…]} — el kit de empaque
+    # (2026-11-30). Va como JSON en tienda.js; puede no existir.
+    kit = None
+    m_kit = re.search(r'^const EMPAQUE=(\{.*\});$', motor, re.M)
+    if m_kit:
+        kit = json.loads(m_kit.group(1))
+        if (set(kit) != {'precio', 'desde', 'pct', 'items'} or not 0 < kit['pct'] < 100
+                or kit['precio'] <= 0 or kit['desde'] <= 0 or not kit['items']
+                or any(set(x) != {'id', 'n'} or not re.fullmatch(r'empaque-[a-z0-9-]+', x['id']) for x in kit['items'])
+                or any(x['id'] in {c['id'] for c in data['charms']} | {p['id'] for p in data['pulseras']} for x in kit['items'])):
+            sys.exit('EMPAQUE en tienda.js no tiene la forma esperada: %r' % kit)
+
     # OFERTA={nombre,hasta,charms,brazaletes} o null (Black Friday, 2026-11-20).
     # DATA trae el precio de LISTA; con oferta, `precios` lleva lista − % y
     # `lista` el de lista, y es _precios.js quien decide por la fecha cuál de
@@ -206,6 +218,7 @@ def main():
             # Destinos especiales: precio fijo, sin gratis y sin contraentrega.
             'envioEspecial': especial,
             **({'oferta': oferta} if oferta else {}),
+            **({'kitEmpaque': kit} if kit else {}),
         },
     }
 

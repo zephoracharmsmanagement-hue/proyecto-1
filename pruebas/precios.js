@@ -310,8 +310,11 @@ const entre = (a, b) => a + Math.floor(azar() * (b - a + 1));
       ok(!/antes|anterior/i.test(visto.texto), 'sin «antes» ni «precio anterior»: solo tachado y porcentaje');
       const dia = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Bogota' })
         .format(new Date(fin)).replace(',', '');
-      ok(visto.ann.includes(dia) && /termina en \d/.test(visto.ann) && visto.ann.toUpperCase().includes(of.nombre.toUpperCase()),
-        `la barra de arriba dice ${of.nombre}, «hasta el ${dia}» y lleva la cuenta regresiva`, visto.ann.trim());
+      /* La cuenta regresiva sale solo los últimos tres días (2026-12-01): con una
+         oferta de un mes, «termina en 30 d» no le dice nada a nadie. */
+      const cerca = fin - Date.now() < 3 * 864e5;
+      ok(visto.ann.includes(dia) && /termina en \d/.test(visto.ann) === cerca && visto.ann.toUpperCase().includes(of.nombre.toUpperCase()),
+        `la barra de arriba dice ${of.nombre}, «hasta el ${dia}»` + (cerca ? ' y lleva la cuenta regresiva' : ', sin cuenta regresiva todavía'), visto.ann.trim());
       const escrito = require('fs').readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
       ok(escrito.includes('<span class="ann-hasta">' + dia + '</span>'), 'y la fecha escrita en index.html es la de OFERTA');
 

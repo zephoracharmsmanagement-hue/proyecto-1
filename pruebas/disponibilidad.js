@@ -38,7 +38,9 @@ async function pedir() {
 async function main() {
   const inv = await import('../netlify/functions/_inventario.mjs');
   const { reglas, inventario: stock } = require(path.join(RAIZ, 'netlify', 'functions', '_precios.js'));
-  const items = stock.items;
+  /* Las piezas del catálogo. Los kits de empaque (2026-11-30) están en stock.json
+     para contarse, pero salen aparte, en `empaques`: ver pruebas/kit-empaque.js. */
+  const items = Object.fromEntries(Object.entries(stock.items).filter(([, it]) => it.tipo !== 'empaque'));
 
   /* Una pieza y un brazalete reales sobre los que montar los casos. */
   const idCharm = Object.keys(items).find(k => !items[k].tallas && items[k].stock >= 2);
@@ -244,7 +246,7 @@ async function main() {
   {
     const { d, largo } = await pedirCon('');
     tam['sin parámetros'] = largo;
-    comprobar(JSON.stringify(Object.keys(d)) === JSON.stringify(['generado', 'fuente', 'reglas', 'aviso', 'piezas', 'brazaletes']),
+    comprobar(JSON.stringify(Object.keys(d)) === JSON.stringify(['generado', 'fuente', 'reglas', 'aviso', 'piezas', 'brazaletes', 'empaques']),
       'las mismas claves y en el mismo orden, sin total/devueltas/filtro', Object.keys(d).join(','));
     comprobar(d.piezas.length + d.brazaletes.length === TOTAL, `el catálogo entero (${TOTAL})`);
     const { d: sinReq } = await pedir();

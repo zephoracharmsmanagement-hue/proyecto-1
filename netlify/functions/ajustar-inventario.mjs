@@ -183,7 +183,8 @@ export default async (req) => {
   try {
     /* leerPedido valida ids y tallas contra el catálogo; `pago` solo lo
        satisface, aquí no hay cobro. */
-    pedido = leerPedido({ charms: cuerpo.charms, base: cuerpo.base, bases: cuerpo.bases, pago: 'anticipado' });
+    pedido = leerPedido({ charms: cuerpo.charms, base: cuerpo.base, bases: cuerpo.bases, empaques: cuerpo.empaques,
+      pago: 'anticipado' }, { soloInventario: true });
   } catch (e) {
     if (e instanceof PedidoInvalido) return responder(400, { error: e.message });
     throw e;
