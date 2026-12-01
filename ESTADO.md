@@ -20,6 +20,12 @@ mismo despliegue que el envío por zonas (abajo).
 - **Se retiró el banner de Black Friday** (`#bfb`): la sección y su guion en index.html, su
   bloque en tienda.css y tienda.js, `pruebas/banner-bf.js`; la primera foto del banner de
   siempre recuperó `fetchpriority="high"`. Los videos `media/bf-portada-*` siguen en Blobs.
+- **Banner principal de diciembre** (pedido del propietario, 30-nov): dos imágenes propias que se
+  turnan, cada una con versión de celular (780×944) y de computador (1920×860) en un `<picture>`:
+  «Llegó el Doctor Doom» (`assets/banner-doom-*.webp`) y «Regala una historia», general de la
+  tienda (`assets/banner-navidad-*.webp`, fondo claro: su texto va oscuro con
+  `.hbanner-slide--claro`). Escenas originales ya existentes + fotos reales recortadas; el texto es
+  HTML. NO se usó el afiche oficial de la película (él lo propuso; es arte de Marvel).
 - Textos: solo el porcentaje y el precio, con la lista tachada; ni «antes» ni «precio
   anterior» (SIC). El −10 % se aplica sobre una lista ($105.000 los charms) que casi no se
   cobró antes; él lo sabe y lo aceptó.
