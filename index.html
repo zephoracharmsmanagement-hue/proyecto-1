@@ -100,6 +100,7 @@ src="https://www.facebook.com/tr?id=2005297310144764&ev=PageView&noscript=1"/></
     </nav>
     <button class="top-lupa" type="button" id="lupa" aria-label="Buscar una pieza"
             aria-expanded="false" aria-controls="busq"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button>
+    <button class="top-carrito" type="button" id="carrito" aria-label="Ver tu pedido"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><i class="top-carrito-n" id="carrito-n" hidden></i></button>
     <button class="top-menu" type="button" id="menu-btn" aria-label="Menú de secciones"
             aria-expanded="false" aria-controls="menu-panel"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   </div>
@@ -303,159 +304,6 @@ src="https://www.facebook.com/tr?id=2005297310144764&ev=PageView&noscript=1"/></
     <a class="cats-i" href="index.html?cat=Muranos#charms" data-cat="Muranos"><span class="cats-f"><img src="assets/bola-rosa-con-flores.webp?v=20261009" alt="" width="96" height="96" loading="lazy" decoding="async"></span><span class="cats-n">Muranos</span></a>
   </div>
 </nav>
-
-<!-- 4b · CALCULADORA DE TALLA — fuera de la vista desde el 2026-11-02 (pedido
-     del propietario: «limpiar la vista del cliente»). El bloque sigue aquí
-     porque gen_colecciones/gen_productos lo copian a cada página, pero
-     tienda.css lo esconde y tienda.js lo abre como ventana cuando se toca un
-     enlace a #talla («¿Qué talla es la mía?», «Tallas»). -->
-<section class="talla-sec" id="talla">
-  <div class="wrap">
-    <div class="sec-head sec-head--c">
-      <span class="eyebrow">Guía de tallas</span>
-      <h2>¿Qué talla es la mía?</h2>
-    </div>
-    <!-- La calculadora va plegada: buena parte de las clientas ya sabe su
-         talla y no necesita medirse otra vez. El titulo de la seccion se queda
-         fuera para que la sección siga anunciándose sola al pasar.
-         El menu superior enlaza aquí, asi que el script de mas abajo la abre
-         cuando se llega por #talla: caer en una calculadora cerrada despues de
-         pedir "Tallas" seria peor que no tener el enlace. -->
-    <details class="talla-des" id="talla-des">
-      <summary>
-        <span class="talla-des-t">Calcular mi talla</span>
-        <span class="talla-des-r">Mide tu muñeca ajustada y te decimos cuál pedir y cuántos charms caben.</span>
-      </summary>
-      <div class="talla-des-in">
-        <div class="calc">
-          <div class="calc-in">
-            <label for="muneca">Medida de tu muñeca</label>
-            <div class="calc-campo">
-              <input type="number" id="muneca" min="10" max="26" step="0.5" inputmode="decimal" placeholder="17" aria-describedby="calc-hint">
-              <span>cm</span>
-            </div>
-            <p class="calc-hint" id="calc-hint">Ajustada, sin apretar. Acepta medios centímetros: 16,5</p>
-          </div>
-          <div class="calc-out" id="calc-out" aria-live="polite">
-            <p class="calc-vacia">Escribe tu medida y te mostramos las cinco tallas con lo que cabe en cada una.</p>
-          </div>
-        </div>
-        <div class="porque">
-          <h3>¿Por qué se le suman 2 cm?</h3>
-          <p>No es sobrante vacío. Cuando la pulsera se llena de charms, el grosor de las piezas se come el diámetro interior útil de la cadena —unos 2 cm—. Esos 2 cm son justo el espacio que van a ocupar tus charms para que la pulsera cierre cómoda en tu muñeca real.</p>
-        </div>
-      </div>
-    </details>
-  </div>
-</section>
-
-<!-- 5a · BRAZALETES -->
-<section class="sec" id="brazaletes">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2>El brazalete</h2>
-      <p>Con baño de plata de alta calidad sobre base de latón de joyería y capa protectora e-coating. Cuenta como una pieza más de tu set: con 4 piezas la de menor valor te sale gratis.</p>
-    </div>
-    <div class="filters" id="b-filters">
-      <button class="fbtn is-on" type="button" data-cf="todos">Todos</button>
-      <button class="fbtn" type="button" data-cf="clasico">Cierre clásico</button>
-      <button class="fbtn" type="button" data-cf="corazon">Cierre corazón</button>
-      <button class="fbtn" type="button" data-cf="corona">Cierre corona</button>
-      <button class="fbtn" type="button" data-cf="cadena">Con cadena de seguridad</button>
-    </div>
-    <div class="tier"><div class="tier-head"><span class="eyebrow">Nivel</span><span class="tier-price"><s class="pr-lista">$88.000</s> <b class="pr-hoy">$79.200</b> <em class="pr-off">−10&nbsp;%</em></span><span class="tier-count">9 modelos</span></div>
-<div class="rail-wrap">
-<button class="rail-btn rail-btn--prev" type="button" aria-label="Modelos anteriores"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-<button class="rail-btn rail-btn--next" type="button" aria-label="Más modelos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
-<div class="rail"><article class="pc pc--b" data-id="pulsera-avengers" data-cg="clasico">
-<div class="pc-img"><img src="assets/pulsera-avengers.webp?v=20261009" alt="Pulsera Avengers" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
-<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-avengers.html">Avengers</a></h3><p class="pc-meta">Edición Marvel</p>
-<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$88.000</s> <b class="pr-hoy">$79.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-avengers" aria-label="Elegir Pulsera Avengers">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-spider-man" data-cg="corazon">
-<div class="pc-img"><img src="assets/pulsera-spider-man.webp?v=20261130" alt="Pulsera Spider-Man" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
-<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-spider-man.html">Spider-Man</a></h3><p class="pc-meta">Edición Marvel · cierre corazón</p>
-<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$88.000</s> <b class="pr-hoy">$79.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-spider-man" aria-label="Elegir Pulsera Spider-Man">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-corazon-con-diamante" data-cg="corazon">
-<div class="pc-img"><img src="assets/pulsera-corazon-con-diamante.webp?v=20261009" alt="Pulsera Corazón con Diamante" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
-<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-corazon-con-diamante.html">Corazón con Diamante</a></h3><p class="pc-meta">Cierre corazón</p>
-<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$88.000</s> <b class="pr-hoy">$79.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-corazon-con-diamante" aria-label="Elegir Pulsera Corazón con Diamante">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-corazon-liso" data-cg="corazon">
-<div class="pc-img"><img src="assets/pulsera-corazon-liso.webp?v=20261009" alt="Pulsera Corazón Liso" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
-<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-corazon-liso.html">Corazón Liso</a></h3><p class="pc-meta">Clásica</p>
-<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$88.000</s> <b class="pr-hoy">$79.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-corazon-liso" aria-label="Elegir Pulsera Corazón Liso">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-clasica-cierre-barril" data-cg="clasico">
-<div class="pc-img"><img src="assets/pulsera-clasica-cierre-barril.webp?v=20261009" alt="Pulsera Clásica Cierre Barril" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
-<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-clasica-cierre-barril.html">Clásica Cierre Barril</a></h3><p class="pc-meta">Cierre barril</p>
-<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$88.000</s> <b class="pr-hoy">$79.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-clasica-cierre-barril" aria-label="Elegir Pulsera Clásica Cierre Barril">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-corazon-pave-pequeno" data-cg="corazon">
-<div class="pc-img"><img src="assets/pulsera-corazon-pave-pequeno.webp?v=20261009" alt="Pulsera Corazón Pavé Pequeño" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
-<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-corazon-pave-pequeno.html">Corazón Pavé Pequeño</a></h3><p class="pc-meta">Corazón pavé</p>
-<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$88.000</s> <b class="pr-hoy">$79.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-corazon-pave-pequeno" aria-label="Elegir Pulsera Corazón Pavé Pequeño">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-copo-de-nieve" data-cg="clasico">
-<div class="pc-img"><img src="assets/pulsera-copo-de-nieve.webp?v=20261009" alt="Pulsera Copo de Nieve" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
-<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-copo-de-nieve.html">Copo de Nieve</a></h3><p class="pc-meta">Cierre floral</p>
-<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$88.000</s> <b class="pr-hoy">$79.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-copo-de-nieve" aria-label="Elegir Pulsera Copo de Nieve">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-trebol-verde" data-cg="clasico">
-<div class="pc-img"><img src="assets/pulsera-trebol-verde.webp?v=20261009" alt="Pulsera Trébol Verde" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
-<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-trebol-verde.html">Trébol Verde</a></h3><p class="pc-meta">Cierre trébol</p>
-<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$88.000</s> <b class="pr-hoy">$79.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-trebol-verde" aria-label="Elegir Pulsera Trébol Verde">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-rosa-clasica" data-cg="clasico">
-<div class="pc-img"><img src="assets/pulsera-rosa-clasica.webp?v=20261009" alt="Pulsera Rosa Clásica" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
-<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-rosa-clasica.html">Rosa Clásica</a></h3><p class="pc-meta">Cierre rosa</p>
-<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$88.000</s> <b class="pr-hoy">$79.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-rosa-clasica" aria-label="Elegir Pulsera Rosa Clásica">Elegir</button></div></div></article></div></div>
-<p class="rail-hint">Desliza para ver más &rarr;</p></div><div class="tier"><div class="tier-head"><span class="eyebrow">Nivel</span><span class="tier-price"><s class="pr-lista">$92.000</s> <b class="pr-hoy">$82.800</b> <em class="pr-off">−10&nbsp;%</em></span><span class="tier-count">9 modelos</span></div>
-<div class="rail-wrap">
-<button class="rail-btn rail-btn--prev" type="button" aria-label="Modelos anteriores"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-<button class="rail-btn rail-btn--next" type="button" aria-label="Más modelos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
-<div class="rail"><article class="pc pc--b" data-id="pulsera-corona-con-cristales" data-cg="corona">
-<div class="pc-img"><img src="assets/pulsera-corona-con-cristales.webp?v=20261009" alt="Pulsera Corona con Cristales" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
-<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-corona-con-cristales.html">Corona con Cristales</a></h3><p class="pc-meta">Cierre corona</p>
-<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$92.000</s> <b class="pr-hoy">$82.800</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-corona-con-cristales" aria-label="Elegir Pulsera Corona con Cristales">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-corazon-pave" data-cg="corazon">
-<div class="pc-img"><img src="assets/pulsera-corazon-pave.webp?v=20261009" alt="Pulsera Corazón Pavé" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
-<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-corazon-pave.html">Corazón Pavé</a></h3><p class="pc-meta">Corazón con cristales</p>
-<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$92.000</s> <b class="pr-hoy">$82.800</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-corazon-pave" aria-label="Elegir Pulsera Corazón Pavé">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-corazon-abierto" data-cg="corazon">
-<div class="pc-img"><img src="assets/pulsera-corazon-abierto.webp?v=20261101" alt="Pulsera Corazón Abierto" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
-<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-corazon-abierto.html">Corazón Abierto</a></h3><p class="pc-meta">Corazón calado</p>
-<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$92.000</s> <b class="pr-hoy">$82.800</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-corazon-abierto" aria-label="Elegir Pulsera Corazón Abierto">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-corazon-infinito" data-cg="corazon">
-<div class="pc-img"><img src="assets/pulsera-corazon-infinito.webp?v=20261101" alt="Pulsera Corazón Infinito" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
-<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-corazon-infinito.html">Corazón Infinito</a></h3><p class="pc-meta">Corazón con infinito</p>
-<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$92.000</s> <b class="pr-hoy">$82.800</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-corazon-infinito" aria-label="Elegir Pulsera Corazón Infinito">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-corazon-arbol-de-la-vida" data-cg="corazon">
-<div class="pc-img"><img src="assets/pulsera-corazon-arbol-de-la-vida.webp?v=20261101" alt="Pulsera Corazón Árbol de la Vida" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
-<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-corazon-arbol-de-la-vida.html">Corazón Árbol de la Vida</a></h3><p class="pc-meta">Corazón con árbol de la vida</p>
-<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$92.000</s> <b class="pr-hoy">$82.800</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-corazon-arbol-de-la-vida" aria-label="Elegir Pulsera Corazón Árbol de la Vida">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-barril-pandora" data-cg="clasico">
-<div class="pc-img"><img src="assets/pulsera-barril-pandora.webp?v=20261106" alt="Pulsera Barril Pandora" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
-<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-barril-pandora.html">Barril Pandora</a></h3><p class="pc-meta">Cierre barril</p>
-<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$92.000</s> <b class="pr-hoy">$82.800</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-barril-pandora" aria-label="Elegir Pulsera Barril Pandora">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-corona-pave" data-cg="corona">
-<div class="pc-img"><img src="assets/pulsera-corona-pave.webp?v=20261009" alt="Pulsera Corona Pavé" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
-<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-corona-pave.html">Corona Pavé</a></h3><p class="pc-meta">Cierre corona</p>
-<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$92.000</s> <b class="pr-hoy">$82.800</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-corona-pave" aria-label="Elegir Pulsera Corona Pavé">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-mano-de-hamsa" data-cg="clasico">
-<div class="pc-img"><img src="assets/pulsera-mano-de-hamsa.webp?v=20261009" alt="Pulsera Mano de Hamsa" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
-<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-mano-de-hamsa.html">Mano de Hamsa</a></h3><p class="pc-meta">Cierre Hamsa</p>
-<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$92.000</s> <b class="pr-hoy">$82.800</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-mano-de-hamsa" aria-label="Elegir Pulsera Mano de Hamsa">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-corazon-luminoso" data-cg="corazon">
-<div class="pc-img"><img src="assets/pulsera-corazon-luminoso.webp?v=20261009" alt="Pulsera Corazón Luminoso" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
-<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-corazon-luminoso.html">Corazón Luminoso</a></h3><p class="pc-meta">Efecto luminoso</p>
-<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$92.000</s> <b class="pr-hoy">$82.800</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-corazon-luminoso" aria-label="Elegir Pulsera Corazón Luminoso">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-mickey-mouse-pave" data-cg="clasico">
-<div class="pc-img"><img src="assets/pulsera-mickey-mouse-pave.webp?v=20261009" alt="Pulsera Mickey Mouse Pavé" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
-<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-mickey-mouse-pave.html">Mickey Mouse Pavé</a></h3><p class="pc-meta">Edición Disney</p>
-<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$92.000</s> <b class="pr-hoy">$82.800</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-mickey-mouse-pave" aria-label="Elegir Pulsera Mickey Mouse Pavé">Elegir</button></div></div></article></div></div>
-<p class="rail-hint">Desliza para ver más &rarr;</p></div><div class="tier"><div class="tier-head"><span class="eyebrow">Nivel</span><span class="tier-price"><s class="pr-lista">$98.000</s> <b class="pr-hoy">$88.200</b> <em class="pr-off">−10&nbsp;%</em></span><span class="tier-count">4 modelos</span></div>
-<div class="rail-wrap">
-<button class="rail-btn rail-btn--prev" type="button" aria-label="Modelos anteriores"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-<button class="rail-btn rail-btn--next" type="button" aria-label="Más modelos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
-<div class="rail"><article class="pc pc--b" data-id="pulsera-sol-con-cadena-seguridad" data-cg="cadena">
-<div class="pc-img"><img src="assets/pulsera-sol-con-cadena-seguridad.webp?v=20261009" alt="Pulsera Sol con Cadena Seguridad" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
-<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-sol-con-cadena-seguridad.html">Sol con Cadena Seguridad</a></h3><p class="pc-meta">Cadena seguridad</p>
-<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$98.000</s> <b class="pr-hoy">$88.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-sol-con-cadena-seguridad" aria-label="Elegir Pulsera Sol con Cadena Seguridad">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-corazon-rosado-con-cadena" data-cg="corazon">
-<div class="pc-img"><img src="assets/pulsera-corazon-rosado-con-cadena.webp?v=20261009" alt="Pulsera Corazón Rosado con Cadena" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
-<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-corazon-rosado-con-cadena.html">Corazón Rosado con Cadena</a></h3><p class="pc-meta">Cadena seguridad</p>
-<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$98.000</s> <b class="pr-hoy">$88.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-corazon-rosado-con-cadena" aria-label="Elegir Pulsera Corazón Rosado con Cadena">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-candado-rosa-con-cadena" data-cg="cadena">
-<div class="pc-img"><img src="assets/pulsera-candado-rosa-con-cadena.webp?v=20261009" alt="Pulsera Candado Rosa con Cadena" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
-<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-candado-rosa-con-cadena.html">Candado Rosa con Cadena</a></h3><p class="pc-meta">Cadena seguridad</p>
-<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$98.000</s> <b class="pr-hoy">$88.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-candado-rosa-con-cadena" aria-label="Elegir Pulsera Candado Rosa con Cadena">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-mono-rosa-con-cadena" data-cg="cadena">
-<div class="pc-img"><img src="assets/pulsera-mono-rosa-con-cadena.webp?v=20261009" alt="Pulsera Moño Rosa con Cadena" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
-<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-mono-rosa-con-cadena.html">Moño Rosa con Cadena</a></h3><p class="pc-meta">Cadena seguridad</p>
-<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$98.000</s> <b class="pr-hoy">$88.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-mono-rosa-con-cadena" aria-label="Elegir Pulsera Moño Rosa con Cadena">Elegir</button></div></div></article></div></div>
-<p class="rail-hint">Desliza para ver más &rarr;</p></div>
-    <!-- Solo el primer nivel a la vista (pedido del propietario, 2026-10-02):
-         los otros dos se despliegan con este botón. Con un subfiltro puesto se
-         ven todos los que cumplen, si no el filtro escondería resultados. -->
-    <div class="more-wrap b-mas-wrap" id="b-mas-wrap">
-      <button class="btn btn--ghost" type="button" id="b-mas" aria-expanded="false">Ver más brazaletes</button>
-    </div>
-  </div>
-</section>
 
 <!-- 5b · CHARMS DESTACADOS -->
 <section class="sec" id="charms">
@@ -935,6 +783,159 @@ src="https://www.facebook.com/tr?id=2005297310144764&ev=PageView&noscript=1"/></
 <div class="pc-img"><img src="assets/osito-pave-con-corazon.webp?v=20261009" alt="Osito Pavé con Corazón" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark">Plata 925</span></div>
 <div class="pc-body"><h3 class="pc-name"><a href="producto-osito-pave-con-corazon.html">Osito Pavé con Corazón</a></h3><p class="pc-meta">Dije colgante</p>
 <div class="pc-foot"><span class="pc-price"><s class="pr-lista">$100.000</s> <b class="pr-hoy">$90.000</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-add="osito-pave-con-corazon" aria-label="Agregar Osito Pavé con Corazón">Agregar</button></div></div></article></div>
+  </div>
+</section>
+
+<!-- 4b · CALCULADORA DE TALLA — fuera de la vista desde el 2026-11-02 (pedido
+     del propietario: «limpiar la vista del cliente»). El bloque sigue aquí
+     porque gen_colecciones/gen_productos lo copian a cada página, pero
+     tienda.css lo esconde y tienda.js lo abre como ventana cuando se toca un
+     enlace a #talla («¿Qué talla es la mía?», «Tallas»). -->
+<section class="talla-sec" id="talla">
+  <div class="wrap">
+    <div class="sec-head sec-head--c">
+      <span class="eyebrow">Guía de tallas</span>
+      <h2>¿Qué talla es la mía?</h2>
+    </div>
+    <!-- La calculadora va plegada: buena parte de las clientas ya sabe su
+         talla y no necesita medirse otra vez. El titulo de la seccion se queda
+         fuera para que la sección siga anunciándose sola al pasar.
+         El menu superior enlaza aquí, asi que el script de mas abajo la abre
+         cuando se llega por #talla: caer en una calculadora cerrada despues de
+         pedir "Tallas" seria peor que no tener el enlace. -->
+    <details class="talla-des" id="talla-des">
+      <summary>
+        <span class="talla-des-t">Calcular mi talla</span>
+        <span class="talla-des-r">Mide tu muñeca ajustada y te decimos cuál pedir y cuántos charms caben.</span>
+      </summary>
+      <div class="talla-des-in">
+        <div class="calc">
+          <div class="calc-in">
+            <label for="muneca">Medida de tu muñeca</label>
+            <div class="calc-campo">
+              <input type="number" id="muneca" min="10" max="26" step="0.5" inputmode="decimal" placeholder="17" aria-describedby="calc-hint">
+              <span>cm</span>
+            </div>
+            <p class="calc-hint" id="calc-hint">Ajustada, sin apretar. Acepta medios centímetros: 16,5</p>
+          </div>
+          <div class="calc-out" id="calc-out" aria-live="polite">
+            <p class="calc-vacia">Escribe tu medida y te mostramos las cinco tallas con lo que cabe en cada una.</p>
+          </div>
+        </div>
+        <div class="porque">
+          <h3>¿Por qué se le suman 2 cm?</h3>
+          <p>No es sobrante vacío. Cuando la pulsera se llena de charms, el grosor de las piezas se come el diámetro interior útil de la cadena —unos 2 cm—. Esos 2 cm son justo el espacio que van a ocupar tus charms para que la pulsera cierre cómoda en tu muñeca real.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- 5a · BRAZALETES -->
+<section class="sec" id="brazaletes">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>El brazalete</h2>
+      <p>Con baño de plata de alta calidad sobre base de latón de joyería y capa protectora e-coating. Cuenta como una pieza más de tu set: con 4 piezas la de menor valor te sale gratis.</p>
+    </div>
+    <div class="filters" id="b-filters">
+      <button class="fbtn is-on" type="button" data-cf="todos">Todos</button>
+      <button class="fbtn" type="button" data-cf="clasico">Cierre clásico</button>
+      <button class="fbtn" type="button" data-cf="corazon">Cierre corazón</button>
+      <button class="fbtn" type="button" data-cf="corona">Cierre corona</button>
+      <button class="fbtn" type="button" data-cf="cadena">Con cadena de seguridad</button>
+    </div>
+    <div class="tier"><div class="tier-head"><span class="eyebrow">Nivel</span><span class="tier-price"><s class="pr-lista">$88.000</s> <b class="pr-hoy">$79.200</b> <em class="pr-off">−10&nbsp;%</em></span><span class="tier-count">9 modelos</span></div>
+<div class="rail-wrap">
+<button class="rail-btn rail-btn--prev" type="button" aria-label="Modelos anteriores"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button class="rail-btn rail-btn--next" type="button" aria-label="Más modelos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+<div class="rail"><article class="pc pc--b" data-id="pulsera-avengers" data-cg="clasico">
+<div class="pc-img"><img src="assets/pulsera-avengers.webp?v=20261009" alt="Pulsera Avengers" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
+<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-avengers.html">Avengers</a></h3><p class="pc-meta">Edición Marvel</p>
+<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$88.000</s> <b class="pr-hoy">$79.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-avengers" aria-label="Elegir Pulsera Avengers">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-spider-man" data-cg="corazon">
+<div class="pc-img"><img src="assets/pulsera-spider-man.webp?v=20261130" alt="Pulsera Spider-Man" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
+<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-spider-man.html">Spider-Man</a></h3><p class="pc-meta">Edición Marvel · cierre corazón</p>
+<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$88.000</s> <b class="pr-hoy">$79.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-spider-man" aria-label="Elegir Pulsera Spider-Man">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-corazon-con-diamante" data-cg="corazon">
+<div class="pc-img"><img src="assets/pulsera-corazon-con-diamante.webp?v=20261009" alt="Pulsera Corazón con Diamante" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
+<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-corazon-con-diamante.html">Corazón con Diamante</a></h3><p class="pc-meta">Cierre corazón</p>
+<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$88.000</s> <b class="pr-hoy">$79.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-corazon-con-diamante" aria-label="Elegir Pulsera Corazón con Diamante">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-corazon-liso" data-cg="corazon">
+<div class="pc-img"><img src="assets/pulsera-corazon-liso.webp?v=20261009" alt="Pulsera Corazón Liso" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
+<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-corazon-liso.html">Corazón Liso</a></h3><p class="pc-meta">Clásica</p>
+<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$88.000</s> <b class="pr-hoy">$79.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-corazon-liso" aria-label="Elegir Pulsera Corazón Liso">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-clasica-cierre-barril" data-cg="clasico">
+<div class="pc-img"><img src="assets/pulsera-clasica-cierre-barril.webp?v=20261009" alt="Pulsera Clásica Cierre Barril" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
+<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-clasica-cierre-barril.html">Clásica Cierre Barril</a></h3><p class="pc-meta">Cierre barril</p>
+<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$88.000</s> <b class="pr-hoy">$79.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-clasica-cierre-barril" aria-label="Elegir Pulsera Clásica Cierre Barril">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-corazon-pave-pequeno" data-cg="corazon">
+<div class="pc-img"><img src="assets/pulsera-corazon-pave-pequeno.webp?v=20261009" alt="Pulsera Corazón Pavé Pequeño" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
+<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-corazon-pave-pequeno.html">Corazón Pavé Pequeño</a></h3><p class="pc-meta">Corazón pavé</p>
+<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$88.000</s> <b class="pr-hoy">$79.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-corazon-pave-pequeno" aria-label="Elegir Pulsera Corazón Pavé Pequeño">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-copo-de-nieve" data-cg="clasico">
+<div class="pc-img"><img src="assets/pulsera-copo-de-nieve.webp?v=20261009" alt="Pulsera Copo de Nieve" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
+<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-copo-de-nieve.html">Copo de Nieve</a></h3><p class="pc-meta">Cierre floral</p>
+<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$88.000</s> <b class="pr-hoy">$79.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-copo-de-nieve" aria-label="Elegir Pulsera Copo de Nieve">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-trebol-verde" data-cg="clasico">
+<div class="pc-img"><img src="assets/pulsera-trebol-verde.webp?v=20261009" alt="Pulsera Trébol Verde" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
+<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-trebol-verde.html">Trébol Verde</a></h3><p class="pc-meta">Cierre trébol</p>
+<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$88.000</s> <b class="pr-hoy">$79.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-trebol-verde" aria-label="Elegir Pulsera Trébol Verde">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-rosa-clasica" data-cg="clasico">
+<div class="pc-img"><img src="assets/pulsera-rosa-clasica.webp?v=20261009" alt="Pulsera Rosa Clásica" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
+<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-rosa-clasica.html">Rosa Clásica</a></h3><p class="pc-meta">Cierre rosa</p>
+<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$88.000</s> <b class="pr-hoy">$79.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-rosa-clasica" aria-label="Elegir Pulsera Rosa Clásica">Elegir</button></div></div></article></div></div>
+<p class="rail-hint">Desliza para ver más &rarr;</p></div><div class="tier"><div class="tier-head"><span class="eyebrow">Nivel</span><span class="tier-price"><s class="pr-lista">$92.000</s> <b class="pr-hoy">$82.800</b> <em class="pr-off">−10&nbsp;%</em></span><span class="tier-count">9 modelos</span></div>
+<div class="rail-wrap">
+<button class="rail-btn rail-btn--prev" type="button" aria-label="Modelos anteriores"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button class="rail-btn rail-btn--next" type="button" aria-label="Más modelos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+<div class="rail"><article class="pc pc--b" data-id="pulsera-corona-con-cristales" data-cg="corona">
+<div class="pc-img"><img src="assets/pulsera-corona-con-cristales.webp?v=20261009" alt="Pulsera Corona con Cristales" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
+<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-corona-con-cristales.html">Corona con Cristales</a></h3><p class="pc-meta">Cierre corona</p>
+<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$92.000</s> <b class="pr-hoy">$82.800</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-corona-con-cristales" aria-label="Elegir Pulsera Corona con Cristales">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-corazon-pave" data-cg="corazon">
+<div class="pc-img"><img src="assets/pulsera-corazon-pave.webp?v=20261009" alt="Pulsera Corazón Pavé" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
+<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-corazon-pave.html">Corazón Pavé</a></h3><p class="pc-meta">Corazón con cristales</p>
+<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$92.000</s> <b class="pr-hoy">$82.800</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-corazon-pave" aria-label="Elegir Pulsera Corazón Pavé">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-corazon-abierto" data-cg="corazon">
+<div class="pc-img"><img src="assets/pulsera-corazon-abierto.webp?v=20261101" alt="Pulsera Corazón Abierto" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
+<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-corazon-abierto.html">Corazón Abierto</a></h3><p class="pc-meta">Corazón calado</p>
+<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$92.000</s> <b class="pr-hoy">$82.800</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-corazon-abierto" aria-label="Elegir Pulsera Corazón Abierto">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-corazon-infinito" data-cg="corazon">
+<div class="pc-img"><img src="assets/pulsera-corazon-infinito.webp?v=20261101" alt="Pulsera Corazón Infinito" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
+<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-corazon-infinito.html">Corazón Infinito</a></h3><p class="pc-meta">Corazón con infinito</p>
+<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$92.000</s> <b class="pr-hoy">$82.800</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-corazon-infinito" aria-label="Elegir Pulsera Corazón Infinito">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-corazon-arbol-de-la-vida" data-cg="corazon">
+<div class="pc-img"><img src="assets/pulsera-corazon-arbol-de-la-vida.webp?v=20261101" alt="Pulsera Corazón Árbol de la Vida" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
+<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-corazon-arbol-de-la-vida.html">Corazón Árbol de la Vida</a></h3><p class="pc-meta">Corazón con árbol de la vida</p>
+<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$92.000</s> <b class="pr-hoy">$82.800</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-corazon-arbol-de-la-vida" aria-label="Elegir Pulsera Corazón Árbol de la Vida">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-barril-pandora" data-cg="clasico">
+<div class="pc-img"><img src="assets/pulsera-barril-pandora.webp?v=20261106" alt="Pulsera Barril Pandora" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
+<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-barril-pandora.html">Barril Pandora</a></h3><p class="pc-meta">Cierre barril</p>
+<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$92.000</s> <b class="pr-hoy">$82.800</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-barril-pandora" aria-label="Elegir Pulsera Barril Pandora">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-corona-pave" data-cg="corona">
+<div class="pc-img"><img src="assets/pulsera-corona-pave.webp?v=20261009" alt="Pulsera Corona Pavé" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
+<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-corona-pave.html">Corona Pavé</a></h3><p class="pc-meta">Cierre corona</p>
+<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$92.000</s> <b class="pr-hoy">$82.800</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-corona-pave" aria-label="Elegir Pulsera Corona Pavé">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-mano-de-hamsa" data-cg="clasico">
+<div class="pc-img"><img src="assets/pulsera-mano-de-hamsa.webp?v=20261009" alt="Pulsera Mano de Hamsa" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
+<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-mano-de-hamsa.html">Mano de Hamsa</a></h3><p class="pc-meta">Cierre Hamsa</p>
+<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$92.000</s> <b class="pr-hoy">$82.800</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-mano-de-hamsa" aria-label="Elegir Pulsera Mano de Hamsa">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-corazon-luminoso" data-cg="corazon">
+<div class="pc-img"><img src="assets/pulsera-corazon-luminoso.webp?v=20261009" alt="Pulsera Corazón Luminoso" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
+<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-corazon-luminoso.html">Corazón Luminoso</a></h3><p class="pc-meta">Efecto luminoso</p>
+<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$92.000</s> <b class="pr-hoy">$82.800</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-corazon-luminoso" aria-label="Elegir Pulsera Corazón Luminoso">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-mickey-mouse-pave" data-cg="clasico">
+<div class="pc-img"><img src="assets/pulsera-mickey-mouse-pave.webp?v=20261009" alt="Pulsera Mickey Mouse Pavé" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
+<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-mickey-mouse-pave.html">Mickey Mouse Pavé</a></h3><p class="pc-meta">Edición Disney</p>
+<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$92.000</s> <b class="pr-hoy">$82.800</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-mickey-mouse-pave" aria-label="Elegir Pulsera Mickey Mouse Pavé">Elegir</button></div></div></article></div></div>
+<p class="rail-hint">Desliza para ver más &rarr;</p></div><div class="tier"><div class="tier-head"><span class="eyebrow">Nivel</span><span class="tier-price"><s class="pr-lista">$98.000</s> <b class="pr-hoy">$88.200</b> <em class="pr-off">−10&nbsp;%</em></span><span class="tier-count">4 modelos</span></div>
+<div class="rail-wrap">
+<button class="rail-btn rail-btn--prev" type="button" aria-label="Modelos anteriores"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button class="rail-btn rail-btn--next" type="button" aria-label="Más modelos"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+<div class="rail"><article class="pc pc--b" data-id="pulsera-sol-con-cadena-seguridad" data-cg="cadena">
+<div class="pc-img"><img src="assets/pulsera-sol-con-cadena-seguridad.webp?v=20261009" alt="Pulsera Sol con Cadena Seguridad" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
+<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-sol-con-cadena-seguridad.html">Sol con Cadena Seguridad</a></h3><p class="pc-meta">Cadena seguridad</p>
+<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$98.000</s> <b class="pr-hoy">$88.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-sol-con-cadena-seguridad" aria-label="Elegir Pulsera Sol con Cadena Seguridad">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-corazon-rosado-con-cadena" data-cg="corazon">
+<div class="pc-img"><img src="assets/pulsera-corazon-rosado-con-cadena.webp?v=20261009" alt="Pulsera Corazón Rosado con Cadena" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
+<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-corazon-rosado-con-cadena.html">Corazón Rosado con Cadena</a></h3><p class="pc-meta">Cadena seguridad</p>
+<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$98.000</s> <b class="pr-hoy">$88.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-corazon-rosado-con-cadena" aria-label="Elegir Pulsera Corazón Rosado con Cadena">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-candado-rosa-con-cadena" data-cg="cadena">
+<div class="pc-img"><img src="assets/pulsera-candado-rosa-con-cadena.webp?v=20261009" alt="Pulsera Candado Rosa con Cadena" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
+<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-candado-rosa-con-cadena.html">Candado Rosa con Cadena</a></h3><p class="pc-meta">Cadena seguridad</p>
+<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$98.000</s> <b class="pr-hoy">$88.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-candado-rosa-con-cadena" aria-label="Elegir Pulsera Candado Rosa con Cadena">Elegir</button></div></div></article><article class="pc pc--b" data-id="pulsera-mono-rosa-con-cadena" data-cg="cadena">
+<div class="pc-img"><img src="assets/pulsera-mono-rosa-con-cadena.webp?v=20261009" alt="Pulsera Moño Rosa con Cadena" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
+<div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-mono-rosa-con-cadena.html">Moño Rosa con Cadena</a></h3><p class="pc-meta">Cadena seguridad</p>
+<div class="pc-foot"><span class="pc-price"><s class="pr-lista">$98.000</s> <b class="pr-hoy">$88.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-mono-rosa-con-cadena" aria-label="Elegir Pulsera Moño Rosa con Cadena">Elegir</button></div></div></article></div></div>
+<p class="rail-hint">Desliza para ver más &rarr;</p></div>
+    <!-- Solo el primer nivel a la vista (pedido del propietario, 2026-10-02):
+         los otros dos se despliegan con este botón. Con un subfiltro puesto se
+         ven todos los que cumplen, si no el filtro escondería resultados. -->
+    <div class="more-wrap b-mas-wrap" id="b-mas-wrap">
+      <button class="btn btn--ghost" type="button" id="b-mas" aria-expanded="false">Ver más brazaletes</button>
+    </div>
   </div>
 </section>
 
