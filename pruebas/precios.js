@@ -328,7 +328,7 @@ const entre = (a, b) => a + Math.floor(azar() * (b - a + 1));
         s: document.querySelectorAll('.pc .pr-lista, .pc .pr-off, .tier .pr-off').length,
         ann: document.querySelector('.ann').textContent.replace(/\s+/g, ' ') }));
       ok(despues.t === L && despues.s === 0, 'el día después la página muestra el precio de lista, sin tachado ni etiqueta', despues.t + ' · ' + despues.s);
-      ok(!/black friday|termina en/i.test(despues.ann) && /PAGA 3 Y LLÉVATE 1 GRATIS/.test(despues.ann), 'y la barra vuelve al aviso de siempre', despues.ann.trim());
+      ok(!/black friday|termina en/i.test(despues.ann) && /LLEVA 4, PAGA 3/.test(despues.ann), 'y la barra vuelve al aviso de siempre', despues.ann.trim());
       await q.close();
     }
   }
@@ -355,8 +355,8 @@ const entre = (a, b) => a + Math.floor(azar() * (b - a + 1));
     /* Con una oferta de temporada el banner es el de la oferta y nombra solo
        el primer tramo (el segundo sigue en el recuadro de arriba). */
     ok(R.oferta
-      ? new RegExp(`paga ${p1 - g1} y llévate ${g1} gratis`, 'i').test(banner)
-      : new RegExp(`PAGA ${p1 - g1} Y LLÉVATE ${g1} GRATIS`).test(banner) && new RegExp(`Paga ${p2 - g2} y llévate ${g2}`).test(banner),
+      ? new RegExp(`lleva ${p1}, paga ${p1 - g1}`, 'i').test(banner)
+      : new RegExp(`LLEVA ${p1}, PAGA ${p1 - g1}`).test(banner) && new RegExp(`Lleva ${p2}, paga ${p2 - g2}`).test(banner),
       'el banner de arriba dice la misma promo', banner.trim());
 
     const ch = Object.keys(CAT.precios).filter(id => !CAT.pulseras.includes(id));

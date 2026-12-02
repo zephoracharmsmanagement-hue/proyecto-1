@@ -186,7 +186,7 @@ const $=s=>document.querySelector(s);
 (function(){
   const a=$('.ann-slide--oferta'); if(!a) return;
   const normal=()=>{ a.classList.remove('ann-slide--oferta');
-    a.innerHTML='🎁 <b>ARMA TU SET:</b> Mezcla charms y brazaletes. <b>¡PAGA 3 Y LLÉVATE 1 GRATIS!</b> · Paga 4 y llévate 2 ✨'; };
+    a.innerHTML='🎁 <b>ARMA TU SET:</b> Mezcla charms y brazaletes. <b>¡LLEVA 4, PAGA 3!</b> · Lleva 6, paga 4 ✨'; };
   if(!ofertaVigente()){ normal(); return; }
   const h=a.querySelector('.ann-hasta'), c=a.querySelector('.ann-cuenta');
   if(h) try{ h.textContent=new Intl.DateTimeFormat('es-CO',{weekday:'long',day:'numeric',month:'long',timeZone:'America/Bogota'})
@@ -779,7 +779,7 @@ function abrirSusc(){
     +'<div class="susc-cupon-tx"><span class="susc-cupon-k">Tu regalo de bienvenida</span>'
     +'<b class="susc-cupon-m">$15.000</b>'
     +'<span class="susc-cupon-d">de descuento en tu primera compra</span></div>'
-    +'<p class="susc-cupon-pie">Desde 2 piezas · se suma a «Paga 3, lleva 1 gratis»</p></div>'
+    +'<p class="susc-cupon-pie">Desde 2 piezas · se suma a «Lleva 4, paga 3»</p></div>'
     +'<h2 id="susc-t">Suscríbete y es tuyo</h2>'
     +'<p class="susc-sub">Se aplica solo en la pantalla de pago, con el correo con que te suscribas. Y te enteras primero cuando lleguen piezas nuevas.</p>'
     +'<form class="susc-f" novalidate data-clarity-mask="true">'
@@ -1056,7 +1056,13 @@ function etiquetaStock(p,id){
    en un enlace a WhatsApp, igual que ya hace `waEncargo` con el resto del
    catálogo. No toca páginas sin `.kit-paso`: el selector devuelve vacío. */
 function marcarKits(){
-  if(!STOCK&&!DISP) return;
+  /* Solo con la disponibilidad real (2026-12-02). Con el conteo de stock.json
+     el kit Spider-Verse quedó en «Agotado» con 12 pulseras en bodega: llegaron
+     por ajustar-inventario, que no toca stock.json, así que el conteo decía 0.
+     Y lo marcado no se desmarca al llegar el dato real. Si la disponibilidad
+     falla, no se marca nada: ante la duda no se bloquea la venta (el pago
+     revisa el inventario vivo y rechaza lo que de verdad no hay). */
+  if(!DISP) return;
   /* Los pasos son <button data-kit-piezas> desde el 2026-09-27; este selector
      buscaba solo `data-piezas` (de cuando eran enlaces) y no marcaba nada
      (2026-10-30, con Deadpool agotado en la Colección Avengers). El botón

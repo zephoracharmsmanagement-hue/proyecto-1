@@ -180,7 +180,7 @@ export function armar(campana, sel, { baja, descuento = false }) {
   }
 
   const beneficios = [
-    '<b>Arma tu set: paga 3 y llévate 1 gratis · paga 4 y llévate 2.</b> Con 4 piezas sale gratis la de menor valor; con 6, las 2 de menor valor. Charms, anillos y brazaletes cuentan igual.',
+    '<b>Arma tu set: lleva 4, paga 3 · lleva 6, paga 4.</b> Con 4 piezas sale gratis la de menor valor; con 6, las 2 de menor valor. Charms, anillos y brazaletes cuentan igual.',
     `Envío gratis desde ${sel.gratisDesde} piezas, pagando en línea o contraentrega. Con una sola pieza cuesta ${esc(cop(sel.anticipado))} en línea y ${esc(cop(sel.contraentrega))} contraentrega.`,
     'Hasta 3 cuotas sin interés con Addi.',
     'Cada pedido va con caja, paño para limpiar la plata y dedicatoria escrita a mano.',
