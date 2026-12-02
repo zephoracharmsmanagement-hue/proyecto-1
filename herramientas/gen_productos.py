@@ -403,7 +403,7 @@ ADDI_SCRIPT = ('<script>/(^|\\.)zephoracharms\\.com$|\\.netlify\\.app$/.test(loc
 # Es el mismo recuadro de la portada (#promo en index.html).
 PROMO_CAJA = (
     '      <div class="promo-caja">\n'
-    '        <p class="promo-caja-t">✨ PROMOCIÓN ACTIVA: <b>Paga 3 y llévate 1&nbsp;gratis.</b></p>\n'
+    '        <p class="promo-caja-t">✨ PROMOCIÓN ACTIVA: <b>Lleva 4, paga 3.</b></p>\n'
     '        <p class="promo-caja-x">Mezcla charms y brazaletes: con 4 piezas la de menor valor te sale '
     'totalmente <b>GRATIS</b>, y con 6 piezas te salen <b>2 gratis</b>. <span>(Se aplica automáticamente).</span></p>\n'
     '      </div>')
@@ -430,7 +430,7 @@ def cinta(tipo, cat):
                 else 'Plata 925 con sello grabado')
     items = [material,
              'Envío gratis desde %d piezas' % cat['reglas']['envioGratisDesdePiezas'],
-             'Paga 3 y llévate 1 gratis',
+             'Lleva 4, paga 3',
              'Pago contraentrega',
              'Hasta 3 cuotas sin interés con Addi',
              'Llega en su caja, lista para regalar']

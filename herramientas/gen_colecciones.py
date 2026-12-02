@@ -597,7 +597,7 @@ PAGINA_KITS = '''<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kits Zephora · Dijes de Plata 925 y brazalete · Paga 3, lleva 1 gratis</title>
+<title>Kits Zephora · Dijes de Plata 925 y brazalete · Lleva 4, paga 3</title>
 <meta name="description" content="{desc}">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNCIgZmlsbD0iIzJBMUYyRSIvPjx0ZXh0IHg9IjE2IiB5PSIyMyIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsc2VyaWYiIGZvbnQtc2l6ZT0iMTkiIGZpbGw9IiNGNkYzRjQiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlo8L3RleHQ+PC9zdmc+">
 <meta name="theme-color" content="#2A1F2E">
@@ -636,7 +636,7 @@ PAGINA_KITS = '''<!DOCTYPE html>
      recuadro de la portada y de las fichas. -->
 <section class="kits-esc wrap">
   <div class="promo-caja">
-    <p class="promo-caja-t">✨ PROMOCIÓN ACTIVA: <b>Paga 3 y llévate 1&nbsp;gratis.</b></p>
+    <p class="promo-caja-t">✨ PROMOCIÓN ACTIVA: <b>Lleva 4, paga 3.</b></p>
     <p class="promo-caja-x">El brazalete cuenta como una pieza: con brazalete + 3 dijes, el de menor valor te sale totalmente <b>GRATIS</b>; con 6 piezas, 2 gratis. <span>(Se aplica automáticamente).</span></p>
   </div>
 </section>
@@ -759,7 +759,7 @@ def generar_kits(html, escribir):
     n_catalogo = len(cat['precios'])
     desc = ('Kits con dijes en Plata Esterlina 925 con sello grabado y brazalete con '
             'baño de plata de alta calidad. '
-            'Paga 3 y llévate 1 gratis (paga 4 y llévate 2): la de menor valor sale gratis, y se aplica solo. '
+            'Lleva 4, paga 3 (lleva 6, paga 4): la de menor valor sale gratis, y se aplica solo. '
             'Envío gratis desde 2 piezas.')
 
     from gen_productos import bloques_media   # aquí: gen_productos importa este módulo
@@ -907,7 +907,7 @@ def generar_paginas_kit(html, escribir):
                         + '  <a class="btn btn--ghost" href="kits.html">Ver todos los kits</a>\n</section>\n\n')
         cuerpo = (hero
                   + '\n<section class="kits-esc wrap">\n  <div class="promo-caja">\n'
-                  + '    <p class="promo-caja-t">✨ PROMOCIÓN ACTIVA: <b>Paga 3 y llévate 1&nbsp;gratis · paga 4 y llévate 2.</b></p>\n'
+                  + '    <p class="promo-caja-t">✨ PROMOCIÓN ACTIVA: <b>Lleva 4, paga 3 · lleva 6, paga 4.</b></p>\n'
                   + '    <p class="promo-caja-x">El brazalete cuenta como una pieza: con 4 piezas, la de menor valor te sale '
                   + '<b>GRATIS</b>; con 6, las 2 de menor valor. <span>(Se aplica automáticamente).</span></p>\n  </div>\n</section>\n\n'
                   + '<section class="kits wrap kp-kit">\n' + tarjeta + '</section>\n\n'
@@ -915,7 +915,7 @@ def generar_paginas_kit(html, escribir):
         url = 'https://zephoracharms.com/kit-%s.html' % k['id']
         imagen = 'https://zephoracharms.com/assets/' + ((k.get('pagina') or {}).get('imagen') or 'avengers-marmol.webp')
         titulo = '%s · %s · Zephora Charms' % (k['nombre'], k['lema'])
-        desc = ('%s: %s Brazalete + %d charms por %s (en vez de %s). Paga 3, lleva 1 gratis · paga 4, lleva 2. '
+        desc = ('%s: %s Brazalete + %d charms por %s (en vez de %s). Lleva 4, paga 3 · lleva 6, paga 4. '
                 'Envío gratis desde 2 piezas.' % (k['nombre'], k['entrada'], len(k['charms']),
                                                     todo['totalTexto'], todo['listaTexto']))
         cabeza = PAGINA_KITS[:ini]

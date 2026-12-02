@@ -328,7 +328,7 @@ const entre = (a, b) => a + Math.floor(azar() * (b - a + 1));
         s: document.querySelectorAll('.pc .pr-lista, .pc .pr-off, .tier .pr-off').length,
         ann: document.querySelector('.ann').textContent.replace(/\s+/g, ' ') }));
       ok(despues.t === L && despues.s === 0, 'el día después la página muestra el precio de lista, sin tachado ni etiqueta', despues.t + ' · ' + despues.s);
-      ok(!/black friday|termina en/i.test(despues.ann) && /PAGA 3 Y LLÉVATE 1 GRATIS/.test(despues.ann), 'y la barra vuelve al aviso de siempre', despues.ann.trim());
+      ok(!/black friday|termina en/i.test(despues.ann) && /LLEVA 4, PAGA 3/.test(despues.ann), 'y la barra vuelve al aviso de siempre', despues.ann.trim());
       await q.close();
     }
   }
