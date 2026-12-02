@@ -52,13 +52,16 @@ mismo despliegue que el envío por zonas (abajo).
   cobró antes; él lo sabe y lo aceptó.
 - Entre el fin de Black Friday (30-nov 23:59 + 30 min) y este despliegue (1-dic por la mañana)
   la tienda en vivo cobró precio de lista, sin oferta en la barra.
-- **Fechas límite para pedir y recibir antes de Navidad** (aprobadas por el propietario el 1-dic,
-  con dos días hábiles de margen sobre los tiempos de envios-y-devoluciones.html): resto del país
-  11-dic, ciudades principales 15-dic, cercanos a Bogotá 17-dic, Bogotá 18-dic. Van en los
-  anuncios (Sesión 5); la tienda no las muestra todavía.
+- **Fechas límite para pedir y recibir antes de Navidad** (decisión final del propietario, 1-dic,
+  en la Sesión 5: «15, 17, 21 y 22»): resto del país 15-dic, ciudades principales 17-dic,
+  cercanos a Bogotá 21-dic, Bogotá 22-dic. Salen de los tiempos de envios-y-devoluciones.html más
+  un día de alistamiento, y las respaldan 46 entregas medidas por la Sesión 3. Minutos antes había
+  elegido en la Sesión 2 una tabla con dos días de margen (11/15/17/18); quedó reemplazada. Van
+  en los anuncios (Sesión 5); la tienda no las muestra.
 - El prompt del bot en esta rama es el texto de diciembre de la Sesión 3 (Navidad, zonas, kit de
-  empaque y los dos kits nuevos), cargado en n8n como versión `de0047bc` y publicado por esa
-  sesión justo después de este despliegue (el propietario lo aprobó allá el 30-nov).
+  empaque y los dos kits nuevos), publicado en n8n como versión `de0047bc` el 1-dic hacia
+  las 8 a. m., justo después de este despliegue (el propietario lo aprobó allá el 30-nov); el
+  echo `smb_message_echoes` quedó suscrito.
 - Las pruebas locales: el `http.server` de Python se cae con conexiones simultáneas en este
   equipo (carritos vacíos, ERR_CONNECTION_REFUSED al azar). Con un servidor de Node la suite
   pasa entera; si vuelven fallos sueltos, sospechar primero del servidor.

@@ -2249,3 +2249,79 @@ button.vit-avisa{font:inherit;cursor:pointer}
 .srow--emp .emp-ver img{width:46px;height:46px;border-radius:2px;background:#fff;object-fit:contain}
 /* El visor va por encima de la hoja del carrito. */
 .lb{z-index:400}
+
+/* ══ Mejoras tras revisar bijou.com.mx (propietario, 2026-12-02) ══ */
+
+/* ── Bolsa en la cabecera, con la cuenta de piezas ── */
+.top-carrito{position:relative;display:flex;align-items:center;justify-content:center;
+  width:38px;height:38px;border:1px solid transparent;border-radius:50%;padding:0;
+  background:none;color:var(--ink);cursor:pointer;flex:0 0 auto;transition:.16s}
+@media(hover:hover){.top-carrito:hover{border-color:var(--line);background:var(--white)}}
+.top-carrito-n{position:absolute;top:0;right:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;
+  background:var(--plum);color:#fff;font:600 10px/17px Jost,system-ui,sans-serif;font-style:normal;text-align:center}
+.top-carrito-n[hidden]{display:none}
+body.pag-campana .top-carrito{margin-left:auto}
+/* Con la bolsa son tres iconos: en el celular van más juntos para que quepan a 360 px. */
+@media(max-width:899px){.top-in{gap:4px}.brand{margin-right:4px}}
+
+/* ── Barra de pago: blanca y flotante; con la selección vacía no se ve ──
+   Como en las joyerías, el pedido se abre desde la bolsa de arriba. En la ficha
+   de una pieza la barra sigue aunque no haya nada: ahí es el botón de compra.
+   El faldón oscuro de abajo (iPhone, 2026-11-23) ya no hace falta: la barra
+   flota con aire alrededor y lo que se ve por debajo es la página. */
+:root{--dock:78px}
+.dock{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));height:64px;
+  border-radius:16px;background:#fff;color:var(--ink);border:1px solid var(--line);
+  box-shadow:0 8px 28px rgba(42,31,46,.16);padding:0 8px 0 16px;overflow:hidden;
+  transition:transform .3s ease,visibility .3s}
+.dock::after{content:none}
+.dock-n{color:var(--gris)}
+.dock-p{color:var(--ink)}
+.dock-bar{background:var(--line)}
+body:not(.sel-vacia) .dock-n{color:#1f6b45;font-weight:500}
+body:not(.sel-vacia) .dock-open{color:var(--gris)}
+body:not(.sel-vacia) #dock-send{min-width:0;padding:13px 16px}
+.dock .btn--pagar{border-radius:11px}
+body.sel-vacia:not([data-producto]){--dock:0px}
+body.sel-vacia:not([data-producto]) .dock{transform:translateY(140%);visibility:hidden}
+@media(min-width:900px){
+  .dock{left:auto;right:24px;bottom:20px;width:460px;padding:0 10px 0 18px}
+  body:not(.sel-vacia) #dock-send{min-width:0}
+}
+
+/* ── Cinta de beneficios sobre la foto de la ficha ── */
+.cinta{overflow:hidden;background:var(--rose-soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.cinta-in{display:flex;width:max-content;animation:cinta 40s linear infinite}
+.cinta-g{display:flex}
+.cinta span{display:inline-flex;align-items:center;padding:9px 0 9px 18px;font-size:13px;letter-spacing:.04em;color:var(--plum);white-space:nowrap}
+.cinta span::after{content:"✦";color:var(--rose);font-size:10px;margin-left:18px}
+@keyframes cinta{to{transform:translateX(-50%)}}
+@media(hover:hover){.cinta:hover .cinta-in{animation-play-state:paused}}
+@media (prefers-reduced-motion:reduce){.cinta-in{animation:none}}
+
+/* ── Fecha de llegada y fechas de Navidad, bajo los botones de la ficha ── */
+.pp-llega{margin:14px 0 4px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.pp-llega[hidden]{display:none}
+.ll-fila{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;cursor:pointer;list-style:none}
+.ll-fila::-webkit-details-marker{display:none}
+.ll-ic{flex:0 0 34px;height:34px;border-radius:50%;background:var(--rose-soft);display:grid;place-items:center;color:var(--plum)}
+.ll-tx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ll-t{font-size:15px;line-height:1.35;color:var(--ink)}
+.ll-t b{font-weight:600}
+.ll-s{font-size:13px;color:var(--gris)}
+.ll-ver{margin-top:4px;font-size:13px;color:var(--plum);text-decoration:underline;text-underline-offset:3px}
+.ll-ver::after{content:" ⌄"}
+.ll-det[open] .ll-ver{display:none}
+.ll-tabla{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:0;padding:0 14px 12px 60px;font-size:13px;color:var(--gris)}
+.ll-tabla dt{margin:0}
+.ll-tabla dd{margin:0;font-weight:600;color:var(--ink);text-align:right}
+.ll-nav{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;background:#f1f7f3;border-top:1px solid #d7e9dd}
+.ll-nav[hidden]{display:none}
+.ll-nav .ll-ic{background:#dcefe3;color:#1f6b45}
+.ll-nav .ll-t{font-size:14px}
+.ll-chips{display:none;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pp-llega.is-abierto .ll-chips{display:flex}
+.ll-chip{font-size:12px;padding:4px 9px;border-radius:999px;background:#fff;border:1px solid #cfe3d6;color:#1f6b45;white-space:nowrap}
+.ll-chip b{color:#1f6b45}

@@ -58,7 +58,7 @@ const U = BASE + '/index.html';
     + `\n  sin el bloque aparte de favoritos: ${ini.favOculto ? 'sí ✓' : 'NO ✗'}`
     + `\n  guía de tallas fuera de la vista: ${ini.tallaOculta ? 'sí ✓' : 'NO ✗'}`
     + `\n  sin «Paso uno / Paso dos»: ${!ini.pasos ? 'sí ✓' : 'NO ✗'}`
-    + `\n  orden brazaletes → charms → anillos: ${ini.orden === 'brazaletes,charms,anillos' ? 'sí ✓' : 'NO ✗ (' + ini.orden + ')'}`);
+    + `\n  orden charms → brazaletes → anillos (propietario, 2026-12-02): ${ini.orden === 'charms,brazaletes,anillos' ? 'sí ✓' : 'NO ✗ (' + ini.orden + ')'}`);
 
   await p.click('#filters .fbtn[data-f="Disney"]');
   await p.waitForTimeout(200);

@@ -247,6 +247,8 @@ PAGINA = '''<!DOCTYPE html>
 
 {migas}
 
+{cinta}
+
 <!-- 1 · LA PIEZA. Es su tarjeta de index.html, agrandada: el botón, el panel de
      tallas y las marcas de agotado los maneja tienda.js igual que en la
      portada. Disponibilidad y ficha técnica las escribe tienda.js
@@ -418,6 +420,44 @@ def primeras_anillo(pid, cat, stock):
     return otros + charms[:14]
 
 
+def cinta(tipo, cat):
+    """Cinta de beneficios que se desliza sobre la foto (propietario, 2026-12-02,
+    tras revisar bijou.com.mx). Solo lo que es cierto hoy, con las palabras de
+    beneficios(). El texto va dos veces para dar la vuelta sin salto; la copia
+    no la lee un lector de pantalla. Quieta si el sistema reduce las
+    animaciones (tienda.css)."""
+    material = ('Baño de plata con capa e-coating' if tipo == 'brazalete'
+                else 'Plata 925 con sello grabado')
+    items = [material,
+             'Envío gratis desde %d piezas' % cat['reglas']['envioGratisDesdePiezas'],
+             'Paga 3 y llévate 1 gratis',
+             'Pago contraentrega',
+             'Hasta 3 cuotas sin interés con Addi',
+             'Llega en su caja, lista para regalar']
+    li = ''.join('<span>%s</span>' % H.escape(x) for x in items)
+    return ('<div class="cinta" role="region" aria-label="Beneficios"><div class="cinta-in">'
+            '<div class="cinta-g">%s</div><div class="cinta-g" aria-hidden="true">%s</div></div></div>' % (li, li))
+
+
+# Fecha de llegada y fechas de Navidad bajo los botones (2026-12-02). Vacío y
+# oculto: lo llena tienda.js (pintarLlegada) con la fecha del día.
+LLEGA = (
+    '      <div class="pp-llega" id="pp-llega" hidden>\n'
+    '        <details class="ll-det" id="ll-det">\n'
+    '          <summary class="ll-fila"><span class="ll-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+    'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/>'
+    '<circle cx="7" cy="17.5" r="1.8"/><circle cx="17.5" cy="17.5" r="1.8"/></svg></span>'
+    '<span class="ll-tx"><span class="ll-t" id="ll-t"></span><span class="ll-s" id="ll-s"></span>'
+    '<span class="ll-ver">Ver la fecha para tu ciudad</span></span></summary>\n'
+    '          <dl class="ll-tabla" id="ll-tabla"></dl>\n'
+    '        </details>\n'
+    '        <div class="ll-nav" id="ll-nav" hidden><span class="ll-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" '
+    'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="9" width="18" '
+    'height="12" rx="1.5"/><path d="M3 13h18M12 9v12M12 9c-2-4-6-4-6-1.5S10 9 12 9zM12 9c2-4 6-4 6-1.5S14 9 12 9z"/></svg></span>'
+    '<span class="ll-tx"><span class="ll-t" id="ll-nav-t"></span><span class="ll-chips" id="ll-chips"></span></span></div>\n'
+    '      </div>\n')
+
+
 def bloque_compra(pid, tipo, nombre, hay, primeras, precio):
     """Recuadro de la promo, botones, vitrina, medios de pago y suscripción.
     Todo el bloque se esconde si la pieza está agotada (lo decide tienda.js con
@@ -447,6 +487,7 @@ def bloque_compra(pid, tipo, nombre, hay, primeras, precio):
                    '      <div class="pq-mas" id="pq-mas">\n        <p class="pq-mas-t">Completa tu set: con 4 piezas, '
                    'la de menor valor es <b>GRATIS</b></p>\n        %s\n      </div>'
                    % (pid, pid, vitrina(primeras, 'Relacionados', sin=pid)))
+    botones = botones.replace('      <div class="pq-mas', LLEGA + '      <div class="pq-mas', 1)
     selector = PROMO_CAJA
     oculto = '' if hay else ' hidden'
     return ('      <div class="pp-compra" id="pp-compra"%s>\n%s\n%s\n'
@@ -792,7 +833,7 @@ def generar(pid, html, cat, stock, b, exigidos):
         jsonld=jsonld(pid, nombre, imagen, precio, grupo, hay, canon,
                       (cat['reglas'].get('oferta') or {}).get('hasta')
                       if cat.get('lista', {}).get(pieza_de(cat, pid), precio) != precio else None), pid=pid,
-        head=b['head'], ann=b['ann'], header=b['header'], migas=migas(tipo, grupo, nombre),
+        head=b['head'], ann=b['ann'], header=b['header'], migas=migas(tipo, grupo, nombre), cinta=cinta(tipo, cat),
         tarjeta='    ' + tarjeta, id_rel=id_rel, rel_sub=rel_sub,
         bloque_compra=bloque_compra(pid, tipo, nombre, hay, primeras_anillo(pid, cat, stock) if tipo == 'anillo' else
                                     list(dict.fromkeys(

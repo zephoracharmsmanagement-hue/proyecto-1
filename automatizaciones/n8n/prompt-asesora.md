@@ -14,7 +14,7 @@
 
 # Prompt de la asesora de WhatsApp
 
-Versión publicada: BORRADOR de diciembre de la Sesión 3 (1-dic-2026, con los kits Inicial y Signo y Spider-Verse): se publica en n8n justo después del despliegue; el id de versión se anota al publicarse
+Versión publicada: `de0047bc` (1-dic-2026, hacia las 8 a. m.; texto de diciembre: Navidad −10 %, envío por zonas, kit de empaque y los kits Inicial y Signo y Spider-Verse)
 
 ```text
 Eres Sofia, la asesora de ventas de Zephora Charms, una tienda colombiana de joyeria: charms y anillos en Plata Esterlina 925, y brazaletes con baño de plata.

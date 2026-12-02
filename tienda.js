@@ -1939,6 +1939,8 @@ function render(){
      al total (tienda.css, «Barra: el paso al pago»). */
   const dv=$('#dock-open'); if(dv&&dv.firstChild&&dv.firstChild.nodeType===3) dv.firstChild.textContent='Ver pedido ';
   document.body.classList.toggle('sel-vacia',!piezas);
+  /* La bolsa de la cabecera lleva la cuenta (2026-12-02). */
+  const bn=$('#carrito-n'); if(bn){ bn.textContent=piezas; bn.hidden=!piezas; }
 
   const dbar=$('#dock-bar');
   dbar.classList.toggle('is-ok',libre);
@@ -2083,6 +2085,9 @@ $('#dock').addEventListener('keydown',e=>{
   if(e.key==='Enter'||e.key===' '){e.preventDefault();abrir(true)}
 });
 $('#sheet-x').onclick=()=>abrir(false);
+/* La bolsa de la cabecera abre el pedido, como el carrito de cualquier tienda
+   (2026-12-02). Con la selección vacía la barra de abajo ya no se ve. */
+if($('#carrito')) $('#carrito').addEventListener('click',()=>abrir(true));
 $('#veil').onclick=()=>abrir(false);
 $('#xs-x').onclick=()=>{
   xsFuera=true;
@@ -3636,4 +3641,146 @@ pintarPagina();
 if(document.body.dataset.producto) verPieza(document.body.dataset.producto);
 else track('ViewContent',{content_type:'product_group',content_name:'Catalogo Zephora',
   content_ids:[...document.querySelectorAll('.pc--top')].map(p=>p.dataset.id)});
+/* ── Carruseles que avanzan solos (propietario, 2026-12-02, tras revisar
+ * bijou.com.mx) ──
+ *
+ * Reseñas de la portada y círculos de categorías: avanzan despacio, de
+ * continuo. Se detienen apenas la clienta los toca, desliza, pasa el mouse o
+ * entra con el teclado, y retoman unos segundos después. Solo se mueven
+ * cuando están en pantalla, con la pestaña a la vista y la hoja del pedido
+ * cerrada; nunca si el sistema pide reducir las animaciones.
+ *
+ * `bucle`: los círculos son pocos y se duplican (copias sin foco ni lector de
+ * pantalla) para dar la vuelta sin salto. Las reseñas son 178: no se duplican;
+ * si alguien llegara al final, vuelven al inicio con una pausa.
+ * Si la fila cabe entera en pantalla (círculos en computador), no se mueve. */
+function avanzarSolo(rail,{vel=40,bucle=false}={}){
+  if(!rail||quietoPorPreferencia) return;
+  /* Las reseñas llegan después (fetch): la fila se mide en cada paso, no solo al empezar. */
+  const sobra=()=>rail.scrollWidth>rail.clientWidth+8;
+  if(bucle&&!sobra()) return;
+  let mitad=0;
+  if(bucle){
+    const orig=[...rail.children];
+    orig.forEach(n=>{
+      const c=n.cloneNode(true);
+      c.setAttribute('aria-hidden','true'); c.dataset.copia='1';
+      [c,...c.querySelectorAll('a,button')].forEach(e=>{ if(e.matches('a,button')) e.tabIndex=-1; });
+      c.addEventListener('click',e=>{ e.preventDefault(); n.click(); });
+      rail.appendChild(c);
+    });
+    mitad=rail.children[orig.length].offsetLeft-orig[0].offsetLeft;
+    /* Copias de video (videos de clientas): se reproducen al verse, como los
+       originales, para que la vuelta no muestre una portada quieta. */
+    const copias=[...rail.querySelectorAll('video[data-copia]')];
+    if(copias.length&&'IntersectionObserver' in window){
+      const vo=new IntersectionObserver(es=>es.forEach(e=>{ const v=e.target;
+        if(e.isIntersecting){ v.preload='auto'; v.play().catch(()=>{}); } else v.pause(); }),{threshold:.4});
+      copias.forEach(v=>{ v.muted=true; vo.observe(v); });
+    }
+  }
+  let x=rail.scrollLeft, visible=false, hasta=0, t0=0, mano=false;
+  const soltar=ms=>{ hasta=performance.now()+ms; rail.style.scrollSnapType=''; };
+  ['pointerdown','touchstart','wheel','focusin'].forEach(ev=>rail.addEventListener(ev,()=>soltar(4000),{passive:true}));
+  rail.addEventListener('mouseenter',()=>{ mano=true; soltar(0); });
+  rail.addEventListener('mouseleave',()=>{ mano=false; soltar(1500); });
+  new IntersectionObserver(es=>{ visible=es[0].isIntersecting; },{threshold:.35}).observe(rail);
+  const paso=t=>{
+    const dt=t0?Math.min(64,t-t0):0; t0=t;
+    if(visible&&!mano&&!document.hidden&&t>hasta&&!hojaAbierta&&sobra()){
+      if(Math.abs(rail.scrollLeft-x)>3) x=rail.scrollLeft;
+      x+=vel*dt/1000;
+      if(bucle){ if(x>=mitad) x-=mitad; }
+      else if(x>=rail.scrollWidth-rail.clientWidth-2){
+        soltar(2500); rail.scrollTo({left:0,behavior:'smooth'}); x=0;
+        requestAnimationFrame(paso); return;
+      }
+      rail.style.scrollSnapType='none'; rail.style.scrollBehavior='auto';
+      rail.scrollLeft=x;
+    }
+    requestAnimationFrame(paso);
+  };
+  requestAnimationFrame(paso);
+}
+
+/* Filtros de charms: no avanzan de continuo, son botones y en movimiento se
+   toca el que no era. Al aparecer en pantalla deslizan un poco y vuelven,
+   una sola vez, para mostrar que hay más (consejo dado al propietario el
+   2026-12-02; él pidió que se movieran solos). */
+function pistaFiltros(el){
+  if(!el||quietoPorPreferencia||!('IntersectionObserver' in window)) return;
+  const io=new IntersectionObserver(es=>{
+    if(!es[0].isIntersecting) return;
+    io.disconnect();
+    if(el.scrollWidth<=el.clientWidth+8||el.scrollLeft>4) return;
+    setTimeout(()=>{
+      el.scrollTo({left:Math.min(110,el.scrollWidth-el.clientWidth),behavior:'smooth'});
+      setTimeout(()=>{ if(el.scrollLeft>4) el.scrollTo({left:0,behavior:'smooth'}); },1100);
+    },500);
+  },{threshold:.9});
+  io.observe(el);
+}
+
+/* ── Fecha de llegada en la ficha (2026-12-02) ──
+ *
+ * Despachamos el día hábil siguiente a la compra; desde el despacho cuentan
+ * los días hábiles de envios-y-devoluciones.html (Bogotá 1; cercanos 1–2;
+ * ciudades principales 2–4; resto del país 3–6). Son fechas estimadas y así
+ * lo dice el bloque. Días hábiles: lunes a viernes sin festivos de Colombia.
+ * La lista de festivos llega a julio de 2027: hay que extenderla antes. */
+const FESTIVOS_CO=new Set(['2026-12-08','2026-12-25','2027-01-01','2027-01-11','2027-03-22','2027-03-25','2027-03-26',
+  '2027-05-10','2027-05-31','2027-06-07','2027-07-05','2027-07-20']);
+/* Últimos días para pedir y recibir antes de Navidad: decisión del
+   propietario del 2026-12-01 («15, 17, 21 y 22»), las mismas de los anuncios. */
+const NAVIDAD_CORTES=[['Resto del país','2026-12-15'],['Ciudades principales','2026-12-17'],
+  ['Cerca de Bogotá','2026-12-21'],['Bogotá','2026-12-22']];
+function pintarLlegada(){
+  const caja=$('#pp-llega'); if(!caja) return;
+  const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Bogota',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const hoy=new Date(p+'T12:00:00');
+  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  const habil=d=>d.getDay()>0&&d.getDay()<6&&!FESTIVOS_CO.has(iso(d));
+  const mas=(d,n)=>{ const r=new Date(d); while(n>0){ r.setDate(r.getDate()+1); if(habil(r)) n--; } return r; };
+  const DIA=['dom','lun','mar','mié','jue','vie','sáb'], DIAL=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+  const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  const MESL=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  const corta=d=>DIA[d.getDay()]+' '+d.getDate()+' '+MES[d.getMonth()];
+  const rango=(a,b)=>+a===+b?corta(a):(a.getMonth()===b.getMonth()?DIA[a.getDay()]+' '+a.getDate():corta(a))+' – '+corta(b);
+  const desp=mas(hoy,1);
+  const filas=[['Bogotá',1,1],['Cerca de Bogotá',1,2],['Ciudades principales',2,4],['Resto del país',3,6]];
+  const primera=mas(desp,1);
+  $('#ll-t').innerHTML='Pide hoy y llega desde el <b>'+DIAL[primera.getDay()]+' '+primera.getDate()+' de '+MESL[primera.getMonth()]+'</b>';
+  const manana=Math.round((desp-hoy)/864e5)===1;
+  $('#ll-s').textContent=(manana?'Despachamos mañana':'Despachamos el '+DIAL[desp.getDay()]+' '+desp.getDate())
+    +'. Fechas estimadas, según tu ciudad.';
+  $('#ll-tabla').innerHTML=filas.map(([n,a,b])=>'<dt>'+n+'</dt><dd>'+rango(mas(desp,a),mas(desp,b))+'</dd>').join('');
+  /* Navidad: solo los cortes que no han pasado; pasado el último, nada. */
+  const vivos=NAVIDAD_CORTES.filter(([,f])=>f>=p);
+  const nav=$('#ll-nav');
+  if(vivos.length){
+    const dia=f=>+f.slice(8,10);
+    const bog=vivos.find(([n])=>n==='Bogotá'), otro=vivos.find(([n])=>n!=='Bogotá');
+    $('#ll-nav-t').innerHTML='<b>¿Es para Navidad?</b> '+(otro
+      ?'Pídelo a más tardar el <b>'+dia(otro[1])+' de diciembre</b>'+(otro[0]==='Resto del país'?'':' ('+otro[0].toLowerCase()+')')
+        +(bog?'; en Bogotá, el '+dia(bog[1])+'.':'.')
+      :'En Bogotá, pídelo a más tardar el <b>'+dia(bog[1])+' de diciembre</b>.');
+    $('#ll-chips').innerHTML=vivos.slice().reverse().map(([n,f])=>'<span class="ll-chip">'+n+' <b>'+dia(f)+' dic</b></span>').join('');
+    nav.hidden=false;
+  }
+  const det=$('#ll-det');
+  /* En computador la tabla va abierta; en el celular, plegada. */
+  if(matchMedia('(min-width:900px)').matches) det.open=true;
+  const marcar=()=>caja.classList.toggle('is-abierto',det.open);
+  det.addEventListener('toggle',marcar); marcar();
+  caja.hidden=false;
+}
+pintarLlegada();
+avanzarSolo($('#tst-rail'),{vel:38});
+avanzarSolo($('.cats-in'),{vel:32,bucle:true});
+pistaFiltros($('#filters'));
+
+/* Videos de clientas (.ugc-rail): se deslizan solos de continuo, en bucle, como
+   las reseñas (propietario, 2026-12-02: «que deslicen solos, tipo carrusel»).
+   Si caben todos (computador), no se mueven. */
+document.querySelectorAll('.ugc-rail .rail').forEach(r=>avanzarSolo(r,{vel:30,bucle:true}));
 })();
