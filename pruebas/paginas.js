@@ -216,9 +216,11 @@ const ids = h => new Set([...h.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
     ok(margen >= 12, `la pieza respeta el margen lateral (${margen} px)`);
     // Prueba social en la página de la pieza: reseñas y los 3 videos de
     // clientas, que no deben descargarse antes de verse (preload="none").
+    // Sin contar las copias del carrusel que se desliza solo (data-copia,
+    // 2026-12-02): son las mismas tres, para dar la vuelta sin salto.
     const social = await p.evaluate(() => ({
       resenas: !!document.getElementById('reseñas'),
-      videos: document.querySelectorAll('#historia video.ugc-v').length,
+      videos: document.querySelectorAll('#historia video.ugc-v:not([data-copia])').length,
       precarga: [...document.querySelectorAll('#historia video')].every(v => v.preload === 'none' && !v.autoplay),
     }));
     ok(social.resenas && social.videos === 3 && social.precarga,
@@ -789,7 +791,7 @@ const ids = h => new Set([...h.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
     const k = await p.evaluate(() => ({ primero: document.querySelector('.kit').id,
       piezas: document.querySelector('.kit .kit-paso:last-child').dataset.kitPiezas,
       bloques: document.querySelectorAll('.bv-b').length, resenas: document.querySelectorAll('#tst-rail .tst').length - 3, lista: !!document.getElementById('rp-lista'),
-      formulario: !!document.getElementById('rp-form'), videos: document.querySelectorAll('.ugc-v').length }));
+      formulario: !!document.getElementById('rp-form'), videos: document.querySelectorAll('.ugc-v:not([data-copia])').length }));
     /* El primero es el primero de kits.json (desde el 2026-10-30, las
        colecciones de los anuncios van arriba) y su último paso lleva todas
        sus piezas, brazalete incluido. */

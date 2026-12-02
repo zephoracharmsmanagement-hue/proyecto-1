@@ -355,8 +355,8 @@ const entre = (a, b) => a + Math.floor(azar() * (b - a + 1));
     /* Con una oferta de temporada el banner es el de la oferta y nombra solo
        el primer tramo (el segundo sigue en el recuadro de arriba). */
     ok(R.oferta
-      ? new RegExp(`paga ${p1 - g1} y llévate ${g1} gratis`, 'i').test(banner)
-      : new RegExp(`PAGA ${p1 - g1} Y LLÉVATE ${g1} GRATIS`).test(banner) && new RegExp(`Paga ${p2 - g2} y llévate ${g2}`).test(banner),
+      ? new RegExp(`lleva ${p1}, paga ${p1 - g1}`, 'i').test(banner)
+      : new RegExp(`LLEVA ${p1}, PAGA ${p1 - g1}`).test(banner) && new RegExp(`Lleva ${p2}, paga ${p2 - g2}`).test(banner),
       'el banner de arriba dice la misma promo', banner.trim());
 
     const ch = Object.keys(CAT.precios).filter(id => !CAT.pulseras.includes(id));
