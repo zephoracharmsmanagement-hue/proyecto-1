@@ -1056,7 +1056,13 @@ function etiquetaStock(p,id){
    en un enlace a WhatsApp, igual que ya hace `waEncargo` con el resto del
    catálogo. No toca páginas sin `.kit-paso`: el selector devuelve vacío. */
 function marcarKits(){
-  if(!STOCK&&!DISP) return;
+  /* Solo con la disponibilidad real (2026-12-02). Con el conteo de stock.json
+     el kit Spider-Verse quedó en «Agotado» con 12 pulseras en bodega: llegaron
+     por ajustar-inventario, que no toca stock.json, así que el conteo decía 0.
+     Y lo marcado no se desmarca al llegar el dato real. Si la disponibilidad
+     falla, no se marca nada: ante la duda no se bloquea la venta (el pago
+     revisa el inventario vivo y rechaza lo que de verdad no hay). */
+  if(!DISP) return;
   /* Los pasos son <button data-kit-piezas> desde el 2026-09-27; este selector
      buscaba solo `data-piezas` (de cuando eran enlaces) y no marcaba nada
      (2026-10-30, con Deadpool agotado en la Colección Avengers). El botón
