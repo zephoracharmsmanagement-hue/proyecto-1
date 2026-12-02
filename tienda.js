@@ -3770,4 +3770,34 @@ pintarLlegada();
 avanzarSolo($('#tst-rail'),{vel:38});
 avanzarSolo($('.cats-in'),{vel:32,bucle:true});
 pistaFiltros($('#filters'));
+
+/* Videos de clientas (.ugc-rail): pasan solos de uno en uno cada 5 s
+   (propietario, 2026-12-02, tras ver la previa). Con videos no sirve el avance
+   continuo de las reseñas: cada clip se queda quieto y centrado mientras se
+   ve. Mismas pausas que avanzarSolo: al tocarlo, deslizarlo o pasar el mouse;
+   solo en pantalla, con la pestaña a la vista y la hoja cerrada. Si caben
+   todos (computador), no se mueve. Al llegar al último vuelve al primero. */
+function pasarSolo(rail,{cada=5000}={}){
+  if(!rail||quietoPorPreferencia||!('IntersectionObserver' in window)) return;
+  let visible=false, mano=false, hasta=0;
+  const soltar=ms=>{ hasta=performance.now()+ms; };
+  ['pointerdown','touchstart','wheel','focusin'].forEach(ev=>rail.addEventListener(ev,()=>soltar(8000),{passive:true}));
+  rail.addEventListener('mouseenter',()=>{ mano=true; });
+  rail.addEventListener('mouseleave',()=>{ mano=false; soltar(2000); });
+  new IntersectionObserver(es=>{ visible=es[0].isIntersecting; if(visible) soltar(cada-500); },{threshold:.5}).observe(rail);
+  setInterval(()=>{
+    if(!visible||mano||document.hidden||hojaAbierta||performance.now()<hasta) return;
+    if(rail.scrollWidth<=rail.clientWidth+8) return;
+    const hijos=[...rail.children]; if(hijos.length<2) return;
+    const r=rail.getBoundingClientRect().left, x=rail.scrollLeft;
+    const ls=hijos.map(h=>h.getBoundingClientRect().left-r);
+    /* El que está alineado ahora es el más cerca de donde arranca el primero. */
+    const ref=ls[0]+x;
+    const i=ls.reduce((b,l,k)=>Math.abs(l-ref)<Math.abs(ls[b]-ref)?k:b,0);
+    const fin=x>=rail.scrollWidth-rail.clientWidth-8;
+    if(fin||i>=hijos.length-1) rail.scrollTo({left:0,behavior:'smooth'});
+    else rail.scrollBy({left:ls[i+1]-ls[i],behavior:'smooth'});
+  },cada);
+}
+document.querySelectorAll('.ugc-rail .rail').forEach(r=>pasarSolo(r));
 })();
