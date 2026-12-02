@@ -230,8 +230,10 @@ function main() {
      brazalete y charms contando igual y tope de 2. Se comprueba
      con los números de las reglas, no escritos aquí. */
   const [[p1, g1], [p2, g2]] = [reglas.promo.tramos[0], reglas.promo.tramos[reglas.promo.tramos.length - 1]];
-  comprobar(new RegExp(`paga ${p1 - g1} y llevate ${g1} gratis`, 'i').test(prompt) && new RegExp(`paga ${p2 - g2} y llevate ${g2} gratis`, 'i').test(prompt),
-    `anuncia «paga ${p1 - g1}, lleva ${g1} gratis» y «paga ${p2 - g2}, lleva ${g2}»`);
+  /* Desde el 2026-12-02 se dice «lleva 4, paga 3 · lleva 6, paga 4», con las
+     palabras de los anuncios (una clienta leyó «paga 3, lleva 1» al revés). */
+  comprobar(new RegExp(`lleva ${p1}, paga ${p1 - g1}`, 'i').test(prompt) && new RegExp(`lleva ${p2}, paga ${p2 - g2}`, 'i').test(prompt),
+    `anuncia «lleva ${p1}, paga ${p1 - g1}» y «lleva ${p2}, paga ${p2 - g2}»`);
   comprobar(/charms(, anillos)? y brazaletes cuentan igual/i.test(prompt),
     'dice que el brazalete cuenta como una pieza más');
   comprobar(/MENOR valor sale gratis/i.test(prompt),
@@ -338,8 +340,14 @@ function main() {
      página dice «¡Paga 3 y llévate 1 gratis!» en el banner (antes, «¡Lleva 4 y el 4° es gratis!»); la redacción del
      2026-09-22 («paga 3 y llévate el cuarto gratis») acompañaba a la escalera
      vieja y ya no sale en ninguna parte. */
-  comprobar(/paga 3 y llevate 1 gratis/i.test(prompt),
-    'usa la redacción del banner: «¡Paga 3 y llévate 1 gratis!»');
+  /* Desde el 2026-12-02 la página dice «¡Lleva 4, paga 3! · Lleva 6, paga 4»;
+     la frase anterior solo puede salir en una línea que diga que ya no se usa. */
+  comprobar(/lleva 4, paga 3/i.test(prompt),
+    'usa la redacción del banner: «¡Lleva 4, paga 3!»');
+  const promoAnterior = prompt.split('\n').filter(l => /paga 3 y ll[eé]vate 1 gratis/i.test(l) && !/ya NO digas|antes era/i.test(l));
+  comprobar(promoAnterior.length === 0,
+    'y la de antes, «paga 3 y llévate 1 gratis», solo aparece para decir que ya no se usa',
+    promoAnterior.length ? promoAnterior[0].trim().slice(0, 90) : undefined);
 
   const promoVieja = prompt.split('\n').filter(l => /paga 3 y ll[eé]vate el cuarto gratis/i.test(l));
   comprobar(promoVieja.length === 0,
