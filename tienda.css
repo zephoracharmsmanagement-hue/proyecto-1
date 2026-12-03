@@ -2280,6 +2280,7 @@ body.pag-campana .top-carrito{margin-left:auto}
 .dock-bar{background:var(--line)}
 body:not(.sel-vacia) .dock-n{color:#1f6b45;font-weight:500}
 body:not(.sel-vacia) .dock-n.is-envio{white-space:normal;line-height:1.25;color:var(--pagar,#A04D68)}
+.dock-n .nw{white-space:nowrap}
 body:not(.sel-vacia) .dock-open{color:var(--gris)}
 body:not(.sel-vacia) #dock-send{min-width:0;padding:13px 16px}
 .dock .btn--pagar{border-radius:11px}

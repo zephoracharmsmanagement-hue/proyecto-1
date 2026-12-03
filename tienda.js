@@ -1946,7 +1946,10 @@ function render(){
   if(ppVacio){ $('#dock-n').textContent=ppP.n; $('#dock-p').textContent=cop(ppP.p); }
   /* «Envío $15.000 · gratis si llevas 2» no cabe en un renglón a 360–390 px:
      ese aviso, y solo ese, puede partirse en dos (2026-12-03). */
-  $('#dock-n').classList.toggle('is-envio',!!piezas&&unaEnvio&&!unaMas&&!ppVacio);
+  const dnEnvio=!!piezas&&unaEnvio&&!unaMas&&!ppVacio;
+  $('#dock-n').classList.toggle('is-envio',dnEnvio);
+  /* …pero «gratis si llevas 2» va junto: partido, el «2» quedaba solo abajo. */
+  if(dnEnvio) $('#dock-n').innerHTML=textoEnvioUna(pago).replace(/ · (.*)$/,' · <span class="nw">$1</span>');
   /* Con la selección vacía el botón no puede decir «Comprar»: en Clarity las
      clientas lo tocaban con $0 y en kits.html no hacía nada (2026-11-20). Dice
      qué hacer y lleva ahí (ver destinoVacio). */
