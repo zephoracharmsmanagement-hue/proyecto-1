@@ -557,7 +557,7 @@ async function llenarDatos(p, d) {
         const v = await p.evaluate(() => ({ titulo: document.getElementById('titulo').textContent, entrada: document.getElementById('entrada').textContent,
           salidas: [...document.querySelectorAll('#fallo .salida')].map(a => ({ k: a.dataset.salida, href: a.getAttribute('href'), tx: a.textContent.replace(/\s+/g, ' '),
             visible: a.getBoundingClientRect().height >= 44 && a.getBoundingClientRect().right <= innerWidth + 1 })),
-          viejo: !document.querySelector('.btns').hidden, primeraALaVista: (() => { const r = document.querySelector('#fallo .salida').getBoundingClientRect(); return r.top > 0 && r.bottom <= innerHeight; })(),
+          viejo: !document.querySelector('.btns').hidden, primeraClase: document.querySelector('#fallo .salida').className, primeraALaVista: (() => { const r = document.querySelector('#fallo .salida').getBoundingClientRect(); return r.top > 0 && r.bottom <= innerHeight; })(),
           carrito: !!localStorage.getItem('zephora.carrito.v1'), desborda: document.documentElement.scrollWidth > innerWidth + 1,
           foto: (() => { const i = document.querySelector('.fallo-ped img'); return !!i && i.naturalWidth > 0; })() }));
         const de = k => v.salidas.find(s => s.k === k) || { tx: '', href: '' };
@@ -568,8 +568,9 @@ async function llenarDatos(p, d) {
           'las salidas se ven completas, con la foto del pedido, y el carrito sigue intacto', v.salidas.map(s => s.k).join(', '));
         ok(de('anticipado').tx.includes(cop(ant.total)) && de('anticipado').href === 'checkout.html?retomar=anticipado',
           `«Pagar con Nequi o tarjeta» muestra ${cop(ant.total)}, lo que cobraría el servidor`, de('anticipado').tx);
-        ok(de('contraentrega').tx.includes(cop(con.total)) && (con.envio > 0) === /envío/.test(de('contraentrega').tx),
-          `«Pagar al recibir» muestra ${cop(con.total)}${con.envio ? ' y dice cuánto es el envío' : ', sin recargo'}`, de('contraentrega').tx);
+        ok(de('contraentrega').tx.includes(cop(con.total)) && de('contraentrega').tx.includes(con.envio ? 'envío ' + cop(con.envio) : 'envío gratis')
+          && v.salidas[0].k === 'contraentrega' && /salida--uno/.test(v.primeraClase),
+          `«Pagar al recibir» va primero, muestra ${cop(con.total)} y dice ${con.envio ? 'el envío de contraentrega (' + cop(con.envio) + ')' : 'que el envío es gratis'}`, de('contraentrega').tx);
         ok(/^https:\/\/wa\.me\//.test(de('wa').href) && decodeURIComponent(de('wa').href).includes(cap[0].respuesta.referencia),
           'WhatsApp abre con la referencia del pedido ya escrita');
         ok((ant.total >= 50000) === !!de('addi').href, 'Addi solo se ofrece dentro de sus topes');

@@ -159,7 +159,7 @@ const U = BASE + '/index.html';
     + `\n  aparece al fijar el brazalete: ${xsBase ? 'sí ✓' : 'NO ✗'}`
     + `\n  y dice cuántas piezas faltan para la GRATIS: ${/Suma 3 piezas más.*GRATIS/.test(xsTxt) ? 'sí ✓' : 'NO ✗'} — "${xsTxt}"`
     + `\n  la barra dice cuánto falta para envío gratis: `
-    + `${/para envío gratis|envío gratis/.test(dockBase) ? 'sí ✓' : 'NO ✗'} — "${dockBase}"`
+    + `${/^Envío \$[\d.]+ · gratis si llevas \d$/.test(dockBase) ? 'sí ✓' : 'NO ✗'} — "${dockBase}"`
     + `\n  se retira con ${puestos} charms puestos: `
     + `${puestos < 3 || xsTres === false ? 'sí ✓' : 'NO ✗ (sigue pidiendo charms)'}`);
 
