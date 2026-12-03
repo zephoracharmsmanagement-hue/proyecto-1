@@ -81,8 +81,9 @@ const comprobar = (c, m, d) => {
         comprobar(v.tot === cop(t.total) && v.ship === (t.envio ? cop(t.envio) : 'Gratis'),
           `carrito, ${n} pieza(s), ${pago}: total ${cop(t.total)}, envío ${t.envio ? cop(t.envio) : 'gratis'}`, `${v.tot} · ${v.ship}`);
         if (n === 1) {
-          comprobar(/1 pieza más/.test(v.nota) && /1 más: envío gratis/.test(v.dock) && !v.corta,
-            'con una pieza dice que con una más el envío es gratis, y el aviso de la barra cabe', `${v.nota} | ${v.dock}`);
+          const una = 'Envío ' + cop(R.envio[pago]) + ' · gratis si llevas ' + R.envioGratisDesdePiezas;
+          comprobar(v.nota === una && v.dock === una && !v.corta,
+            `con una pieza el carrito y la barra dicen «${una}», y el aviso de la barra cabe`, `${v.nota} | ${v.dock}`);
           comprobar(v.ant === 'Envío ' + cop(R.envio.anticipado) && v.con === 'Envío ' + cop(R.envio.contraentrega),
             'los dos botones de pago muestran lo que cuesta cada envío', `${v.ant} / ${v.con}`);
         } else {
@@ -108,8 +109,9 @@ const comprobar = (c, m, d) => {
         comprobar(v.cajaVisible && v.sobreBoton && v.boton && !v.desborda
           && v.filas[0] === 'Piezas' + cop(t.subtotal) && v.filas[1] === 'Envío' + (t.envio ? cop(t.envio) : 'Gratis'),
           `carrito con ${n} pieza(s): las cuentas «Piezas» y «Envío» se ven junto al total, encima del botón`, v.filas.join(' · '));
-        comprobar(n === 1 ? v.aviso && /1 pieza más.*GRATIS/.test(v.avisoTx) : !v.aviso,
-          n === 1 ? 'y el aviso «Agrega 1 pieza más y el envío te sale GRATIS» está a la vista' : 'con el envío ya gratis no se muestra el aviso', v.avisoTx);
+        const una = 'Envío ' + cop(R.envio.anticipado) + ' · gratis si llevas ' + R.envioGratisDesdePiezas;
+        comprobar(n === 1 ? v.aviso && v.avisoTx === una : !v.aviso,
+          n === 1 ? `y el aviso «${una}» está a la vista` : 'con el envío ya gratis no se muestra el aviso', v.avisoTx);
         comprobar(v.titulo === (n === 1 ? 'Suma una más y el envío es gratis' : 'Te puede interesar'), 'el título de las sugerencias acompaña', v.titulo);
         await p.context().close();
       }
@@ -126,8 +128,9 @@ const comprobar = (c, m, d) => {
       await p.evaluate(() => document.querySelectorAll('#charms .pc:not(.is-out) .pc-add:not([aria-disabled="true"])')[1].click());
       await p.waitForTimeout(600);
       const a2 = await p.evaluate(() => { const a = document.getElementById('aviso-corto'), r = a.getBoundingClientRect(); return { tx: a.textContent, dentro: r.left >= 0 && r.right <= innerWidth }; });
-      comprobar(a1 === '✓ Agregado · con 1 más el envío es GRATIS' && a2.tx === '' && a2.dentro,
-        'al agregar la primera pieza el aviso dice «con 1 más el envío es GRATIS», sin «Ir a pagar»; con la segunda, en la grilla, ya no sale', `${a1} → «${a2.tx}»`);
+      const a1Esperado = '✓ Agregado · envío ' + cop(R.envio.anticipado) + ' · gratis si llevas ' + R.envioGratisDesdePiezas;
+      comprobar(a1 === a1Esperado && a2.tx === '' && a2.dentro,
+        `al agregar la primera pieza el aviso dice «${a1Esperado}», sin «Ir a pagar»; con la segunda, en la grilla, ya no sale`, `${a1} → «${a2.tx}»`);
       /* Y vuelve cuando hay otra noticia: la pieza que completa la promo. */
       await p.evaluate(async () => { for (const i of [2, 3]) { document.querySelectorAll('#charms .pc:not(.is-out) .pc-add:not([aria-disabled="true"])')[i].click(); await new Promise(r => setTimeout(r, 300)); } });
       await p.waitForTimeout(400);
@@ -139,6 +142,7 @@ const comprobar = (c, m, d) => {
     /* ── La pantalla de pago ── */
     const leer = p => p.evaluate(() => ({ tx: document.body.textContent.replace(/\s+/g, ' '),
       nota: document.getElementById('env-nota').textContent, boton: document.getElementById('confirmar').textContent,
+      aviso: [...document.querySelectorAll('#rc-totales .tot-aviso')].map(e => e.textContent).join(' | '),
       contraOff: document.querySelector('#ops-pago input[value="contraentrega"]').disabled,
       tope: document.getElementById('contra-tope').hidden ? '' : document.getElementById('contra-tope').textContent,
       pago: (document.querySelector('#ops-pago input:checked') || {}).value,
@@ -157,7 +161,10 @@ const comprobar = (c, m, d) => {
       const nac = await leer(p);
       comprobar(nac.boton.includes(cop(tNac.total)) && !nac.contraOff && nac.pago === 'contraentrega',
         `Antioquia, contraentrega: ${cop(tNac.total)}, igual que el servidor`, nac.boton);
-      comprobar(n === 1 ? /2 piezas o más el envío es gratis/.test(nac.nota) : /envío gratis/i.test(nac.nota), 'la nota del envío dice lo que corresponde', nac.nota);
+      comprobar(n === 1 ? nac.aviso === 'Envío ' + cop(tNac.envio) + ' · gratis si llevas ' + R.envioGratisDesdePiezas && nac.nota === ''
+        : /envío gratis/i.test(nac.nota) && nac.aviso === '',
+        n === 1 ? 'con una pieza, el resumen de arriba dice cuánto cuesta el envío de contraentrega y que con 2 es gratis' : 'la nota del envío dice que es gratis',
+        nac.aviso || nac.nota);
 
       await elegir(p, ESP);
       const esp = await leer(p);
@@ -166,7 +173,7 @@ const comprobar = (c, m, d) => {
         `${ESP}: el total pasa a ${cop(tEsp.total)} (envío ${cop(E.precio)}), igual que el servidor`, esp.boton);
       comprobar(esp.contraOff && esp.pago === 'anticipado' && esp.tope.includes(ESP),
         'la contraentrega queda deshabilitada, dice por qué, y el pago pasa a anticipado', `${esp.pago} · ${esp.tope}`);
-      comprobar(esp.nota.includes(cop(E.precio)) && esp.nota.includes(ESP) && esp.tx.includes('destino especial'),
+      comprobar(esp.nota.includes(cop(E.precio)) && esp.nota.includes(ESP) && esp.tx.includes('destino especial') && esp.aviso === '',
         'la nota y el renglón del envío explican el destino especial', esp.nota);
       comprobar(!esp.desborda, 'nada se desborda a lo ancho');
 
