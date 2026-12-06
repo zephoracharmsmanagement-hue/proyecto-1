@@ -215,6 +215,31 @@ async function main() {
       comprobar(dos.llenas === 6 && dos.regaladas === 2 && regalos.length === 2 && regalos.every(s => s.split('?')[0].endsWith(fotoB))
         && dos.tx.includes('¡Completo! 6 piezas por ' + cop(t2.total)) && dos.tx.includes('2 GRATIS · ahorras ' + cop(t2.descuento)),
         `con 2 brazaletes y 4 charms: las 6 casillas llenas y los 2 brazaletes en las de regalo, ${cop(t2.total)}`, JSON.stringify([dos.llenas, dos.regaladas, regalos, dos.tx]));
+      /* Y sin talla no se va a pagar (2026-12-05). El enlace del anuncio no
+         sabe la muñeca de nadie: los brazaletes llegan sin talla, la caja decía
+         «Ir a pagar» y el pago lo rechazaba recién al tocar Pagar («falta elegir
+         la talla»), con el formulario ya lleno. Ahora el botón pide las tallas
+         y la bolsa trae una fila de tallas por cada brazalete que no la tiene. */
+      comprobar(dos.boton === 'Elegir tallas e ir a pagar' && (dos.carrito.bases || []).length === 2 && dos.carrito.bases.every(x => !x.talla),
+        'con los 2 brazaletes sin talla, el botón de la caja pide las tallas (no «Ir a pagar»)', JSON.stringify([dos.boton, dos.carrito.bases]));
+      for (const boton of ['#dock-send', '#cp-kit [data-kitc-armar]']) {
+        await q.evaluate(() => { if (typeof abrir === 'function') abrir(false); });
+        await q.waitForTimeout(300);
+        await q.evaluate(s => document.querySelector(s).click(), boton);
+        await q.waitForTimeout(600);
+        const pide = await q.evaluate(() => ({ url: location.pathname, hoja: (document.getElementById('sheet') || { getAttribute: () => 'no hay bolsa' }).getAttribute('aria-hidden'),
+          filas: [...document.querySelectorAll('#sheet .srow-t')].filter(x => x.offsetParent).length,
+          botones: [...document.querySelectorAll('#sheet .srow-t')].map(x => x.querySelectorAll('[data-bolsa-talla]').length) }));
+        comprobar(!/checkout/.test(pide.url) && pide.hoja === 'false' && pide.filas === 2 && pide.botones.every(n => n === 5),
+          `${boton}: no va al pago; abre la bolsa con una fila de 5 tallas por cada brazalete`, JSON.stringify(pide));
+      }
+      for (let i = 0; i < 2; i++) {
+        await q.evaluate(() => document.querySelector('#sheet .srow-t [data-bolsa-talla]:not([aria-disabled="true"])').click());
+        await q.waitForTimeout(300);
+      }
+      const conT = await estado(q), quedan = await q.evaluate(() => document.querySelectorAll('#sheet .srow-t').length);
+      comprobar(quedan === 0 && conT.carrito.bases.length === 2 && conT.carrito.bases.every(x => !!x.talla) && conT.boton === 'Ir a pagar' && conT.total === cop(t2.total),
+        'con las 2 tallas elegidas en la bolsa, la caja vuelve a «Ir a pagar» y el total no cambia', JSON.stringify([quedan, conT.carrito.bases, conT.boton, conT.total]));
       /* «Elegir por mí», con el carrito vacío: talla, brazalete y los 3 primeros que haya. */
       await q.evaluate(() => localStorage.removeItem('zephora.carrito.v1'));
       await q.goto(BASE + '/' + c.archivo, { waitUntil: 'load' });

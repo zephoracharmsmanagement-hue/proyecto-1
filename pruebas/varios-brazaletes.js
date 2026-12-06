@@ -275,7 +275,16 @@ async function navegador({ duo, otro, charms }) {
     });
     const dePagina = Object.keys(cuenta).map(k => k + '×' + cuenta[k]).sort().join(' · ');
     comprobar(delServidor === dePagina, 'los renglones marcados GRATIS son los mismos que marca el servidor, con su talla', `${dePagina}  /  ${delServidor}`);
-    /* Más de los que hay: al llegar el inventario se recorta a lo que existe. */
+    /* Más de los que hay: al llegar el inventario se recorta a lo que existe.
+       Con el dato real, como en vivo (2026-12-05): el conteo de stock.json ya
+       no basta para quitar nada del carrito, porque no sabe lo que llegó
+       después. Aquí la disponibilidad real repite el conteo. */
+    await p.context().route('**/.netlify/functions/disponibilidad*', r => {
+      const items = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'assets', 'stock.json'), 'utf8')).items;
+      const piezas = [], brazaletes = [];
+      Object.entries(items).forEach(([id, it]) => it.tallas ? brazaletes.push({ id, tallas: it.tallas }) : piezas.push({ id, disponible: it.stock || 0 }));
+      return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ fuente: 'conteo-menos-apartado', piezas, brazaletes, empaques: [] }) });
+    });
     await sembrar(p, { base: A, bases: Array(duo.hay + 2).fill(A), charms: [] });
     await p.goto(BASE + '/index.html', { waitUntil: 'load' });
     await p.waitForTimeout(1800);

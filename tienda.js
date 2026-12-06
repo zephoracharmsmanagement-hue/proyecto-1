@@ -99,14 +99,20 @@ const inv = id => STOCK ? STOCK[id] : null;
 const real = id => { const r=DISP?DISP[id]:null;
   return r&&(typeof r.disponible==='number'||(r.tallas&&typeof r.tallas==='object'))?r:null; };
 /* Cada lectura prefiere la disponibilidad real y cae al conteo solo mientras
-   aquella no llega. La caída es segura para bloquear: lo real nunca supera al
-   conteo (es ese conteo menos lo vendido), así que lo que el conteo da por
-   agotado lo está de verdad. */
+   aquella no llega. Ojo: el conteo (stock.json) ya NO es un tope del dato
+   real. Lo que llega después del conteo entra por ajustar-inventario, que no
+   toca stock.json (2026-12-05: Doom, Loki o la Pulsera Spider-Man valen 0 ahí
+   y hay decenas en bodega). Sirve para pintar mientras tanto; nada que quite
+   o bloquee de verdad puede decidirse solo con él. */
 const unidades = id => { const r=real(id); if(r&&typeof r.disponible==='number') return r.disponible;
   const s=inv(id); return s&&typeof s.stock==='number' ? s.stock : null; };
 const tallasDe = id => { const r=real(id); if(r&&r.tallas) return r.tallas;
   const s=inv(id); return s&&s.tallas ? s.tallas : null; };
 const tallasLibres = id => { const t=tallasDe(id); return t ? Object.keys(t).filter(k=>t[k]>0) : null; };
+/* Un brazalete que no se puede pagar todavía: le falta la talla y el modelo
+   se vende por tallas (el servidor lo rechaza: «falta elegir la talla»).
+   Antes de que llegue el inventario se da por hecho que sí la necesita. */
+const sinTalla = b => !b.talla && (!STOCK&&!DISP || !!tallasDe(b.id));
 /* Piezas anunciadas que todavía no llegan (pedido del propietario,
    2026-11-15: «fichas Marvel, ponerlas como próximamente»). No se venden, como
    una agotada, pero dicen «Próximamente» y van al final de todo. Cuando lleguen
@@ -876,6 +882,21 @@ function fila(id,nombre,meta,precio,quitar,gratis){
     '<button class="srow-x" type="button" aria-label="Quitar '+nombre+'">✕</button>';
   r.querySelector('.srow-x').onclick=quitar;
   return r;
+}
+/* Debajo de un brazalete sin talla, en la bolsa: sus tallas para tocar
+   (2026-12-05). Llega así en los enlaces de los anuncios, que no saben la
+   muñeca de nadie. Una talla sin unidades —o ya tomada por otro brazalete
+   igual— va en gris. */
+function filaTalla(id,varios){
+  const lt=tallasLibres(id);
+  const usadas=x=>bases.filter(b=>b.id===id&&b.talla===x).length;
+  const sin=x=>!!lt&&(lt.indexOf(x)<0||usadas(x)>=topeTalla(id,x));
+  const t=document.createElement('div'); t.className='srow-t';
+  t.innerHTML='<p>Elige la talla'+(varios?' de este brazalete':'')+' <small>Tu muñeca + 2 cm</small></p><div class="srow-tr">'
+    +TALLAS.map(x=>'<button type="button" class="tbtn" data-bolsa-talla="'+x+'" data-bolsa-id="'+id+'"'
+      +(sin(x)?' aria-disabled="true" aria-label="Talla '+x+' centímetros, sin unidades"':' aria-label="Talla '+x+' centímetros"')+'>'+x+'</button>').join('')
+    +'</div>';
+  return t;
 }
 
 /* ¿Alguna pulsera tiene unidades en esta talla? Sirve para no recomendar una
@@ -1762,6 +1783,7 @@ function render(){
           r.querySelector('.srow-n').appendChild(m);
         }
         body.appendChild(r);
+        if(sinTalla({id:g.id,talla:g.talla})) body.appendChild(filaTalla(g.id,g.n>1));
       }
     });
     const cont={};
@@ -2290,6 +2312,10 @@ function comprar(){
     d.classList.remove('is-pide'); void d.offsetWidth; d.classList.add('is-pide');
     return;
   }
+  /* Sin talla no se va a pagar (2026-12-05). El enlace del anuncio «Dos
+     pulseras» trae los brazaletes sin talla; la caja decía «Ir a pagar» y el
+     pago los rechazaba recién al tocar Pagar, con el formulario ya lleno. */
+  if(bases.some(sinTalla)){ pedirTallasBolsa(); return; }
   tocado=true;
   guardar();
   /* Sin InitiateCheckout aquí: lo manda checkout.html al cargar, con los ids
@@ -2298,6 +2324,29 @@ function comprar(){
      2026-09-24. */
   location.href='checkout.html';
 }
+
+/* Abre la bolsa en la fila de tallas del primer brazalete que la necesita y
+   la hace parpadear (un aviso flotante quedaría detrás de la bolsa). */
+function pedirTallasBolsa(){
+  render(); abrir(true);
+  requestAnimationFrame(()=>{
+    const t=document.querySelector('#sheet .srow-t'); if(!t) return;
+    t.scrollIntoView({behavior:'smooth',block:'center'});
+    t.classList.remove('is-pide'); void t.offsetWidth; t.classList.add('is-pide');
+  });
+}
+/* Una talla tocada en la bolsa va al primer brazalete de ese modelo que no la
+   tenga; si queda otro sin talla, se señala su fila. */
+document.addEventListener('click',e=>{
+  const t=e.target.closest&&e.target.closest('[data-bolsa-talla]'); if(!t) return;
+  if(t.getAttribute('aria-disabled')==='true') return;
+  const b=bases.find(x=>x.id===t.dataset.bolsaId&&!x.talla); if(!b) return;
+  b.talla=t.dataset.bolsaTalla;
+  tocado=true;
+  render();
+  const sig=document.querySelector('#sheet .srow-t');
+  if(sig){ sig.classList.remove('is-pide'); void sig.offsetWidth; sig.classList.add('is-pide'); }
+});
 
 /* Los dos botones llevan al checkout. El pedido por WhatsApp desde el carrito
    se retiró: los enlaces de asesoría del resto de la página siguen ahí. */
@@ -2627,7 +2676,7 @@ function pintarKitCampana(est){
   else if(n===4) m=(bzGratis?'¡Brazalete GRATIS!':'¡1 pieza GRATIS!')+' Vas en <strong>'+cop(est.total)+'</strong>.<br>Agrega 2 piezas más: <b>pagas 1 y la otra es GRATIS</b>';
   else if(n===5) m='Vas en <strong>'+cop(est.total)+'</strong>, con 1 pieza GRATIS.<br>Agrega 1 más y <b>también te sale GRATIS</b>';
   else m='¡Completo! '+n+' piezas por <strong>'+cop(est.total)+'</strong><br><b>'+est.nGratis+' GRATIS · ahorras '+cop(est.ahorro)+'</b>';
-  const listo=B&&c>=3, pideTalla=!B&&c>=3;
+  const listo=B&&c>=3, pideTalla=!B&&c>=3, nST=bases.filter(sinTalla).length;
   k.innerHTML='<div class="cpk-tx"><span class="cpk-e">Arma tu kit · hasta 2 piezas GRATIS</span>'
     +'<b class="cpk-n">Tú eliges los charms, nosotros regalamos</b></div>'
     +'<div class="cpk-s" aria-hidden="true">'+casilla(0)+casilla(1)+casilla(2)+casB+casilla(3)+casilla(4)+'</div>'
@@ -2638,7 +2687,7 @@ function pintarKitCampana(est){
           +(libres.indexOf(x)<0?' aria-disabled="true" aria-label="Talla '+x+' centímetros, sin unidades"':' aria-label="Talla '+x+' centímetros"')+'>'+x+'</button>').join('')
         +'</div><p class="cpk-nota">'+(c>=3?'Va con los charms que elegiste.':'Lo completamos con '+pl(3-c,'charm','charms')+'; los cambias cuando quieras.')+'</p></div>'
       :'<button type="button" class="btn btn--pagar cpk-b'+(listo||pideTalla?'':' cpk-b--sec')+'" data-kitc-armar>'
-        +(listo?'Ir a pagar':pideTalla?'Elegir talla e ir a pagar':'Elegir por mí')+'</button>');
+        +(listo?(nST>1?'Elegir tallas e ir a pagar':nST?'Elegir talla e ir a pagar':'Ir a pagar'):pideTalla?'Elegir talla e ir a pagar':'Elegir por mí')+'</button>');
   k.hidden=false;
 }
 document.addEventListener('click',e=>{
@@ -3437,22 +3486,30 @@ function alLlegarInventario(){
        teclea 5 unidades a mano, pero un enlace sí las puede traer—, y también
        arregla el caso de siempre: un carrito guardado hace días contra un
        inventario que bajó. Sin esto la página promete unidades que el servidor
-       va a rechazar después con un 409, ya con la clienta decidida. */
-    const puestos={};
-    sel=sel.filter(id=>{
-      if(agotado(id)) return false;
-      puestos[id]=(puestos[id]||0)+1;
-      return puestos[id]<=tope(id);
-    });
-    /* Un modelo agotado sale; de una talla, no quedan más de las que hay
-       (una talla sin unidades se deja, como antes: el aviso lo da el pago). */
-    const dados={};
-    bases=bases.filter(b=>{
-      if(agotado(b.id)) return false;
-      if(!b.talla) return true;
-      const k=b.id+'|'+b.talla; dados[k]=(dados[k]||0)+1;
-      return dados[k]<=Math.max(1,topeTalla(b.id,b.talla));
-    });
+       va a rechazar después con un 409, ya con la clienta decidida.
+       Solo con la disponibilidad real (2026-12-05), como marcarKits(): el
+       conteo de stock.json llega casi siempre primero y da 0 a lo que llegó
+       por ajustar-inventario, así que el carrito guardado perdía en silencio
+       Doom, Loki, Viuda Negra o la Pulsera Spider-Man a quien volvía del pago
+       o regresaba otro día. Si /disponibilidad falla no se quita nada: el
+       pago revisa el inventario vivo y rechaza lo que de verdad no hay. */
+    if(DISP){
+      const puestos={};
+      sel=sel.filter(id=>{
+        if(agotado(id)) return false;
+        puestos[id]=(puestos[id]||0)+1;
+        return puestos[id]<=tope(id);
+      });
+      /* Un modelo agotado sale; de una talla, no quedan más de las que hay
+         (una talla sin unidades se deja, como antes: el aviso lo da el pago). */
+      const dados={};
+      bases=bases.filter(b=>{
+        if(agotado(b.id)) return false;
+        if(!b.talla) return true;
+        const k=b.id+'|'+b.talla; dados[k]=(dados[k]||0)+1;
+        return dados[k]<=Math.max(1,topeTalla(b.id,b.talla));
+      });
+    }
     render();
     aplicarFiltro(filtroActual);
     pintarCalculadora();   /* ahora sí puede marcar las tallas sin unidades */
