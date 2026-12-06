@@ -3861,4 +3861,100 @@ pistaFiltros($('#filters'));
    las reseñas (propietario, 2026-12-02: «que deslicen solos, tipo carrusel»).
    Si caben todos (computador), no se mueven. */
 document.querySelectorAll('.ugc-rail .rail').forEach(r=>avanzarSolo(r,{vel:30,bucle:true}));
+
+/* ── Regalo y WhatsApp nunca encima de un precio o un botón (2026-12-06) ──
+ *
+ * Decisión 3 del propietario: en kit-spider-verse las pestañas tapaban el
+ * precio y «Lo quiero completo». No se quitan ni se mueven de lado: si al
+ * desplazarse quedarían encima de un precio, un botón o la barra de pago,
+ * suben lo justo para no taparlo, y vuelven a su sitio cuando ya no estorban.
+ * El grupo «hoy» de la prueba de llegada ve la tienda como estaba. */
+(function(){
+  if(document.documentElement.dataset.llegada==='hoy') return;
+  const NO_TAPAR='.ll-btn,.ll-talla,.ll-precio,.ll-enlaces a,.ll-chip,.ll-barra.is-on,.ll-pz-c,.ll-pz-talla,.btn,.pc-add,.pc-price,.pr-hoy,.col-paso,.cpk-b,.tbtn,.dock,[data-no-tapar]';
+  let pend=false;
+  const dentro=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom+6&&a.bottom>b.top-6;
+  function acomodar(){
+    pend=false;
+    const fl=[...document.querySelectorAll('.cp-wa-float,.susc-fab')].filter(f=>!f.hidden&&f.offsetParent!==null);
+    if(!fl.length) return;
+    fl.forEach(f=>{ f.style.transform=''; });
+    const vh=innerHeight, prot=[...document.querySelectorAll(NO_TAPAR)]
+      .map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height&&r.bottom>0&&r.top<vh);
+    /* De abajo hacia arriba: la que sube pasa a ser obstáculo de la de arriba. */
+    fl.sort((a,b)=>b.getBoundingClientRect().top-a.getBoundingClientRect().top).forEach(f=>{
+      const r0=f.getBoundingClientRect(); let dy=0;
+      for(let i=0;i<6;i++){
+        const r={left:r0.left,right:r0.right,top:r0.top-dy,bottom:r0.bottom-dy};
+        const o=prot.find(p=>dentro(r,p)); if(!o) break;
+        dy=r0.bottom-(o.top-8);
+      }
+      if(r0.top-dy<70) dy=0;          /* no se mete bajo la cabecera */
+      if(dy>0) f.style.transform='translateY('+(-Math.round(dy))+'px)';
+      const r=f.getBoundingClientRect(); prot.push({left:r.left,right:r.right,top:r.top,bottom:r.bottom});
+    });
+  }
+  const pedir=()=>{ if(!pend){ pend=true; requestAnimationFrame(acomodar); } };
+  addEventListener('scroll',pedir,{passive:true}); addEventListener('resize',pedir);
+  new MutationObserver(pedir).observe(document.body,{childList:true,attributes:true,attributeFilter:['class','hidden']});
+  setTimeout(pedir,300);
+})();
+
+/* ── Puente para las páginas de llegada (2026-12-06) ──
+ *
+ * llegada.js (la pulsera del anuncio, lista) y armador.js (el carrusel) arman
+ * su pulsera con las MISMAS reglas de este carrito: precios de hoy, piezas
+ * gratis, inventario real y tallas. No guardan nada por su cuenta: el carrito
+ * solo cambia cuando la clienta toca el botón (llevar). Un kit es
+ * {bases:[{id,talla}], charms:[id,…]}. */
+const cuentaDe=k=>{
+  const bs=(k.bases||[]).filter(b=>PU[b.id]), cs=(k.charms||[]).filter(id=>CH[id]);
+  const n=bs.length+cs.length, sub=bs.reduce((s,b)=>s+PU[b.id].p,0)+cs.reduce((s,id)=>s+CH[id].p,0);
+  const gr=gratisDe(cs,bs,precioPieza), ah=gr.reduce((s,x)=>s+x.p,0);
+  return {piezas:n, subtotal:sub, gratis:gr, ahorras:ah, total:sub-ah,
+    envio:n>=ENVIO_GRATIS_DESDE?0:ENVIO.anticipado};
+};
+let alDisp=[];
+new MutationObserver(()=>{ if(DISP&&alDisp.length){ const f=alDisp; alDisp=[]; f.forEach(fn=>{ try{ fn(); }catch(e){} }); } })
+  .observe(document.body,{attributes:true,attributeFilter:['class']});
+window.zcTienda={
+  TALLAS:TALLAS.slice(), cop:cop,
+  pieza:id=>{ const x=CH[id]||PU[id]; return x?{id:id,n:x.n,p:x.p,lista:x.lista,off:x.off,brazalete:!!PU[id]}:null; },
+  foto:id=>imgDe(id)||('assets/'+id+'.webp'),
+  cuenta:cuentaDe,
+  hayDato:()=>!!DISP,
+  /* Solo con la disponibilidad real (ver alLlegarInventario): antes, nada
+     se da por agotado. */
+  agotado:id=>!!DISP&&agotado(id), unidades:id=>DISP?unidades(id):null,
+  tallasLibres:id=>DISP?tallasLibres(id):null, tallas:id=>DISP?tallasDe(id):null,
+  /* Llama fn cuando ya manda la disponibilidad real (o de una vez si ya llegó). */
+  alInventario:fn=>{ if(DISP) fn(); else alDisp.push(fn); },
+  carrito:()=>({bases:bases.map(b=>({id:b.id,talla:b.talla})),charms:sel.slice()}),
+  /* «La quiero»: con la bolsa vacía, el kit pasa a ser la bolsa y se va a
+     pagar (o a pedir las tallas que falten). Con piezas ya elegidas, el kit
+     se SUMA a lo que había —nunca lo pisa— y se abre la bolsa para que vea
+     todo junto antes de pagar. */
+  llevar:(k,o)=>{
+    o=o||{};
+    /* Agotado solo con la disponibilidad real: el conteo viejo da 0 a lo que
+       llegó después (Doom, Loki…). Sin el dato, el pago revisa el inventario. */
+    const fuera=id=>!!DISP&&agotado(id);
+    const bs=(k.bases||[]).filter(b=>PU[b.id]&&!fuera(b.id)).map(b=>({id:b.id,talla:b.talla||null}));
+    const cs=(k.charms||[]).filter(id=>CH[id]&&!fuera(id));
+    const habia=bases.length+sel.length;
+    origenAdd=o.origen||'llegada';
+    bs.forEach(b=>{ if(bases.length<MAX_BRAZALETES&&(!DISP||nBase(b.id,b.talla)<topeTalla(b.id,b.talla))) bases.push(b); });
+    cs.forEach(id=>{ if(sel.length<MAX_CHARMS&&(!DISP||sel.filter(x=>x===id).length<tope(id))) sel.push(id); });
+    tocado=true;
+    const ids=bs.map(b=>b.id).concat(cs);
+    track('AddToCart',{content_type:'product',content_ids:ids,content_name:o.nombre||'Llegada',
+      value:cuentaDe({bases:bs,charms:cs}).total,origen:origenAdd});
+    render();
+    if(habia||o.soloSumar){ abrir(true); avisoCorto(habia?'Lo sumamos a lo que ya tenías en tu bolsa':'Listo, está en tu bolsa'); return; }
+    comprar();
+  },
+  abrirBolsa:()=>abrir(true),
+  pagar:()=>comprar()
+};
+document.dispatchEvent(new Event('zc-tienda'));
 })();

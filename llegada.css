@@ -1,0 +1,152 @@
+/* Llegada desde un anuncio (llegada.html y la portada de campana-marvel.html).
+   Bocetos aprobados el 2026-12-06: la foto del anuncio sin texto a media
+   pantalla (5:4), nombre, precio, talla y un solo botón; debajo, pieza por
+   pieza. Ver llegada.js. */
+.ll{max-width:620px;margin:0 auto}
+.ll p{margin:0}
+.ll-franja{animation:none!important;opacity:1!important;display:flex;align-items:center;justify-content:center;padding:7px 10px}
+.ll-pild{display:inline-flex;align-items:center;min-height:23px;padding:2px 12px;border-radius:12px;background:#F7C9DA;color:#2A1F2E;
+  font:500 13px/1.2 Jost,sans-serif;letter-spacing:.02em;text-transform:none}
+
+.ll-sec{background:var(--bone)}
+.ll-foto{position:relative;aspect-ratio:5/4;max-height:52vh;width:100%;background:#151218;overflow:hidden}
+.ll-foto img{width:100%;height:100%;object-fit:cover}
+.ll-info{padding:14px 16px 4px}
+.ll-t{font-size:30px;line-height:1.08;letter-spacing:.02em}
+.ll-sub{margin-top:5px!important;font-size:13.5px;color:var(--gris);letter-spacing:.02em}
+.ll-nf{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.ll-precio{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px!important}
+.ll-precio b{font:500 26px/1 Jost,sans-serif;color:var(--plum);font-variant-numeric:lining-nums tabular-nums}
+.ll-precio--d{margin-top:0!important}
+.ll-ahorro{font:500 12.5px/1 Jost,sans-serif;color:var(--pagar);background:var(--rose-soft);padding:6px 9px;border-radius:2px;letter-spacing:.03em}
+.ll-cuotas{margin-top:10px!important;padding:8px 11px;background:#fff;border:1px solid var(--line);border-radius:3px;font-size:13.5px}
+.ll-cuotas b{display:block;font-weight:500}
+.ll-cuotas small{display:block;color:var(--gris-suave);font-size:12px;margin-top:2px}
+
+.ll-compra{display:flex;gap:8px;margin-top:14px}
+.ll-talla{flex:0 0 104px;min-height:54px;border:1px solid var(--ink);background:#fff;border-radius:2px;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 14px;
+  font:400 13px/1 Jost,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--ink)}
+.ll-talla.is-ok{justify-content:center;gap:6px;letter-spacing:.04em}
+.ll-ok{color:#2e7d5b}
+.ll-btn{flex:1 1 auto;min-height:54px;border:0;border-radius:2px;background:var(--pagar);color:#fff;cursor:pointer;padding:0 12px;
+  font:500 13.5px/1.2 Jost,sans-serif;letter-spacing:.09em;text-transform:uppercase}
+.ll-btn:active{transform:translateY(1px)}
+.ll-btn--ancho{display:block;width:100%;margin-top:12px}
+.ll-btn--sec{background:var(--pagar)}
+.ll-enlaces{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:14px;padding-bottom:10px;font-size:13px;line-height:16px}
+.ll-enlaces a{padding:14px 0;margin:-14px 0;color:var(--plum);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(92,61,99,.38);white-space:nowrap}
+.ll-enlaces a.ll-der{text-decoration:none;color:var(--ink);font-weight:500}
+.ll-enlaces a.ll-der span{color:var(--plum)}
+.ll-nota-env{margin-top:8px!important;font-size:12.5px;color:var(--gris-suave);text-align:center}
+.ll-agot{margin-top:12px!important;font-size:14px;color:var(--pagar)}
+.ll-baja{display:block;margin:14px 0 6px;padding:10px 0;border-top:2px solid var(--rose);width:max-content;
+  font:500 24px/1.1 'Cormorant Garamond',Georgia,serif;color:var(--ink);text-decoration:none}
+
+/* Letra y signo (Inicial y signo) */
+.ll-elige{margin-top:10px}
+.ll-elige-h{font-size:13.5px;margin-top:8px!important}
+.ll-elige-h b{font-weight:500}
+.ll-elige-h span{color:var(--plum)}
+.ll-tira{display:flex;gap:6px;overflow-x:auto;padding:6px 2px 4px;margin:0 -16px;padding-left:16px;scrollbar-width:none}
+.ll-tira::-webkit-scrollbar{display:none}
+.ll-chip{flex:0 0 auto;min-width:40px;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:3px;background:#fff;cursor:pointer;
+  font:500 15px/1 Jost,sans-serif;color:var(--ink)}
+.ll-chip--s{font-size:13px;font-weight:400}
+.ll-chip.is-on{border-color:var(--plum);background:var(--plum);color:#fff}
+.ll-chip[aria-disabled="true"]{border-style:dashed;color:#b9b0b6;background:#f7f4f5;text-decoration:line-through;cursor:default}
+
+/* Dos pulseras */
+.ll-dos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.ll-dos-b{background:#fff;border:1px solid var(--line);border-radius:3px;padding:9px 9px 10px}
+.ll-dos-b h3{font-size:18px;line-height:1.1}
+.ll-dos-b p{font-size:12px;color:var(--gris);margin:3px 0 8px!important;min-height:2.4em}
+.ll-dos-b .ll-talla{width:100%;min-height:44px}
+
+/* Pieza por pieza */
+.ll-sec--lista{padding-bottom:10px}
+.ll-lista-h{padding:18px 16px 8px;display:flex;align-items:baseline;justify-content:space-between;scroll-margin-top:80px}
+.ll-lista-h h2{font-size:23px;line-height:1.1}
+.ll-lista-h span{font-size:12px;color:var(--gris-suave);letter-spacing:.06em}
+.ll-lista{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ll-grupo{padding:10px 16px 4px;font:500 12px/1 Jost,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--plum);border-top:1px solid var(--line)}
+.ll-grupo span{color:var(--gris-suave);letter-spacing:.04em;text-transform:none;font-weight:400;margin-left:4px}
+.ll-pz{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 44px 6px 16px;border-top:1px solid var(--line)}
+.ll-lista>.ll-pz:first-child{border-top:0}
+.ll-pz-f{flex:0 0 44px;width:44px;height:44px;border-radius:3px;border:1px solid var(--line);background:#fff;object-fit:contain;padding:2px}
+.ll-pz-t{flex:1;min-width:0}
+.ll-pz-n{font-size:14.5px;line-height:1.2}
+.ll-pz-m{font-size:11.5px;line-height:1.25;color:var(--gris-suave);margin-top:2px!important}
+.ll-pz-p{font-size:12.5px;line-height:1.2;color:var(--gris);margin-top:2px!important;font-variant-numeric:lining-nums}
+.ll-pz-c{position:relative;z-index:1;flex:0 0 auto;border:0;background:none;cursor:pointer;padding:14px 8px;margin:-14px -8px;font:400 12.5px/16px Jost,sans-serif;
+  color:var(--plum);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(92,61,99,.35)}
+.ll-pz--base{align-items:flex-start;padding-top:10px;padding-bottom:10px}
+.ll-pz-fila{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px}
+.ll-pz-talla{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 10px;border:1px solid var(--ink);border-radius:2px;background:#fff;
+  cursor:pointer;font:400 12.5px/1 Jost,sans-serif;color:var(--ink);white-space:nowrap}
+.ll-pz-talla.is-falta{border-color:var(--pagar);color:var(--pagar)}
+.ll-pz--agotada{background:var(--rose-soft)}
+.ll-pz--agotada .ll-pz-f{opacity:.45}
+.ll-pz--agotada .ll-pz-p{color:var(--pagar);font-weight:500}
+.ll-conf{margin:10px 16px 0;display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border:1px solid var(--line);border-radius:3px}
+.ll-conf div{padding:8px 5px 7px;text-align:center;font-size:11.5px;line-height:1.25;color:var(--gris)}
+.ll-conf div+div{border-left:1px solid var(--line)}
+.ll-conf svg{display:block;margin:0 auto 3px;color:var(--plum)}
+.ll-mas{display:block;margin:14px 16px 4px;text-align:center;padding:12px;border:1px solid var(--ink);border-radius:2px;
+  font:400 12.5px/1 Jost,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);text-decoration:none}
+
+/* Doctor Doom: primero la pieza, debajo la pulsera completa */
+.ll-sec--set{padding-top:4px}
+.ll-set-h{font-size:27px;padding:16px 16px 10px;scroll-margin-top:70px}
+.ll-sec--set .ll-foto{margin:0 16px;width:auto;border-radius:3px 3px 0 0}
+
+/* Barra de abajo, solo con la bolsa vacía (con piezas manda la barra de pago de la tienda) */
+.ll-barra{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:78;height:64px;background:#fff;border-radius:14px;
+  border:1px solid var(--line);box-shadow:0 8px 28px rgba(42,31,46,.18);display:flex;align-items:center;gap:10px;padding:0 9px 0 10px;
+  transform:translateY(150%);visibility:hidden;transition:transform .28s ease,visibility .28s}
+.ll-barra.is-on{transform:none;visibility:visible}
+body:not(.sel-vacia) .ll-barra{display:none}
+.ll-barra img{width:44px;height:44px;border-radius:7px;object-fit:cover}
+.ll-barra-t{flex:1;min-width:0;line-height:1.15}
+.ll-barra-t small{display:block;font-size:12px;color:var(--pagar);letter-spacing:.02em}
+.ll-barra-t b{display:block;font:500 18px/1.15 Jost,sans-serif;font-variant-numeric:lining-nums tabular-nums;margin-top:2px}
+.ll-barra .ll-btn{flex:0 0 auto;min-height:46px;padding:0 18px;border-radius:9px}
+@media(min-width:900px){.ll-barra{left:auto;right:24px;width:440px}}
+
+/* Hojas (talla y cambiar) */
+.ll-hoja{position:fixed;inset:0;z-index:120;background:rgba(32,22,36,.55);display:flex;align-items:flex-end;justify-content:center}
+.ll-hoja[hidden]{display:none}
+.ll-hoja-caja{position:relative;width:100%;max-width:620px;max-height:86vh;overflow:auto;background:#fff;border-radius:16px 16px 0 0;
+  padding:18px 18px calc(22px + env(safe-area-inset-bottom));transform:translateY(30px);opacity:.6;transition:transform .22s ease,opacity .22s}
+.ll-hoja.is-on .ll-hoja-caja{transform:none;opacity:1}
+.ll-hoja-x{position:absolute;right:6px;top:6px;width:44px;height:44px;border:0;background:none;font-size:18px;color:var(--gris);cursor:pointer}
+.ll-hoja h3{font-size:24px;line-height:1.15;margin:0 40px 4px 0}
+.ll-hoja-sub{font-size:13.5px;color:var(--gris);margin:0 0 14px!important}
+.ll-hoja-sub b{color:var(--ink);font-weight:500}
+.ll-tallas{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.ll-tallas button{height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--ink);border-radius:3px;
+  background:#fff;cursor:pointer;font:500 18px/1 Jost,sans-serif;color:var(--ink);font-variant-numeric:lining-nums}
+.ll-tallas button small{font:400 10px/1.1 Jost,sans-serif;color:var(--gris-suave);margin-top:5px;text-align:center}
+.ll-tallas button.is-on{background:var(--plum);border-color:var(--plum);color:#fff}
+.ll-tallas button.is-on small{color:#f1e6f3}
+.ll-tallas button.no{border:1px dashed #cfc7cc;color:#b9b0b6;background:#f7f4f5;cursor:default}
+.ll-tallas button.no small{color:#b9b0b6}
+.ll-hoja-ayuda{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
+.ll-hoja-ayuda a{color:var(--plum)}
+.ll-ops{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.ll-ops button{border:1px solid var(--line);border-radius:3px;padding:7px 6px 8px;text-align:center;background:#fff;cursor:pointer;font-family:inherit;color:var(--ink)}
+.ll-ops img{width:100%;aspect-ratio:1;object-fit:contain}
+.ll-ops span{display:block;font-size:12.5px;line-height:1.2;margin-top:4px}
+.ll-ops small{display:block;font-size:11.5px;color:var(--gris);margin-top:2px}
+html.ll-con-hoja{overflow:hidden}
+
+/* Decisión 2: la campaña Marvel abre con la foto del anuncio y la pulsera lista;
+   el título y las casillas de antes quedan para el grupo «hoy» de la prueba. */
+body.ll-portada .cp-hero{display:none}
+body.ll-portada #ll{margin-bottom:6px}
+
+/* «Tu pulsera te está esperando»: sus piezas, en fila, sobre blanco */
+.ll-vuelve{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:18px 12px;background:#fff;border-bottom:1px solid var(--line);min-height:150px}
+.ll-vuelve img{width:86px;height:86px;object-fit:contain}
+
+#b-filters[hidden]{display:none}

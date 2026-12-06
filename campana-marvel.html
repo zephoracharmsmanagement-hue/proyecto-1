@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- ruta-llegada: la escribe herramientas/gen_llegada.py -->
+<script>(function(){try{var q=new URLSearchParams(location.search),h=document.documentElement,g=null,f=q.get("llegada"),a="";try{g=localStorage.getItem("zc.llegada")}catch(e){}if(f==="nueva"||f==="hoy"){g=f;try{localStorage.setItem("zc.llegada",g)}catch(e){}}if(g)h.setAttribute("data-llegada",g);var c=(q.get("utm_content")||"").toLowerCase();if(c.normalize)c=c.normalize("NFD").replace(/[\u0300-\u036f]/g,"");var M=[["las 2 pulseras","dos-pulseras-hulk"],["dos pulseras","dos-pulseras"],["spider-verse","spider-verse"],["doctor doom","doom"],["tus heroes","tus-heroes"],["inicial y signo","inicial-signo"],["3 cuotas","kit-cuotas"],["d1 · oferta","oferta"],["arma tu equipo","carrusel"],["asi la preparamos","vuelve"]];for(var i=0;i<M.length;i++)if(c.indexOf(M[i][0])>=0){a=M[i][1];break}if(!a&&f==="nueva")a=q.get("a")||"";if(!a)return;var p=location.pathname.replace(/^.*\//,"");if(a==="carrusel"){var m=p.match(/^producto-(.+)\.html$/);a=!m?"equipo":m[1]==="pulsera-avengers"?"pulsera":"pieza-"+m[1]}if(a==="vuelve"){var b=null;try{b=JSON.parse(localStorage.getItem("zephora.carrito.v1")||"null")}catch(e){}if(!b||!b.cuando||Date.now()-b.cuando>6048e5||!((b.bases||[]).length||(b.charms||[]).length))return}if(!g){g=Math.random()<.5?"nueva":"hoy";try{localStorage.setItem("zc.llegada",g)}catch(e){}h.setAttribute("data-llegada",g)}var w=window;w.clarity=w.clarity||function(){(w.clarity.q=w.clarity.q||[]).push(arguments)};w.clarity("set","llegada",g);w.clarity("set","llegada_anuncio",a);if(g!=="nueva")return;w.zcLlega=1;q.set("a",a);["llegada","p","e","sug","k","pago","pedido"].forEach(function(k){q.delete(k)});location.replace("llegada.html?"+q.toString()+location.hash)}catch(e){}})()</script>
+<!-- /ruta-llegada -->
 <title>Tus héroes, en tu muñeca · Colección Marvel · Zephora Charms</title>
 <meta name="description" content="Tus héroes, en tu muñeca: Charms en Plata 925 con sello, sobre la Pulsera Avengers en baño de plata. Toca «Agregar» y arma la tuya.">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNCIgZmlsbD0iIzJBMUYyRSIvPjx0ZXh0IHg9IjE2IiB5PSIyMyIgZm9udC1mYW1pbHk9Ikdlb3JnaWEsc2VyaWYiIGZvbnQtc2l6ZT0iMTkiIGZpbGw9IiNGNkYzRjQiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlo8L3RleHQ+PC9zdmc+">
@@ -44,6 +47,7 @@ src="https://www.facebook.com/tr?id=2005297310144764&ev=PageView&noscript=1"/></
 {"@context":"https://schema.org","@type":"OnlineStore","name":"Zephora Charms","description":"Charms en Plata Esterlina 925 con sello grabado y brazaletes con baño de plata de alta calidad. Envíos a toda Colombia.","url":"https://zephoracharms.com/","telephone":"+573018990672","email":"zephoracharms@gmail.com","taxID":"1019151696-3","foundingDate":"2024","priceRange":"$$","currenciesAccepted":"COP","areaServed":{"@type":"Country","name":"Colombia"},"address":{"@type":"PostalAddress","addressLocality":"Bogotá","addressRegion":"Bogotá D.C.","addressCountry":"CO"},"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"opens":"09:00","closes":"18:00"},"sameAs":["https://instagram.com/zephora_charms","https://wa.me/573018990672"]}
 </script>
 <link rel="stylesheet" href="tienda.css">
+<link rel="stylesheet" href="llegada.css?v=20261206">
 <script src="/assets/clarity.js" defer></script>
 </head>
 <body class="pag-campana" data-campana="marvel" data-vacio="#destacadas">
@@ -88,6 +92,7 @@ src="https://www.facebook.com/tr?id=2005297310144764&ev=PageView&noscript=1"/></
   </div>
 </header>
 
+<main class="ll" id="ll" data-a="tus-heroes" data-portada hidden aria-label="Tus héroes, en tu muñeca"></main>
 <section class="cp-hero wrap cp-hero--kit" id="top">
   <span class="eyebrow">Colección Marvel</span>
   <h1>Tus héroes, en tu muñeca</h1>
@@ -522,6 +527,11 @@ src="https://www.facebook.com/tr?id=2005297310144764&ev=PageView&noscript=1"/></
 </div>
 
 <script src="tienda.js" defer></script>
+<!-- Llegada desde un anuncio: barra de abajo y hojas de talla y cambio (llegada.js). -->
+<div class="ll-barra" id="ll-barra" aria-hidden="true"><img src="data:," alt=""><div class="ll-barra-t"><small></small><b></b></div><button type="button" class="ll-btn">La quiero</button></div>
+<div class="ll-hoja" id="ll-hoja" hidden><div class="ll-hoja-caja" role="dialog" aria-modal="true" aria-label="Elegir"><button type="button" class="ll-hoja-x" aria-label="Cerrar">&#10005;</button><div class="ll-hoja-in"></div></div></div>
+<script src="llegada.js?v=20261206" defer></script>
+
 
 <div class="lb" id="lb" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Foto ampliada">
   <button class="lb-x" type="button" id="lb-x" aria-label="Cerrar">&#10005;</button>

@@ -2093,6 +2093,8 @@ body[data-producto] .susc-fab{left:auto;right:14px;bottom:calc(var(--dock) + 78p
   .cp-wa-float{top:auto;bottom:calc(var(--dock) + 18px)}
   .susc-fab svg,.cp-wa-float svg{width:19px;height:19px}
 }
+/* Suben solas si quedarían encima de un precio o un botón (tienda.js, 2026-12-06). */
+.susc-fab,.cp-wa-float{transition:transform .22s ease}
 
 /* La escalera compacta de la página de producto. */
 .promo-esc--pp{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:12px;background:#fff}

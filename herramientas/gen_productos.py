@@ -963,6 +963,9 @@ def main():
         (RAIZ / 'sitemap.xml').write_text(xml, encoding='utf-8', newline='\n')
         (RAIZ / 'robots.txt').write_text(robots, encoding='utf-8', newline='\n')
         print('sitemap.xml con %d URLs · robots.txt' % n)
+    # La «ruta» de los anuncios en las páginas de producto del carrusel.
+    import gen_llegada
+    gen_llegada.main(escribir)
     if not escribir:
         print('No se escribió nada. Repite con --escribir.')
 
