@@ -94,6 +94,8 @@ button{font-family:inherit}
 .tot-row b{font-weight:400;color:var(--ink)}
 .tot-row.save{color:var(--pagar)}
 .tot-row.ok b{color:var(--bien)}
+.tot-aviso{margin:2px 0 4px;padding:7px 10px;border-radius:3px;background:#f6edf0;color:#6d6070;font-size:12.5px;line-height:1.4}
+.tot-aviso b{color:var(--pagar);font-weight:600}
 .tot-fin{display:flex;justify-content:space-between;align-items:baseline;
   border-top:1px solid var(--line);margin-top:9px;padding-top:11px}
 .tot-fin span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gris-suave)}
@@ -1074,6 +1076,12 @@ function pintarResumen(){
   h+=t.gratis
     ? '<div class="tot-row ok"><span>Envío</span><b>Gratis</b></div>'
     : '<div class="tot-row"><span>Envío ('+(t.especial?'destino especial':c.pago==='contraentrega'?'contraentrega':'anticipado')+')</span><b>'+cop(t.envio)+'</b></div>';
+  /* «Envío $15.000 · gratis si llevas 2» (propietario, 2026-12-03): con una
+     pieza, a la vista desde arriba y con el envío de la forma de pago elegida.
+     No es un .tot-row a propósito: la barra fija lee esos renglones para
+     decidir si dice «Envío gratis». */
+  if(!t.gratis&&!t.especial&&t.subtotal>0&&t.nPiezas<CAT.reglas.envioGratisDesdePiezas)
+    h+='<p class="tot-aviso">Envío '+cop(t.envio)+' · <b>gratis si llevas '+CAT.reglas.envioGratisDesdePiezas+'</b></p>';
   if(t.descSusc>0) h+='<div class="tot-row save tot-susc"><span>🎁 Descuento de suscriptora</span><b>− '+cop(t.descSusc)+'</b></div>';
   /* El resumen corto del celular: las mismas cuentas, las fotos en fila y el
      total. Hasta 5 fotos; si hay más piezas, las que faltan van como «+N». */
@@ -1127,9 +1135,9 @@ function pintarResumen(){
       +': es un destino especial y la guía vale más. Solo con pago anticipado.';
     nota.className='env-nota';
   }else{
-    /* Sin «agrega»: en el pago no se invita a sumar piezas (pruebas/checkout.js);
-       se dice la regla y ya. */
-    nota.textContent='Con '+CAT.reglas.envioGratisDesdePiezas+' piezas o más el envío es gratis.';
+    /* Sin «agrega»: en el pago no se invita a sumar piezas (pruebas/checkout.js).
+       La regla ya la dice el aviso de los totales («gratis si llevas 2»). */
+    nota.textContent='';
     nota.className='env-nota';
   }
 
@@ -1643,9 +1651,11 @@ async function confirmar(){
        otras salidas con su precio sin volver a calcular nada allá. */
     const costaria=f=>{ const x=calcular(Object.assign({},carrito,{pago:f})); return x.total; };
     const tAddi=costaria('addi'), tSiste=costaria('sistecredito');
+    const xContra=calcular(Object.assign({},carrito,{pago:'contraentrega'}));
     sessionStorage.setItem('zephora.pedido',JSON.stringify({
       referencia:d.referencia, total:d.total, pago:carrito.pago, cliente:cuerpo.cliente,
-      salidas:{anticipado:costaria('anticipado'),contraentrega:costaria('contraentrega'),
+      salidas:{anticipado:costaria('anticipado'),contraentrega:xContra.especial?null:xContra.total,
+        envioContra:xContra.envio,
         addi:(tAddi>=ADDI_TOPES.min&&tAddi<=ADDI_TOPES.max)?tAddi:null,
         sistecredito:(!SISTE_PAUSADO&&tSiste>=SISTE_MIN)?tSiste:null},
       piezas:lineas(carrito).map(l=>({n:l.n,foto:l.foto||fotoDe(l.id)})), nPiezas:nPiezasDe(carrito)

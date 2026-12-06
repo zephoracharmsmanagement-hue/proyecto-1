@@ -236,14 +236,21 @@ function pintarFallo(ref,fallo){
     +(pago==='wa'?esc(waTexto(ref,(medio?'Mi pago con '+medio:'Mi pago')+' no pasó y quiero terminar el pedido por aquí.'))
       :'checkout.html?retomar='+pago)+'">'
     +'<span><b>'+titulo+'</b><small>'+sub+'</small></span>'+(precio?'<em>'+precio+'</em>':'')+'</a>';
-  const extraContra=s.contraentrega-s.anticipado;
   let h='<div class="fallo-ped">'+foto+'<span>'+esc(nombre)+'<small>'+n+(n===1?' pieza':' piezas')+'</small></span><b>'+esc(cop(s.anticipado))+'</b></div>'
     +'<p class="fallo-t">Elige cómo terminar</p>';
+  /* Contraentrega primero (propietario, 2026-12-03): no depende de ningún
+     banco, que es justo lo que acaba de fallar. Dice el envío real de
+     contraentrega (`envioContra`, lo calcula el checkout con el destino);
+     con datos de antes de ese campo no se inventa la cifra. El checkout ya no
+     la deja en destinos especiales, donde crear-pago no la acepta. */
+  if(s.contraentrega){
+    const env=typeof s.envioContra==='number'?(s.envioContra>0?'envío '+cop(s.envioContra):'envío gratis'):'';
+    h+=salida('contraentrega','Pagar al recibir','Contraentrega: confirmas ahora y le pagas en efectivo al mensajero',
+      esc(cop(s.contraentrega))+(env?'<small>'+esc(env)+'</small>':''),true);
+  }
   h+=salida('anticipado','Pagar con Nequi o tarjeta',
     fallo==='CARD'?'Prueba con Nequi o con otra tarjeta':fallo==='NEQUI'?'Prueba con tarjeta, o revisa tu saldo de Nequi'
-      :'Los que mejor funcionan desde el celular',esc(cop(s.anticipado)),true);
-  if(s.contraentrega) h+=salida('contraentrega','Pagar al recibir','Contraentrega: confirmas ahora y pagas en efectivo al mensajero',
-    esc(cop(s.contraentrega))+(extraContra>0?'<small>envío '+esc(cop(extraContra))+'</small>':''));
+      :'Los que mejor funcionan desde el celular',esc(cop(s.anticipado)),!s.contraentrega);
   /* Los dos créditos (2026-11-28, con Sistecrédito de vuelta): si uno no
      aprobó, se ofrece el otro; el que acaba de decir que no, no. */
   if(s.addi&&fallo!=='ADDI') h+=salida('addi','Pagar a cuotas con Addi','Hasta 3 cuotas sin interés, solo con tu cédula','3 × '+esc(cop(Math.ceil(s.addi/3))));
