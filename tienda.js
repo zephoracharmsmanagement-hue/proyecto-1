@@ -2596,9 +2596,24 @@ function pintarKitCampana(est){
   const baseGratis=!B&&c>=3&&cuenta(sel,b)===cuenta(sel,null);
   const bzGratis=B&&est.gratis.some(x=>x.b&&x.id===b0.id);
   const foto=id=>'<img src="'+imgDe(id)+'" alt="" width="440" height="440" decoding="async">';
+  /* Lo que va en las casillas 1–3, 5 y 6 (la 4.ª es la del primer brazalete).
+     Con un brazalete son los charms en orden, como siempre. Con dos o más (el
+     anuncio «Dos pulseras», 2026-12-05) los otros brazaletes también tienen
+     casilla: antes solo se pintaba el primero y la 6.ª quedaba vacía aunque la
+     promo ya regalara los dos. Un brazalete extra que la promo regala
+     (est.gratis) va en la 6.ª, la de regalo; uno que se paga, después de los
+     charms. */
+  const extra=bases.slice(1).map(x=>({id:x.id,b:true}));
+  const glB=est.gratis.filter(x=>x.b).map(x=>x.id);
+  if(bzGratis) glB.splice(glB.indexOf(b0.id),1);
+  const jB=extra.findIndex(x=>glB.indexOf(x.id)>=0);
+  const sextaB=jB>=0?extra.splice(jB,1)[0]:null;
+  const piezas=sel.map(id=>({id:id})).concat(extra);
+  const caja=sextaB?piezas.slice(0,4).concat([sextaB]):piezas.slice(0,5);
   const casilla=i=>{
-    const regalo=i===4;
-    if(sel[i]) return '<span class="cpk-c on'+(regalo&&est.nGratis>=2?' free':'')+'">'+foto(sel[i])+(regalo&&est.nGratis>=2?'<i>GRATIS</i>':'')+'</span>';
+    const regalo=i===4, x=caja[i];
+    const gratis=regalo&&!!x&&(x===sextaB||(!x.b&&est.nGratis>=2));
+    if(x) return '<span class="cpk-c on'+(gratis?' free':'')+'">'+foto(x.id)+(gratis?'<i>GRATIS</i>':'')+'</span>';
     return regalo?'<span class="cpk-c free"><b>GRATIS</b>Charm</span>':'<span class="cpk-c"><b>+</b>Charm</span>';
   };
   const casB=B?'<span class="cpk-c on'+(bzGratis?' free':'')+'">'+foto(b0.id)+(bzGratis?'<i>GRATIS</i>':'')+'</span>'

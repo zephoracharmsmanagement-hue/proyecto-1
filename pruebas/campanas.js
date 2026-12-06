@@ -201,6 +201,20 @@ async function main() {
       comprobar(lleno.carrito.charms.length === 5 && lleno.llenas === 6 && lleno.regaladas === 2
         && lleno.tx.includes('¡Completo! 6 piezas por ' + cop(t6.total)) && lleno.tx.includes('2 GRATIS · ahorras ' + cop(t6.descuento)),
         `con 6 piezas: las 6 casillas llenas, 2 de regalo, ${cop(t6.total)} y el ahorro de calcular() (${cop(t6.descuento)})`, JSON.stringify([lleno.llenas, lleno.regaladas, lleno.tx]));
+      /* Dos brazaletes y 4 charms, como el enlace del anuncio «Dos pulseras»
+         (2026-12-05): la promo regala los dos brazaletes, y los dos tienen que
+         verse en las casillas de regalo. Antes solo salía el primero y la sexta
+         quedaba vacía («GRATIS Charm») aunque el mensaje dijera «¡Completo!». */
+      const cuatro = seis.slice(0, 4);
+      await q.goto(BASE + '/' + c.archivo + '?p=' + [c.base, c.base].concat(cuatro).join(','), { waitUntil: 'load' });
+      await q.waitForTimeout(800);
+      /* La foto del brazalete en la casilla es la del catálogo (assets/<foto>?v=…). */
+      const dos = await estado(q), fotoB = 'assets/' + CAT.fotos[c.base];
+      const regalos = await q.evaluate(() => [...document.querySelectorAll('#cp-kit .cpk-c.free')].map(x => { const i = x.querySelector('img'); return i ? i.getAttribute('src') : ''; }));
+      const t2 = calcular({ bases: [{ id: c.base, talla: '18' }, { id: c.base, talla: '18' }], charms: cuatro, pago: 'anticipado' });
+      comprobar(dos.llenas === 6 && dos.regaladas === 2 && regalos.length === 2 && regalos.every(s => s.split('?')[0].endsWith(fotoB))
+        && dos.tx.includes('¡Completo! 6 piezas por ' + cop(t2.total)) && dos.tx.includes('2 GRATIS · ahorras ' + cop(t2.descuento)),
+        `con 2 brazaletes y 4 charms: las 6 casillas llenas y los 2 brazaletes en las de regalo, ${cop(t2.total)}`, JSON.stringify([dos.llenas, dos.regaladas, regalos, dos.tx]));
       /* «Elegir por mí», con el carrito vacío: talla, brazalete y los 3 primeros que haya. */
       await q.evaluate(() => localStorage.removeItem('zephora.carrito.v1'));
       await q.goto(BASE + '/' + c.archivo, { waitUntil: 'load' });
