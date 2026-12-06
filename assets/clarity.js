@@ -18,7 +18,14 @@
  */
 (function () {
   var ID = 'zg8e6n5pyk';
-  if (window.clarity) return;
+  /* Se marca con una bandera propia y no con window.clarity: la ruta de la
+     llegada (gen_llegada.py) y llegada.js crean la cola de clarity() antes de
+     que esto cargue, para dejar las etiquetas del grupo. Antes el
+     cargador se saltaba si ya existía window.clarity, y esa cola bastaba para que Clarity no cargara
+     nunca: del 6-dic 9:34 a. m. al arreglo, el grupo «hoy» que llegaba de un
+     anuncio no se grabó. La etiqueta oficial respeta la cola que encuentra. */
+  if (window.zcClarity) return;
+  window.zcClarity = 1;
   function cargar() {
     (function (c, l, a, r, i, t, y) {
       c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
