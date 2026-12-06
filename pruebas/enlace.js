@@ -68,26 +68,54 @@ async function main() {
 
   /* El carrito tal como lo dejó cada página, leído del propio localStorage:
      es el estado que viaja al checkout, así que es lo que hay que mirar. */
-  async function abrir(pagina, query, sembrar) {
+  /* La disponibilidad real como la da /disponibilidad: por defecto, las mismas
+     unidades del conteo. `cambios` pisa piezas ({id: n} o {id: {talla: n}}). */
+  function disponibilidad(cambios) {
+    const items = JSON.parse(fs.readFileSync(path.join(RAIZ, 'assets', 'stock.json'), 'utf8')).items;
+    const piezas = [], brazaletes = [];
+    for (const [id, it] of Object.entries(items)) {
+      const c = cambios && cambios[id];
+      if (it.tallas) brazaletes.push({ id, tallas: c && typeof c === 'object' ? c : it.tallas });
+      else piezas.push({ id, disponible: typeof c === 'number' ? c : (it.stock || 0) });
+    }
+    return { fuente: 'conteo-menos-apartado', piezas, brazaletes, empaques: [] };
+  }
+
+  /* `op.disp`: responde /disponibilidad con esto (si no, el servidor local da
+     404, como cuando la función falla). `op.retraso`: cuánto tarda en llegar,
+     para que el conteo de stock.json llegue antes, que es lo normal en vivo. */
+  async function abrir(pagina, query, sembrar, op = {}) {
     const ctx = await navegador.newContext();
     /* Sin fotos: la tienda trae 117 imágenes y cargarlas sube cada caso de
        medio segundo a trece. Aquí no se está probando cómo se ve nada, sino
        qué carrito queda guardado. */
     await ctx.route('**/*.{png,jpg,jpeg,webp,gif,svg,avif}', r => r.abort());
+    if (op.disp) await ctx.route('**/.netlify/functions/disponibilidad*', async r => {
+      await new Promise(res => setTimeout(res, op.retraso || 0));
+      await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(op.disp) });
+    });
     const p = await ctx.newPage();
     if (sembrar) {
       await p.goto(`${URL_BASE}/${pagina}`, { waitUntil: 'domcontentloaded' });
       await p.evaluate(c => localStorage.setItem('zephora.carrito.v1', JSON.stringify(c)), sembrar);
     }
     await p.goto(`${URL_BASE}/${pagina}${query}`, { waitUntil: 'domcontentloaded' });
-    await p.waitForTimeout(700);
-    const guardado = await p.evaluate(() => {
+    const leer = () => p.evaluate(() => {
       try { return JSON.parse(localStorage.getItem('zephora.carrito.v1') || 'null'); }
       catch (_) { return null; }
     });
+    /* Lo guardado cuando ya llegó el conteo y todavía no la disponibilidad. */
+    let antes = null;
+    if (op.retraso) {
+      await p.waitForFunction(() => document.body.classList.contains('con-stock'), null, { timeout: 5000 }).catch(() => {});
+      await p.waitForTimeout(150);
+      antes = await leer();
+    }
+    await p.waitForTimeout(700 + (op.retraso || 0));
+    const guardado = await leer();
     const url = p.url();
     await ctx.close();
-    return { guardado, url };
+    return { guardado, url, antes };
   }
 
   for (const pagina of ['index.html', 'checkout.html']) {
@@ -162,13 +190,48 @@ async function main() {
   {
     /* Solo en la tienda: es la única que conoce el inventario pieza por pieza.
        El checkout deja que el servidor rechace, que es su diseño. */
-    const { guardado } = await abrir('index.html', `?p=${charm}*99`);
+    const { guardado } = await abrir('index.html', `?p=${charm}*99`, null, { disp: disponibilidad() });
     const stock = JSON.parse(fs.readFileSync(path.join(RAIZ, 'assets', 'stock.json'), 'utf8'));
     const hay = stock.items[charm].stock;
     const puestos = guardado ? guardado.charms.filter(x => x === charm).length : 0;
     comprobar(puestos > 0 && puestos <= hay,
       'un enlace que pide 99 se recorta a lo que de verdad queda',
       `${puestos} de ${hay}`);
+  }
+
+  console.log('\n7 · El conteo viejo no le quita piezas a nadie');
+  {
+    /* 2026-12-05: stock.json es el conteo del 22-sep y no sabe lo que llegó
+       después por ajustar-inventario (Doom, Loki, la Pulsera Spider-Man… valen
+       0 ahí y en vivo hay decenas). Llegaba antes que /disponibilidad y el
+       carrito guardado perdía esas piezas en silencio: a quien volvía del pago
+       o regresaba otro día. Se busca una pieza y un brazalete con 0 en el
+       conteo, y se les dan unidades reales que llegan tarde. */
+    const items = JSON.parse(fs.readFileSync(path.join(RAIZ, 'assets', 'stock.json'), 'utf8')).items;
+    const cat = JSON.parse(fs.readFileSync(path.join(RAIZ, 'assets', 'catalogo.json'), 'utf8'));
+    const cero = Object.keys(items).find(id => !items[id].tallas && items[id].stock === 0 && cat.precios[id]);
+    const bz = Object.keys(items).find(id => items[id].tallas && Object.values(items[id].tallas).every(v => v === 0) && cat.precios[id]);
+    const tz = bz && Object.keys(items[bz].tallas)[0];
+    comprobar(cero && bz, 'hay en el conteo una pieza y un brazalete en 0 para probar', `${cero} · ${bz}`);
+    if (cero && bz) {
+      const sembrado = { v: 1, base: { id: bz, talla: tz }, bases: [{ id: bz, talla: tz }], charms: [cero, charm], empaques: [], empaque: false, pago: 'anticipado', cuando: Date.now() };
+      const vivo = { [cero]: 9, [bz]: Object.fromEntries(Object.keys(items[bz].tallas).map(t => [t, 4])) };
+      const r = await abrir('index.html', '', sembrado, { disp: disponibilidad(vivo), retraso: 900 });
+      const tiene = g => !!g && g.charms.includes(cero) && (g.bases || []).some(b => b.id === bz);
+      comprobar(tiene(r.antes), 'con solo el conteo cargado, el carrito guardado sigue entero',
+        r.antes ? JSON.stringify({ charms: r.antes.charms, bases: r.antes.bases }) : 'sin carrito');
+      comprobar(tiene(r.guardado), 'y sigue entero cuando llega la disponibilidad real con unidades',
+        r.guardado ? JSON.stringify({ charms: r.guardado.charms, bases: r.guardado.bases }) : 'sin carrito');
+      /* Lo agotado de verdad sí sale, pero por el dato real. */
+      const r2 = await abrir('index.html', '', sembrado, { disp: disponibilidad({ [cero]: 0 }), retraso: 300 });
+      comprobar(r2.guardado && !r2.guardado.charms.includes(cero) && r2.guardado.charms.includes(charm),
+        'si la disponibilidad real dice 0, esa pieza sí sale (y las demás se quedan)',
+        r2.guardado ? JSON.stringify(r2.guardado.charms) : 'sin carrito');
+      /* Sin disponibilidad (la función falla) no se toca nada: el pago revisa. */
+      const r3 = await abrir('index.html', '', sembrado);
+      comprobar(tiene(r3.guardado), 'si /disponibilidad falla, el carrito no se toca (el pago revisa el inventario vivo)',
+        r3.guardado ? JSON.stringify({ charms: r3.guardado.charms, bases: r3.guardado.bases }) : 'sin carrito');
+    }
   }
 
   await navegador.close();

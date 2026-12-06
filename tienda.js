@@ -99,14 +99,20 @@ const inv = id => STOCK ? STOCK[id] : null;
 const real = id => { const r=DISP?DISP[id]:null;
   return r&&(typeof r.disponible==='number'||(r.tallas&&typeof r.tallas==='object'))?r:null; };
 /* Cada lectura prefiere la disponibilidad real y cae al conteo solo mientras
-   aquella no llega. La caída es segura para bloquear: lo real nunca supera al
-   conteo (es ese conteo menos lo vendido), así que lo que el conteo da por
-   agotado lo está de verdad. */
+   aquella no llega. Ojo: el conteo (stock.json) ya NO es un tope del dato
+   real. Lo que llega después del conteo entra por ajustar-inventario, que no
+   toca stock.json (2026-12-05: Doom, Loki o la Pulsera Spider-Man valen 0 ahí
+   y hay decenas en bodega). Sirve para pintar mientras tanto; nada que quite
+   o bloquee de verdad puede decidirse solo con él. */
 const unidades = id => { const r=real(id); if(r&&typeof r.disponible==='number') return r.disponible;
   const s=inv(id); return s&&typeof s.stock==='number' ? s.stock : null; };
 const tallasDe = id => { const r=real(id); if(r&&r.tallas) return r.tallas;
   const s=inv(id); return s&&s.tallas ? s.tallas : null; };
 const tallasLibres = id => { const t=tallasDe(id); return t ? Object.keys(t).filter(k=>t[k]>0) : null; };
+/* Un brazalete que no se puede pagar todavía: le falta la talla y el modelo
+   se vende por tallas (el servidor lo rechaza: «falta elegir la talla»).
+   Antes de que llegue el inventario se da por hecho que sí la necesita. */
+const sinTalla = b => !b.talla && (!STOCK&&!DISP || !!tallasDe(b.id));
 /* Piezas anunciadas que todavía no llegan (pedido del propietario,
    2026-11-15: «fichas Marvel, ponerlas como próximamente»). No se venden, como
    una agotada, pero dicen «Próximamente» y van al final de todo. Cuando lleguen
@@ -876,6 +882,21 @@ function fila(id,nombre,meta,precio,quitar,gratis){
     '<button class="srow-x" type="button" aria-label="Quitar '+nombre+'">✕</button>';
   r.querySelector('.srow-x').onclick=quitar;
   return r;
+}
+/* Debajo de un brazalete sin talla, en la bolsa: sus tallas para tocar
+   (2026-12-05). Llega así en los enlaces de los anuncios, que no saben la
+   muñeca de nadie. Una talla sin unidades —o ya tomada por otro brazalete
+   igual— va en gris. */
+function filaTalla(id,varios){
+  const lt=tallasLibres(id);
+  const usadas=x=>bases.filter(b=>b.id===id&&b.talla===x).length;
+  const sin=x=>!!lt&&(lt.indexOf(x)<0||usadas(x)>=topeTalla(id,x));
+  const t=document.createElement('div'); t.className='srow-t';
+  t.innerHTML='<p>Elige la talla'+(varios?' de este brazalete':'')+' <small>Tu muñeca + 2 cm</small></p><div class="srow-tr">'
+    +TALLAS.map(x=>'<button type="button" class="tbtn" data-bolsa-talla="'+x+'" data-bolsa-id="'+id+'"'
+      +(sin(x)?' aria-disabled="true" aria-label="Talla '+x+' centímetros, sin unidades"':' aria-label="Talla '+x+' centímetros"')+'>'+x+'</button>').join('')
+    +'</div>';
+  return t;
 }
 
 /* ¿Alguna pulsera tiene unidades en esta talla? Sirve para no recomendar una
@@ -1762,6 +1783,7 @@ function render(){
           r.querySelector('.srow-n').appendChild(m);
         }
         body.appendChild(r);
+        if(sinTalla({id:g.id,talla:g.talla})) body.appendChild(filaTalla(g.id,g.n>1));
       }
     });
     const cont={};
@@ -2290,6 +2312,10 @@ function comprar(){
     d.classList.remove('is-pide'); void d.offsetWidth; d.classList.add('is-pide');
     return;
   }
+  /* Sin talla no se va a pagar (2026-12-05). El enlace del anuncio «Dos
+     pulseras» trae los brazaletes sin talla; la caja decía «Ir a pagar» y el
+     pago los rechazaba recién al tocar Pagar, con el formulario ya lleno. */
+  if(bases.some(sinTalla)){ pedirTallasBolsa(); return; }
   tocado=true;
   guardar();
   /* Sin InitiateCheckout aquí: lo manda checkout.html al cargar, con los ids
@@ -2298,6 +2324,29 @@ function comprar(){
      2026-09-24. */
   location.href='checkout.html';
 }
+
+/* Abre la bolsa en la fila de tallas del primer brazalete que la necesita y
+   la hace parpadear (un aviso flotante quedaría detrás de la bolsa). */
+function pedirTallasBolsa(){
+  render(); abrir(true);
+  requestAnimationFrame(()=>{
+    const t=document.querySelector('#sheet .srow-t'); if(!t) return;
+    t.scrollIntoView({behavior:'smooth',block:'center'});
+    t.classList.remove('is-pide'); void t.offsetWidth; t.classList.add('is-pide');
+  });
+}
+/* Una talla tocada en la bolsa va al primer brazalete de ese modelo que no la
+   tenga; si queda otro sin talla, se señala su fila. */
+document.addEventListener('click',e=>{
+  const t=e.target.closest&&e.target.closest('[data-bolsa-talla]'); if(!t) return;
+  if(t.getAttribute('aria-disabled')==='true') return;
+  const b=bases.find(x=>x.id===t.dataset.bolsaId&&!x.talla); if(!b) return;
+  b.talla=t.dataset.bolsaTalla;
+  tocado=true;
+  render();
+  const sig=document.querySelector('#sheet .srow-t');
+  if(sig){ sig.classList.remove('is-pide'); void sig.offsetWidth; sig.classList.add('is-pide'); }
+});
 
 /* Los dos botones llevan al checkout. El pedido por WhatsApp desde el carrito
    se retiró: los enlaces de asesoría del resto de la página siguen ahí. */
@@ -2596,9 +2645,24 @@ function pintarKitCampana(est){
   const baseGratis=!B&&c>=3&&cuenta(sel,b)===cuenta(sel,null);
   const bzGratis=B&&est.gratis.some(x=>x.b&&x.id===b0.id);
   const foto=id=>'<img src="'+imgDe(id)+'" alt="" width="440" height="440" decoding="async">';
+  /* Lo que va en las casillas 1–3, 5 y 6 (la 4.ª es la del primer brazalete).
+     Con un brazalete son los charms en orden, como siempre. Con dos o más (el
+     anuncio «Dos pulseras», 2026-12-05) los otros brazaletes también tienen
+     casilla: antes solo se pintaba el primero y la 6.ª quedaba vacía aunque la
+     promo ya regalara los dos. Un brazalete extra que la promo regala
+     (est.gratis) va en la 6.ª, la de regalo; uno que se paga, después de los
+     charms. */
+  const extra=bases.slice(1).map(x=>({id:x.id,b:true}));
+  const glB=est.gratis.filter(x=>x.b).map(x=>x.id);
+  if(bzGratis) glB.splice(glB.indexOf(b0.id),1);
+  const jB=extra.findIndex(x=>glB.indexOf(x.id)>=0);
+  const sextaB=jB>=0?extra.splice(jB,1)[0]:null;
+  const piezas=sel.map(id=>({id:id})).concat(extra);
+  const caja=sextaB?piezas.slice(0,4).concat([sextaB]):piezas.slice(0,5);
   const casilla=i=>{
-    const regalo=i===4;
-    if(sel[i]) return '<span class="cpk-c on'+(regalo&&est.nGratis>=2?' free':'')+'">'+foto(sel[i])+(regalo&&est.nGratis>=2?'<i>GRATIS</i>':'')+'</span>';
+    const regalo=i===4, x=caja[i];
+    const gratis=regalo&&!!x&&(x===sextaB||(!x.b&&est.nGratis>=2));
+    if(x) return '<span class="cpk-c on'+(gratis?' free':'')+'">'+foto(x.id)+(gratis?'<i>GRATIS</i>':'')+'</span>';
     return regalo?'<span class="cpk-c free"><b>GRATIS</b>Charm</span>':'<span class="cpk-c"><b>+</b>Charm</span>';
   };
   const casB=B?'<span class="cpk-c on'+(bzGratis?' free':'')+'">'+foto(b0.id)+(bzGratis?'<i>GRATIS</i>':'')+'</span>'
@@ -2612,7 +2676,7 @@ function pintarKitCampana(est){
   else if(n===4) m=(bzGratis?'¡Brazalete GRATIS!':'¡1 pieza GRATIS!')+' Vas en <strong>'+cop(est.total)+'</strong>.<br>Agrega 2 piezas más: <b>pagas 1 y la otra es GRATIS</b>';
   else if(n===5) m='Vas en <strong>'+cop(est.total)+'</strong>, con 1 pieza GRATIS.<br>Agrega 1 más y <b>también te sale GRATIS</b>';
   else m='¡Completo! '+n+' piezas por <strong>'+cop(est.total)+'</strong><br><b>'+est.nGratis+' GRATIS · ahorras '+cop(est.ahorro)+'</b>';
-  const listo=B&&c>=3, pideTalla=!B&&c>=3;
+  const listo=B&&c>=3, pideTalla=!B&&c>=3, nST=bases.filter(sinTalla).length;
   k.innerHTML='<div class="cpk-tx"><span class="cpk-e">Arma tu kit · hasta 2 piezas GRATIS</span>'
     +'<b class="cpk-n">Tú eliges los charms, nosotros regalamos</b></div>'
     +'<div class="cpk-s" aria-hidden="true">'+casilla(0)+casilla(1)+casilla(2)+casB+casilla(3)+casilla(4)+'</div>'
@@ -2623,7 +2687,7 @@ function pintarKitCampana(est){
           +(libres.indexOf(x)<0?' aria-disabled="true" aria-label="Talla '+x+' centímetros, sin unidades"':' aria-label="Talla '+x+' centímetros"')+'>'+x+'</button>').join('')
         +'</div><p class="cpk-nota">'+(c>=3?'Va con los charms que elegiste.':'Lo completamos con '+pl(3-c,'charm','charms')+'; los cambias cuando quieras.')+'</p></div>'
       :'<button type="button" class="btn btn--pagar cpk-b'+(listo||pideTalla?'':' cpk-b--sec')+'" data-kitc-armar>'
-        +(listo?'Ir a pagar':pideTalla?'Elegir talla e ir a pagar':'Elegir por mí')+'</button>');
+        +(listo?(nST>1?'Elegir tallas e ir a pagar':nST?'Elegir talla e ir a pagar':'Ir a pagar'):pideTalla?'Elegir talla e ir a pagar':'Elegir por mí')+'</button>');
   k.hidden=false;
 }
 document.addEventListener('click',e=>{
@@ -3422,22 +3486,30 @@ function alLlegarInventario(){
        teclea 5 unidades a mano, pero un enlace sí las puede traer—, y también
        arregla el caso de siempre: un carrito guardado hace días contra un
        inventario que bajó. Sin esto la página promete unidades que el servidor
-       va a rechazar después con un 409, ya con la clienta decidida. */
-    const puestos={};
-    sel=sel.filter(id=>{
-      if(agotado(id)) return false;
-      puestos[id]=(puestos[id]||0)+1;
-      return puestos[id]<=tope(id);
-    });
-    /* Un modelo agotado sale; de una talla, no quedan más de las que hay
-       (una talla sin unidades se deja, como antes: el aviso lo da el pago). */
-    const dados={};
-    bases=bases.filter(b=>{
-      if(agotado(b.id)) return false;
-      if(!b.talla) return true;
-      const k=b.id+'|'+b.talla; dados[k]=(dados[k]||0)+1;
-      return dados[k]<=Math.max(1,topeTalla(b.id,b.talla));
-    });
+       va a rechazar después con un 409, ya con la clienta decidida.
+       Solo con la disponibilidad real (2026-12-05), como marcarKits(): el
+       conteo de stock.json llega casi siempre primero y da 0 a lo que llegó
+       por ajustar-inventario, así que el carrito guardado perdía en silencio
+       Doom, Loki, Viuda Negra o la Pulsera Spider-Man a quien volvía del pago
+       o regresaba otro día. Si /disponibilidad falla no se quita nada: el
+       pago revisa el inventario vivo y rechaza lo que de verdad no hay. */
+    if(DISP){
+      const puestos={};
+      sel=sel.filter(id=>{
+        if(agotado(id)) return false;
+        puestos[id]=(puestos[id]||0)+1;
+        return puestos[id]<=tope(id);
+      });
+      /* Un modelo agotado sale; de una talla, no quedan más de las que hay
+         (una talla sin unidades se deja, como antes: el aviso lo da el pago). */
+      const dados={};
+      bases=bases.filter(b=>{
+        if(agotado(b.id)) return false;
+        if(!b.talla) return true;
+        const k=b.id+'|'+b.talla; dados[k]=(dados[k]||0)+1;
+        return dados[k]<=Math.max(1,topeTalla(b.id,b.talla));
+      });
+    }
     render();
     aplicarFiltro(filtroActual);
     pintarCalculadora();   /* ahora sí puede marcar las tallas sin unidades */
@@ -3789,4 +3861,100 @@ pistaFiltros($('#filters'));
    las reseñas (propietario, 2026-12-02: «que deslicen solos, tipo carrusel»).
    Si caben todos (computador), no se mueven. */
 document.querySelectorAll('.ugc-rail .rail').forEach(r=>avanzarSolo(r,{vel:30,bucle:true}));
+
+/* ── Regalo y WhatsApp nunca encima de un precio o un botón (2026-12-06) ──
+ *
+ * Decisión 3 del propietario: en kit-spider-verse las pestañas tapaban el
+ * precio y «Lo quiero completo». No se quitan ni se mueven de lado: si al
+ * desplazarse quedarían encima de un precio, un botón o la barra de pago,
+ * suben lo justo para no taparlo, y vuelven a su sitio cuando ya no estorban.
+ * El grupo «hoy» de la prueba de llegada ve la tienda como estaba. */
+(function(){
+  if(document.documentElement.dataset.llegada==='hoy') return;
+  const NO_TAPAR='.ll-btn,.ll-talla,.ll-precio,.ll-enlaces a,.ll-chip,.ll-barra.is-on,.ll-pz-c,.ll-pz-talla,.btn,.pc-add,.pc-price,.pr-hoy,.col-paso,.cpk-b,.tbtn,.dock,[data-no-tapar]';
+  let pend=false;
+  const dentro=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom+6&&a.bottom>b.top-6;
+  function acomodar(){
+    pend=false;
+    const fl=[...document.querySelectorAll('.cp-wa-float,.susc-fab')].filter(f=>!f.hidden&&f.offsetParent!==null);
+    if(!fl.length) return;
+    fl.forEach(f=>{ f.style.transform=''; });
+    const vh=innerHeight, prot=[...document.querySelectorAll(NO_TAPAR)]
+      .map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height&&r.bottom>0&&r.top<vh);
+    /* De abajo hacia arriba: la que sube pasa a ser obstáculo de la de arriba. */
+    fl.sort((a,b)=>b.getBoundingClientRect().top-a.getBoundingClientRect().top).forEach(f=>{
+      const r0=f.getBoundingClientRect(); let dy=0;
+      for(let i=0;i<6;i++){
+        const r={left:r0.left,right:r0.right,top:r0.top-dy,bottom:r0.bottom-dy};
+        const o=prot.find(p=>dentro(r,p)); if(!o) break;
+        dy=r0.bottom-(o.top-8);
+      }
+      if(r0.top-dy<70) dy=0;          /* no se mete bajo la cabecera */
+      if(dy>0) f.style.transform='translateY('+(-Math.round(dy))+'px)';
+      const r=f.getBoundingClientRect(); prot.push({left:r.left,right:r.right,top:r.top,bottom:r.bottom});
+    });
+  }
+  const pedir=()=>{ if(!pend){ pend=true; requestAnimationFrame(acomodar); } };
+  addEventListener('scroll',pedir,{passive:true}); addEventListener('resize',pedir);
+  new MutationObserver(pedir).observe(document.body,{childList:true,attributes:true,attributeFilter:['class','hidden']});
+  setTimeout(pedir,300);
+})();
+
+/* ── Puente para las páginas de llegada (2026-12-06) ──
+ *
+ * llegada.js (la pulsera del anuncio, lista) y armador.js (el carrusel) arman
+ * su pulsera con las MISMAS reglas de este carrito: precios de hoy, piezas
+ * gratis, inventario real y tallas. No guardan nada por su cuenta: el carrito
+ * solo cambia cuando la clienta toca el botón (llevar). Un kit es
+ * {bases:[{id,talla}], charms:[id,…]}. */
+const cuentaDe=k=>{
+  const bs=(k.bases||[]).filter(b=>PU[b.id]), cs=(k.charms||[]).filter(id=>CH[id]);
+  const n=bs.length+cs.length, sub=bs.reduce((s,b)=>s+PU[b.id].p,0)+cs.reduce((s,id)=>s+CH[id].p,0);
+  const gr=gratisDe(cs,bs,precioPieza), ah=gr.reduce((s,x)=>s+x.p,0);
+  return {piezas:n, subtotal:sub, gratis:gr, ahorras:ah, total:sub-ah,
+    envio:n>=ENVIO_GRATIS_DESDE?0:ENVIO.anticipado};
+};
+let alDisp=[];
+new MutationObserver(()=>{ if(DISP&&alDisp.length){ const f=alDisp; alDisp=[]; f.forEach(fn=>{ try{ fn(); }catch(e){} }); } })
+  .observe(document.body,{attributes:true,attributeFilter:['class']});
+window.zcTienda={
+  TALLAS:TALLAS.slice(), cop:cop,
+  pieza:id=>{ const x=CH[id]||PU[id]; return x?{id:id,n:x.n,p:x.p,lista:x.lista,off:x.off,brazalete:!!PU[id]}:null; },
+  foto:id=>imgDe(id)||('assets/'+id+'.webp'),
+  cuenta:cuentaDe,
+  hayDato:()=>!!DISP,
+  /* Solo con la disponibilidad real (ver alLlegarInventario): antes, nada
+     se da por agotado. */
+  agotado:id=>!!DISP&&agotado(id), unidades:id=>DISP?unidades(id):null,
+  tallasLibres:id=>DISP?tallasLibres(id):null, tallas:id=>DISP?tallasDe(id):null,
+  /* Llama fn cuando ya manda la disponibilidad real (o de una vez si ya llegó). */
+  alInventario:fn=>{ if(DISP) fn(); else alDisp.push(fn); },
+  carrito:()=>({bases:bases.map(b=>({id:b.id,talla:b.talla})),charms:sel.slice()}),
+  /* «La quiero»: con la bolsa vacía, el kit pasa a ser la bolsa y se va a
+     pagar (o a pedir las tallas que falten). Con piezas ya elegidas, el kit
+     se SUMA a lo que había —nunca lo pisa— y se abre la bolsa para que vea
+     todo junto antes de pagar. */
+  llevar:(k,o)=>{
+    o=o||{};
+    /* Agotado solo con la disponibilidad real: el conteo viejo da 0 a lo que
+       llegó después (Doom, Loki…). Sin el dato, el pago revisa el inventario. */
+    const fuera=id=>!!DISP&&agotado(id);
+    const bs=(k.bases||[]).filter(b=>PU[b.id]&&!fuera(b.id)).map(b=>({id:b.id,talla:b.talla||null}));
+    const cs=(k.charms||[]).filter(id=>CH[id]&&!fuera(id));
+    const habia=bases.length+sel.length;
+    origenAdd=o.origen||'llegada';
+    bs.forEach(b=>{ if(bases.length<MAX_BRAZALETES&&(!DISP||nBase(b.id,b.talla)<topeTalla(b.id,b.talla))) bases.push(b); });
+    cs.forEach(id=>{ if(sel.length<MAX_CHARMS&&(!DISP||sel.filter(x=>x===id).length<tope(id))) sel.push(id); });
+    tocado=true;
+    const ids=bs.map(b=>b.id).concat(cs);
+    track('AddToCart',{content_type:'product',content_ids:ids,content_name:o.nombre||'Llegada',
+      value:cuentaDe({bases:bs,charms:cs}).total,origen:origenAdd});
+    render();
+    if(habia||o.soloSumar){ abrir(true); avisoCorto(habia?'Lo sumamos a lo que ya tenías en tu bolsa':'Listo, está en tu bolsa'); return; }
+    comprar();
+  },
+  abrirBolsa:()=>abrir(true),
+  pagar:()=>comprar()
+};
+document.dispatchEvent(new Event('zc-tienda'));
 })();

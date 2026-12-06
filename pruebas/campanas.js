@@ -42,11 +42,18 @@ const idsEn = (h, desde, hasta) => {
 const salidas = (h, tema) => [...h.matchAll(/href="([^"#][^"]*)"/g)].map(m => m[1])
   .filter(u => !/^https?:\/\/(wa\.me|zephoracharms\.com|fonts\.)/.test(u))
   .filter(u => !/^(envios-y-devoluciones|politica-de-privacidad|terminos-y-condiciones|politica-de-cookies|preguntas-frecuentes)\.html/.test(u))
-  .filter(u => !/^(tienda\.css|data:|mailto:|tel:|checkout\.html|https:\/\/instagram\.com\/zephora_charms)/.test(u))
+  .filter(u => !/^(tienda\.css|llegada\.css|data:|mailto:|tel:|checkout\.html|https:\/\/instagram\.com\/zephora_charms)/.test(u))
   .filter(u => { const m = u.match(/^producto-(.+)\.html/); return !(m && tema.has(m[1])); })
   .filter(u => !/^assets\//.test(u))
   /* El logotipo vuelve a la portada: es la única salida a propósito. */
   .filter(u => u !== 'index.html');
+
+/* Desde el 2026-12-06 campana-marvel.html abre con la pulsera del anuncio
+   «Tus héroes» ya armada (llegada.js, data-portada), salvo para el grupo
+   «hoy» de la prueba mitad y mitad, que ve la página de siempre: el kit con la
+   escalera de regalos y los destacados. Estas pruebas son de esa página de
+   siempre, así que entran como grupo «hoy». */
+const HOY = '?llegada=hoy';
 
 async function main() {
   console.log('\n1 · Páginas de campaña (assets/campanas.json)');
@@ -133,7 +140,26 @@ async function main() {
     };
     const c = CAMPANAS[0];
     let p = await nueva();
-    await p.goto(BASE + '/' + c.archivo, { waitUntil: 'load' });
+    /* Sin grupo, la página abre con la pulsera de «Tus héroes» ya armada:
+       foto, precio de calcular() y «La quiero» en el primer pantallazo. */
+    {
+      const { calcular, cop } = require('../netlify/functions/_precios.js');
+      await p.goto(BASE + '/' + c.archivo, { waitUntil: 'load' });
+      await p.waitForTimeout(800);
+      const por = await p.evaluate(() => {
+        const ll = document.getElementById('ll'), dock = document.getElementById('dock').getBoundingClientRect().top;
+        const btn = ll && ll.querySelector('[data-quiero]'), r = btn ? btn.getBoundingClientRect() : null;
+        return { clase: document.body.classList.contains('ll-portada'), oculta: ll ? ll.hidden : true,
+          hero: getComputedStyle(document.querySelector('.cp-hero')).display, tx: ll ? ll.innerText.replace(/\s+/g, ' ') : '',
+          boton: !!(r && r.top >= 0 && r.bottom <= dock) };
+      });
+      const t = calcular({ base: { id: 'pulsera-avengers', talla: '18' }, charms: ['mjolnir-martillo-de-thor', 'capitan-america', 'wolverine', 'deadpool', 'iron-man'], pago: 'anticipado' });
+      comprobar(por.clase && !por.oculta && por.hero === 'none' && por.tx.includes(cop(t.total)) && por.boton && !p.errs.length,
+        'sin grupo abre con la pulsera de «Tus héroes» armada, su precio y «La quiero» a la vista', JSON.stringify(por).slice(0, 220));
+      await p.close();
+      p = await nueva();
+    }
+    await p.goto(BASE + '/' + c.archivo + HOY, { waitUntil: 'load' });
     await p.waitForTimeout(800);
     const caben = await p.evaluate(() => {
       const dock = document.getElementById('dock').getBoundingClientRect().top;
@@ -171,7 +197,7 @@ async function main() {
           barra: n.textContent, cortada: n.scrollWidth > n.clientWidth, pagar: document.getElementById('dock-send').textContent,
           lista: k.dataset.charms.split(',') }; });
       const q = await nueva();
-      await q.goto(BASE + '/' + c.archivo, { waitUntil: 'load' });
+      await q.goto(BASE + '/' + c.archivo + HOY, { waitUntil: 'load' });
       await q.waitForTimeout(800);
       for (let i = 0; i < 3; i++) { await q.evaluate(j => document.querySelectorAll('#destacadas .pc-add:not([aria-disabled="true"])')[j].click(), i); await q.waitForTimeout(150); }
       const tres = await estado(q);
@@ -195,15 +221,54 @@ async function main() {
       /* Seis piezas: las dos de regalo, con el total y el ahorro de calcular(). */
       const seis = tres.carrito.charms.concat(armado.lista.filter(x => !tres.carrito.charms.includes(x)).slice(0, 2));
       await q.evaluate(x => localStorage.setItem('zephora.carrito.v1', JSON.stringify(Object.assign(JSON.parse(localStorage.getItem('zephora.carrito.v1')), { charms: x, cuando: Date.now() }))), seis);
-      await q.goto(BASE + '/' + c.archivo, { waitUntil: 'load' });
+      await q.goto(BASE + '/' + c.archivo + HOY, { waitUntil: 'load' });
       await q.waitForTimeout(800);
       const lleno = await estado(q), t6 = calcular({ base: { id: c.base, talla: b0.talla || '18' }, charms: seis, pago: 'anticipado' });
       comprobar(lleno.carrito.charms.length === 5 && lleno.llenas === 6 && lleno.regaladas === 2
         && lleno.tx.includes('¡Completo! 6 piezas por ' + cop(t6.total)) && lleno.tx.includes('2 GRATIS · ahorras ' + cop(t6.descuento)),
         `con 6 piezas: las 6 casillas llenas, 2 de regalo, ${cop(t6.total)} y el ahorro de calcular() (${cop(t6.descuento)})`, JSON.stringify([lleno.llenas, lleno.regaladas, lleno.tx]));
+      /* Dos brazaletes y 4 charms, como el enlace del anuncio «Dos pulseras»
+         (2026-12-05): la promo regala los dos brazaletes, y los dos tienen que
+         verse en las casillas de regalo. Antes solo salía el primero y la sexta
+         quedaba vacía («GRATIS Charm») aunque el mensaje dijera «¡Completo!». */
+      const cuatro = seis.slice(0, 4);
+      await q.goto(BASE + '/' + c.archivo + '?p=' + [c.base, c.base].concat(cuatro).join(',') + '&llegada=hoy', { waitUntil: 'load' });
+      await q.waitForTimeout(800);
+      /* La foto del brazalete en la casilla es la del catálogo (assets/<foto>?v=…). */
+      const dos = await estado(q), fotoB = 'assets/' + CAT.fotos[c.base];
+      const regalos = await q.evaluate(() => [...document.querySelectorAll('#cp-kit .cpk-c.free')].map(x => { const i = x.querySelector('img'); return i ? i.getAttribute('src') : ''; }));
+      const t2 = calcular({ bases: [{ id: c.base, talla: '18' }, { id: c.base, talla: '18' }], charms: cuatro, pago: 'anticipado' });
+      comprobar(dos.llenas === 6 && dos.regaladas === 2 && regalos.length === 2 && regalos.every(s => s.split('?')[0].endsWith(fotoB))
+        && dos.tx.includes('¡Completo! 6 piezas por ' + cop(t2.total)) && dos.tx.includes('2 GRATIS · ahorras ' + cop(t2.descuento)),
+        `con 2 brazaletes y 4 charms: las 6 casillas llenas y los 2 brazaletes en las de regalo, ${cop(t2.total)}`, JSON.stringify([dos.llenas, dos.regaladas, regalos, dos.tx]));
+      /* Y sin talla no se va a pagar (2026-12-05). El enlace del anuncio no
+         sabe la muñeca de nadie: los brazaletes llegan sin talla, la caja decía
+         «Ir a pagar» y el pago lo rechazaba recién al tocar Pagar («falta elegir
+         la talla»), con el formulario ya lleno. Ahora el botón pide las tallas
+         y la bolsa trae una fila de tallas por cada brazalete que no la tiene. */
+      comprobar(dos.boton === 'Elegir tallas e ir a pagar' && (dos.carrito.bases || []).length === 2 && dos.carrito.bases.every(x => !x.talla),
+        'con los 2 brazaletes sin talla, el botón de la caja pide las tallas (no «Ir a pagar»)', JSON.stringify([dos.boton, dos.carrito.bases]));
+      for (const boton of ['#dock-send', '#cp-kit [data-kitc-armar]']) {
+        await q.evaluate(() => { if (typeof abrir === 'function') abrir(false); });
+        await q.waitForTimeout(300);
+        await q.evaluate(s => document.querySelector(s).click(), boton);
+        await q.waitForTimeout(600);
+        const pide = await q.evaluate(() => ({ url: location.pathname, hoja: (document.getElementById('sheet') || { getAttribute: () => 'no hay bolsa' }).getAttribute('aria-hidden'),
+          filas: [...document.querySelectorAll('#sheet .srow-t')].filter(x => x.offsetParent).length,
+          botones: [...document.querySelectorAll('#sheet .srow-t')].map(x => x.querySelectorAll('[data-bolsa-talla]').length) }));
+        comprobar(!/checkout/.test(pide.url) && pide.hoja === 'false' && pide.filas === 2 && pide.botones.every(n => n === 5),
+          `${boton}: no va al pago; abre la bolsa con una fila de 5 tallas por cada brazalete`, JSON.stringify(pide));
+      }
+      for (let i = 0; i < 2; i++) {
+        await q.evaluate(() => document.querySelector('#sheet .srow-t [data-bolsa-talla]:not([aria-disabled="true"])').click());
+        await q.waitForTimeout(300);
+      }
+      const conT = await estado(q), quedan = await q.evaluate(() => document.querySelectorAll('#sheet .srow-t').length);
+      comprobar(quedan === 0 && conT.carrito.bases.length === 2 && conT.carrito.bases.every(x => !!x.talla) && conT.boton === 'Ir a pagar' && conT.total === cop(t2.total),
+        'con las 2 tallas elegidas en la bolsa, la caja vuelve a «Ir a pagar» y el total no cambia', JSON.stringify([quedan, conT.carrito.bases, conT.boton, conT.total]));
       /* «Elegir por mí», con el carrito vacío: talla, brazalete y los 3 primeros que haya. */
       await q.evaluate(() => localStorage.removeItem('zephora.carrito.v1'));
-      await q.goto(BASE + '/' + c.archivo, { waitUntil: 'load' });
+      await q.goto(BASE + '/' + c.archivo + HOY, { waitUntil: 'load' });
       await q.waitForTimeout(800);
       await q.evaluate(() => document.querySelector('[data-kitc-armar]').click());
       await q.waitForTimeout(200);
@@ -217,7 +282,7 @@ async function main() {
          charms. Desde el PR #61 reventaba: la caja lleva `data-base` y el
          manejador de «Elegir» de las tarjetas la tomaba por una (2026-11-23). */
       await q.evaluate(() => localStorage.removeItem('zephora.carrito.v1'));
-      await q.goto(BASE + '/' + c.archivo, { waitUntil: 'load' });
+      await q.goto(BASE + '/' + c.archivo + HOY, { waitUntil: 'load' });
       await q.waitForTimeout(800);
       const baja = [];
       for (const s of ['.cpk-n', '.cpk-m', '.cpk-c:not(.free)', '.cpk-c.free']) {
@@ -298,7 +363,7 @@ async function main() {
       s.items[agotar].stock = 0;
       await r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(s) });
     });
-    await p.goto(BASE + '/' + c.archivo, { waitUntil: 'load' });
+    await p.goto(BASE + '/' + c.archivo + HOY, { waitUntil: 'load' });
     await p.waitForTimeout(1200);
     const sitio = await p.evaluate(id => ({
       dest: [...document.querySelectorAll('#destacadas .pc')].map(e => e.dataset.id),

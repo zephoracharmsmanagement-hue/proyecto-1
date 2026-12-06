@@ -1,0 +1,103 @@
+/* Armador del carrusel «Arma tu equipo» (camino 3, 2026-12-06). Lo inyecta armador.js.
+   La foto se arma en capas con recortes reales sobre el mármol del carrusel. */
+
+/* ── La escena ── */
+.ar-esc{position:relative;width:100%;aspect-ratio:5/4;max-height:52vh;overflow:hidden;
+  background:#141014 url(assets/llegada/carrusel/fondo.webp?v=20261206) center/cover no-repeat}
+.ar-esc--banda{aspect-ratio:auto;height:104px;max-height:none;margin:10px -16px 0;width:auto}
+.ar-pul,.ar-pz{position:absolute;display:block;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.ar-pul{z-index:1}
+.ar-pz{z-index:3;transition:left .3s cubic-bezier(.2,.7,.2,1),top .3s cubic-bezier(.2,.7,.2,1),width .3s cubic-bezier(.2,.7,.2,1),height .3s cubic-bezier(.2,.7,.2,1),opacity .22s ease}
+.ar-quieta .ar-pz{transition:none}
+.ar-pz.ar-entra,.ar-pz.ar-sale{opacity:0}
+/* charm sin recorte: su foto de producto en una ficha redonda (nunca una imagen inventada) */
+.ar-ficha{border-radius:50%;background:#fff;overflow:hidden;border:2px solid rgba(240,214,166,.75);box-shadow:0 8px 18px rgba(0,0,0,.5)}
+.ar-ficha img{width:100%;height:100%;object-fit:contain;display:block;transform:scale(1.08)}
+.ar-slot{position:absolute;z-index:3;padding:0;cursor:pointer;border:2px dashed rgba(236,206,150,.62);border-radius:14px;display:grid;place-items:center;
+  color:rgba(240,214,166,.92);background:rgba(255,236,200,.05);-webkit-tap-highlight-color:transparent}
+.ar-slot svg{width:34%;max-width:30px;height:auto}
+.ar-slot:active{background:rgba(255,236,200,.14)}
+.ar-foco{position:absolute;z-index:2;border-radius:50%;pointer-events:none}
+.ar-tag{position:absolute;z-index:4;transform:translateX(-50%);background:var(--bone);color:var(--plum);pointer-events:none;
+  font:500 11px/1 Jost,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:5px 7px 4px;border-radius:2px;
+  box-shadow:0 2px 8px rgba(0,0,0,.3);white-space:nowrap}
+.ar-tag::after{content:"";position:absolute;left:50%;bottom:-4px;margin-left:-4px;border:4px solid transparent;border-bottom:0;border-top-color:var(--bone)}
+.ar-tag--par::after{display:none}
+
+/* ── Debajo de la foto ── */
+.ar-info{padding:10px 16px 12px}
+.ar-info .ll-t{font-size:28px}
+.ar-info .ll-sub{margin-top:2px!important}
+.ar-compra{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:6px}
+.ar-compra .ll-precio{margin-top:0!important}
+.ar-compra .ll-precio b{font-size:28px}
+.ar-res{margin-top:4px!important;font:500 12.5px/14px Jost,sans-serif;color:var(--rose);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.ar-res--gris{color:var(--gris);font-weight:400}
+.ll-talla.ar-talla{flex:0 0 124px;min-height:44px;text-transform:none;letter-spacing:.02em;font-size:14px;border-color:#CDBFC6}
+.ll-talla.ar-talla.is-ok{border-color:var(--ink)}
+.ar-info .ll-btn--ancho{margin-top:10px;min-height:50px}
+.ar-info .ll-btn[aria-disabled="true"]{background:#CFC6CB;cursor:default}
+.ar-solo{margin-top:4px!important;text-align:center;font:400 13px/16px Jost,sans-serif;color:var(--gris)}
+.ar-solo a{display:inline-block;padding:8px 0;margin:-8px 0;color:var(--plum);text-decoration:underline;text-underline-offset:2px}
+.ar-empujon{display:flex;align-items:center;gap:9px;width:100%;min-height:40px;margin-top:8px;padding:6px 10px 6px 8px;border-radius:3px;cursor:pointer;
+  background:var(--rose-soft);border:1px solid #E9D3DC;font:400 13px/16px Jost,sans-serif;color:var(--ink);text-align:left}
+.ar-empujon b{font-weight:500;color:var(--plum);font-variant-numeric:lining-nums tabular-nums}
+.ar-empujon i{flex:0 0 22px;width:22px;height:22px;border-radius:50%;background:#fff;border:1px solid var(--rose);display:grid;place-items:center;color:var(--rose)}
+.ar-envio{margin-top:7px!important;text-align:center;font:400 12.5px/15px Jost,sans-serif;color:var(--gris)}
+.ar-cambia{margin-top:9px;text-align:center}
+.ar-cambia-t{margin:0 0 6px!important;font:500 11.5px/12px Jost,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gris-suave)}
+.ar-chips{display:flex;justify-content:center;flex-wrap:wrap;gap:7px}
+.ar-chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 13px 0 4px;border:1px solid #D6CBD0;border-radius:999px;cursor:pointer;
+  background:#fff;font:400 13.5px/1 Jost,sans-serif;color:var(--ink);white-space:nowrap}
+.ar-chip i{display:block;width:28px;height:28px;flex:0 0 28px;border-radius:50%;overflow:hidden;background:#fff}
+.ar-chip img{width:100%;height:100%;object-fit:cover;transform:scale(1.3);display:block}
+.ar-chip.is-on{background:var(--ink);border-color:var(--ink);color:var(--bone)}
+.ar-chip.is-on i{box-shadow:0 0 0 1.5px var(--bone)}
+
+/* ── Hoja «Cambia o suma» ── */
+.ll-hoja-caja.ar-caja{padding:16px 16px 0}
+.ar-caja h3{font-size:24px}
+.ar-minis{display:flex;gap:12px;overflow-x:auto;padding:12px 4px 2px;margin:0 -4px;scrollbar-width:none}
+.ar-minis::-webkit-scrollbar{display:none}
+.ar-mini{position:relative;flex:0 0 58px;width:58px}
+.ar-mini-f{display:block;width:58px;height:58px;padding:0;background:#fff;border:1px solid var(--line);border-radius:3px;overflow:hidden;cursor:pointer}
+.ar-mini--pul .ar-mini-f{cursor:default}
+.ar-mini-f img{width:100%;height:100%;object-fit:contain;display:block;transform:scale(1.1)}
+.ar-mini.is-sel .ar-mini-f{border-color:var(--plum);box-shadow:0 0 0 1px var(--plum)}
+.ar-mini-n{display:block;margin-top:4px;text-align:center;font:400 11px/13px Jost,sans-serif;color:var(--ink);min-height:26px}
+.ar-mini-t{display:block;width:100%;border:0;background:none;padding:2px 0 0;cursor:pointer;font:500 11px/13px Jost,sans-serif;color:var(--plum);text-decoration:underline;text-underline-offset:2px}
+.ar-x{position:absolute;top:-7px;right:-7px;z-index:2;width:22px;height:22px;padding:0;border-radius:50%;background:var(--ink);color:#fff;
+  border:2px solid #fff;display:grid;place-items:center;cursor:pointer}
+.ar-x::before{content:"";position:absolute;left:50%;top:50%;width:40px;height:40px;transform:translate(-50%,-50%);border-radius:50%}
+.ar-pista{display:flex;align-items:center;gap:7px;margin:8px 0 0!important;min-height:30px;padding:6px 10px;border-radius:3px;background:var(--rose-soft);
+  font:400 12.5px/16px Jost,sans-serif;color:var(--ink)}
+.ar-pista b{font-weight:500;color:var(--plum)}
+.ar-pista svg{flex:0 0 auto;color:var(--plum)}
+.ar-chips--tabs{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;margin:10px -16px 0;padding:0 16px 2px;scrollbar-width:none}
+.ar-chips--tabs::-webkit-scrollbar{display:none}
+.ar-rejilla{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 0 14px}
+.ar-tarj{display:block;min-width:0;padding:0;border:0;background:none;text-align:left;font-family:inherit;color:var(--ink);cursor:pointer}
+.ar-tarj.is-en{cursor:default}
+.ar-tarj-f{position:relative;display:block;width:100%;height:66px;background:#fff;border:1px solid var(--line);border-radius:3px;overflow:hidden}
+.ar-tarj-f img{width:100%;height:100%;object-fit:contain;display:block}
+.ar-tarj.is-en .ar-tarj-f{border-color:var(--plum);box-shadow:inset 0 0 0 1px var(--plum)}
+.ar-tarj-n{display:block;margin-top:4px;font:400 12px/14px Jost,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-tarj-p{display:block;font:500 12.5px/15px Jost,sans-serif;font-variant-numeric:lining-nums tabular-nums;color:var(--plum)}
+.ar-mas{position:absolute;right:4px;bottom:4px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--ink);color:var(--ink)}
+.ar-mas svg{width:14px;height:14px}
+.ar-puesta{position:absolute;right:4px;bottom:4px;height:20px;padding:0 6px 0 4px;border-radius:999px;display:flex;align-items:center;gap:3px;
+  background:var(--plum);color:#fff;font:500 10px/1 Jost,sans-serif;letter-spacing:.03em}
+.ar-tarj.is-agot{cursor:default}
+.ar-tarj.is-agot .ar-tarj-f{background:#F4F1F2}
+.ar-tarj.is-agot img{filter:grayscale(1);opacity:.45}
+.ar-tarj.is-agot .ar-tarj-n,.ar-tarj.is-agot .ar-tarj-p{color:#A79DA4}
+.ar-tarj[aria-disabled="true"]:not(.is-agot){opacity:.5;cursor:default}
+.ar-agotada{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);height:18px;padding:0 6px;border-radius:2px;display:flex;align-items:center;
+  background:#DCD4D8;color:#5E5463;font:500 9.5px/1 Jost,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.ar-hoja-pie{position:sticky;bottom:0;z-index:5;margin:0 -16px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom)) 16px;background:var(--ink);color:var(--bone)}
+.ar-pie-n{display:block;font:400 12px/1 Jost,sans-serif;color:#E9DFE6;white-space:nowrap}
+.ar-pie-p{display:block;margin-top:6px;font:500 21px/1 Jost,sans-serif;font-variant-numeric:lining-nums tabular-nums;color:#fff}
+.ar-hoja-pie .ll-btn{flex:0 0 auto;min-height:44px;padding:0 16px}
+
+@media (prefers-reduced-motion:reduce){.ar-pz{transition:none}}

@@ -1730,6 +1730,14 @@ p,li,dd,.pp-acc-in{line-height:1.55}
 .srow-nof{background:var(--rose-soft);color:var(--plum)}
 .srow-n small,.srow--gratis .srow-p s{color:var(--gris-suave)}
 .srow--gratis .srow-p b{background:#1F7A5C;color:#fff}
+/* Las tallas de un brazalete que llegó sin talla (enlace de un anuncio). */
+.srow:has(+ .srow-t){border-bottom:0}
+.srow-t{padding:2px 0 12px 57px;border-bottom:1px solid var(--line)}
+.srow-t p{margin:0 0 8px;font-size:13.5px;font-weight:500;color:var(--plum)}
+.srow-t p small{font-weight:400;color:var(--gris-suave);margin-left:4px}
+.srow-tr{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.srow-tr .tbtn{width:100%;min-width:0;min-height:40px;font-size:14px}
+.srow-t.is-pide{animation:pide 1.2s ease}
 .srow-x{background:var(--bone);color:var(--gris)}
 .srow-x:hover{background:var(--pagar);color:#fff}
 .s-empty{color:var(--gris-suave)}
@@ -2085,6 +2093,8 @@ body[data-producto] .susc-fab{left:auto;right:14px;bottom:calc(var(--dock) + 78p
   .cp-wa-float{top:auto;bottom:calc(var(--dock) + 18px)}
   .susc-fab svg,.cp-wa-float svg{width:19px;height:19px}
 }
+/* Suben solas si quedarían encima de un precio o un botón (tienda.js, 2026-12-06). */
+.susc-fab,.cp-wa-float{transition:transform .22s ease}
 
 /* La escalera compacta de la página de producto. */
 .promo-esc--pp{display:grid;grid-template-columns:minmax(0,1fr);gap:7px;padding:12px;background:#fff}

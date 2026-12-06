@@ -1337,7 +1337,7 @@ def redireccion_de_anuncio(archivo):
     return ('<script>/* Visita de un anuncio con página de campaña: ver gen_colecciones.py */'
             '(function(){try{var q=new URLSearchParams(location.search),m=%s,'
             'd=m[q.get("utm_content")]||(q.get("fbclid")?%s:"");'
-            'if(d)location.replace(d+location.search)}catch(e){}})()</script>\n' % (json.dumps(reglas), json.dumps(meta)))
+            'if(d&&!window.zcLlega)location.replace(d+location.search)}catch(e){}})()</script>\n' % (json.dumps(reglas), json.dumps(meta)))
 
 
 # La portada no la genera nadie: su redirección se escribe entre estas dos
@@ -1361,7 +1361,7 @@ def redireccion_de_portada():
         return ''
     return ('<script>(function(){try{var q=new URLSearchParams(location.search),'
             'd=q.get("fbclid")&&%s[q.get("cat")];'
-            'if(d)location.replace(d+location.search)}catch(e){}})()</script>' % json.dumps(reglas, ensure_ascii=False))
+            'if(d&&!window.zcLlega)location.replace(d+location.search)}catch(e){}})()</script>' % json.dumps(reglas, ensure_ascii=False))
 
 
 def escribir_redireccion_de_portada(html, escribir):
@@ -1435,6 +1435,13 @@ def main():
     generar_mas_vendidos(html, escribir)
     print('\nCampañas:')
     generar_campanas(html, escribir)
+    # La llegada desde los anuncios (2026-12-06) va después: rehace
+    # llegada.html desde campana-marvel.html y vuelve a poner la «ruta» en el
+    # <head> de las páginas que abren los anuncios.
+    print('
+Llegada desde los anuncios:')
+    import gen_llegada
+    gen_llegada.main(escribir)
     if not escribir:
         print('\nNo se escribió nada. Repite con --escribir.')
 
