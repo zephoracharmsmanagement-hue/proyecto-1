@@ -225,13 +225,15 @@ function main() {
      aunque las reglas ya le llegaban dentro de disponibilidad: sencillamente el
      prompt no las nombraba. Ahora las explica, y aqui se comprueba que los
      porcentajes que dice sean los que de verdad se cobran. */
-  /* Desde el 2026-10-04 la promo es «paga 3, lleva 1 gratis · paga 4, lleva
-     2 gratis» (el segundo tramo bajó de 7 a 6 piezas el 2026-10-29), con
-     brazalete y charms contando igual y tope de 2. Se comprueba
-     con los números de las reglas, no escritos aquí. */
+  /* Desde el 2026-10-04 la regla es: con 4 piezas, 1 gratis; con 6, 2 gratis
+     (el segundo tramo bajó de 7 a 6 piezas el 2026-10-29), con brazalete y
+     charms contando igual y tope de 2. Desde el 2026-12-02 la tienda y los
+     anuncios la dicen «lleva 4, paga 3 · lleva 6, paga 4» (antes, «paga 3 y
+     llévate 1 gratis»). Se comprueba con los números de las reglas, no
+     escritos aquí. */
   const [[p1, g1], [p2, g2]] = [reglas.promo.tramos[0], reglas.promo.tramos[reglas.promo.tramos.length - 1]];
-  comprobar(new RegExp(`paga ${p1 - g1} y llevate ${g1} gratis`, 'i').test(prompt) && new RegExp(`paga ${p2 - g2} y llevate ${g2} gratis`, 'i').test(prompt),
-    `anuncia «paga ${p1 - g1}, lleva ${g1} gratis» y «paga ${p2 - g2}, lleva ${g2}»`);
+  comprobar(new RegExp(`lleva ${p1}, paga ${p1 - g1}`, 'i').test(prompt) && new RegExp(`lleva ${p2}, paga ${p2 - g2}`, 'i').test(prompt),
+    `anuncia «lleva ${p1}, paga ${p1 - g1}» y «lleva ${p2}, paga ${p2 - g2}»`);
   comprobar(/charms(, anillos)? y brazaletes cuentan igual/i.test(prompt),
     'dice que el brazalete cuenta como una pieza más');
   comprobar(/MENOR valor sale gratis/i.test(prompt),
@@ -334,12 +336,21 @@ function main() {
     ofreceCaja.length ? ofreceCaja[0].trim().slice(0, 90) : undefined);
 
   /* La promo: el chat y la página tienen que decir lo mismo palabra por
-     palabra o la clienta cree que son dos ofertas. Desde el 2026-10-02 la
-     página dice «¡Paga 3 y llévate 1 gratis!» en el banner (antes, «¡Lleva 4 y el 4° es gratis!»); la redacción del
-     2026-09-22 («paga 3 y llévate el cuarto gratis») acompañaba a la escalera
-     vieja y ya no sale en ninguna parte. */
-  comprobar(/paga 3 y llevate 1 gratis/i.test(prompt),
-    'usa la redacción del banner: «¡Paga 3 y llévate 1 gratis!»');
+     palabra o la clienta cree que son dos ofertas. Desde el 2026-12-02 el
+     banner de tienda.js dice «¡LLEVA 4, PAGA 3! · Lleva 6, paga 4» (del
+     2026-10-02 al 1-dic fue «¡Paga 3 y llévate 1 gratis!»). Se lee del banner,
+     no se escribe aquí. La redacción vieja solo puede salir para decir que ya
+     no se usa. La del 2026-09-22 («paga 3 y llévate el cuarto gratis»)
+     acompañaba a la escalera vieja y ya no sale en ninguna parte. */
+  const banner = fs.readFileSync(path.join(RAIZ, 'tienda.js'), 'utf8')
+    .match(/ARMA TU SET:<\/b>[^<]*<b>¡([^<!]+)!<\/b>\s*·\s*([^<'✨]+?)\s*✨/);
+  const llano = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  comprobar(!!banner && [banner[1], banner[2]].every(t => llano(prompt).includes(llano(t))),
+    `usa la redacción del banner: «${banner ? banner[1] + ' · ' + banner[2] : '(no se encontró el banner en tienda.js)'}»`);
+  const promoAnterior = prompt.split('\n').filter(l => /paga 3 y ll[eé]vate 1 gratis/i.test(l) && !/NO digas|antes era/i.test(l));
+  comprobar(promoAnterior.length === 0,
+    'y «paga 3 y llévate 1 gratis» solo sale para decir que ya no se usa',
+    promoAnterior.length ? promoAnterior[0].trim().slice(0, 90) : undefined);
 
   const promoVieja = prompt.split('\n').filter(l => /paga 3 y ll[eé]vate el cuarto gratis/i.test(l));
   comprobar(promoVieja.length === 0,
