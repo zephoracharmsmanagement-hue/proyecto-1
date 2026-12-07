@@ -710,8 +710,13 @@ document.addEventListener('click',e=>{
        quien iba directo a «Ir a pagar» pagaba el precio del kit (la pulsera es
        la que sale gratis) y le llegaban los charms solos. Sin talla, comprar()
        no sale de la página: abre la bolsa en la talla, y la que se toque aquí
-       completa esta misma pulsera (ver el manejador de [data-talla]). */
-    if(PU[b]&&!bases.some(x=>x.id===b)) sumarBase(b,null);
+       completa esta misma pulsera (ver el manejador de [data-talla]). Entra
+       callada, como los charms: con sumarBase() salía «con 1 más el envío es
+       GRATIS», contado cuando solo estaba la pulsera y no las 4 piezas. */
+    if(PU[b]&&!bases.some(x=>x.id===b)&&bases.length<MAX_BRAZALETES){
+      bases.push({id:b,talla:null}); render();
+      track('AddToCart',{content_type:'product',content_ids:[b],content_name:PU[b].n,value:PU[b].p,origen:origenAdd});
+    }
     cs.forEach(id=>{ if(CH[id]&&!sel.includes(id)) sumarCharm(id,true); });
     /* El botón grande de kit-<id>.html está fuera de la tarjeta: data-kit-ir
        dice cuál es, para pedir la talla de su brazalete. */
