@@ -341,7 +341,7 @@ def coleccion(leer, c, p, comunes):
         extra += ('\n    <p class="an-talla">Talla de tu brazalete · tu muñeca + 2 cm. <a href="#talla">¿Cuál es la mía?</a></p>'
                   '\n    <div class="kit-tallas tallas-row" data-para="' + bases[0] + '"></div>')
     else:
-        extra += '\n    <p class="an-talla">La talla de cada pulsera la eliges en tu bolsa. <a href="#talla">¿Cuál es la mía?</a></p>'
+        extra += '\n    <p class="an-talla">La talla de cada pulsera la eliges en tu carrito. <a href="#talla">¿Cuál es la mía?</a></p>'
     b = sub1(r'<p class="kp-gratis">.*?</p>',
              '<p class="kp-gratis">%d piezas: %s GRATIS · ahorras %s</p>' % (n, '%d te salen' % gratis if gratis > 1 else 'una te sale', cop(lista - total))
              + extra, b, c['clave'])

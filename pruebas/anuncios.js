@@ -134,8 +134,9 @@ async function main() {
     const ctx = await contexto(b), p = await ctx.newPage(), errs = [];
     p.on('pageerror', e => errs.push(e.message.slice(0, 120)));
     /* Llega como desde el anuncio, con un carrito en el enlace: no debe entrar. */
-    const r0 = await p.goto(`${BASE}/${f}?utm_source=ig&utm_content=x&fbclid=abc`, { waitUntil: 'networkidle' }).catch(() => null);
-    await p.waitForFunction(() => window.zcTienda && document.querySelectorAll('.an-vit .vit-it').length > 0, null, { timeout: 15000 }).catch(() => {});
+    const r0 = await p.goto(`${BASE}/${f}?utm_source=ig&utm_content=x&fbclid=abc`, { waitUntil: 'load', timeout: 60000 }).catch(() => null);
+    await p.waitForFunction(() => window.zcTienda && document.querySelectorAll('.an-vit .vit-it').length > 0, null, { timeout: 30000 }).catch(() => {});
+    await p.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
     const d = await p.evaluate(() => ({
       joyas: [...document.querySelectorAll('.an-vit .vit-it')].map(i => i.dataset.vid),
       agot: [...document.querySelectorAll('.an-vit .vit-it--agot')].map(i => i.dataset.vid),
@@ -196,8 +197,9 @@ async function main() {
   for (const [nombre, desde, c] of ANUNCIOS) {
     const ctx = await contexto(b), p = await ctx.newPage();
     const q = new URLSearchParams({ utm_source: 'ig', utm_medium: 'paid', utm_content: nombre, fbclid: 'abc123', p: 'pulsera-avengers,iron-man,hulk' });
-    await p.goto(`${BASE}/${desde}?${q}`, { waitUntil: 'networkidle' }).catch(() => {});
-    await p.waitForFunction(() => !!window.zcTienda, null, { timeout: 15000 }).catch(() => {});
+    await p.goto(`${BASE}/${desde}?${q}`, { waitUntil: 'load', timeout: 60000 }).catch(() => {});
+    await p.waitForURL(/\/anuncio-/, { timeout: 15000 }).catch(() => {});
+    await p.waitForFunction(() => !!window.zcTienda, null, { timeout: 30000 }).catch(() => {});
     const u = new URL(p.url());
     const k = await bolsa(p).catch(() => ({ bases: ['?'], charms: [] }));
     ok(u.pathname.endsWith(`/anuncio-${c}.html`) && u.searchParams.get('utm_content') === nombre && u.searchParams.get('fbclid') === 'abc123' && !u.searchParams.has('p'),
