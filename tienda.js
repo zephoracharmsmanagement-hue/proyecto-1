@@ -705,6 +705,13 @@ document.addEventListener('click',e=>{
   if(kp){
     if(kp.dataset.wa){ location.href=kp.dataset.wa; return; }
     const [b,...cs]=kp.dataset.kitPiezas.split(',');
+    /* La pulsera entra con sus charms, aunque sea sin talla (2026-12-07). Antes
+       solo entraban los charms y la pulsera esperaba a que se tocara una talla:
+       quien iba directo a «Ir a pagar» pagaba el precio del kit (la pulsera es
+       la que sale gratis) y le llegaban los charms solos. Sin talla, comprar()
+       no sale de la página: abre la bolsa en la talla, y la que se toque aquí
+       completa esta misma pulsera (ver el manejador de [data-talla]). */
+    if(PU[b]&&!bases.some(x=>x.id===b)) sumarBase(b,null);
     cs.forEach(id=>{ if(CH[id]&&!sel.includes(id)) sumarCharm(id,true); });
     /* El botón grande de kit-<id>.html está fuera de la tarjeta: data-kit-ir
        dice cuál es, para pedir la talla de su brazalete. */

@@ -454,8 +454,9 @@ const ids = h => new Set([...h.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]));
     await kit.locator('.kit-paso').nth(1).click();
     await p.waitForTimeout(300);
     const k = await p.evaluate(() => JSON.parse(localStorage.getItem('zephora.carrito.v1') || '{}'));
-    ok(p.url().endsWith('/kits.html') && JSON.stringify(k.charms) === JSON.stringify(piezas.slice(1)) && !k.base,
-      `«Brazalete + 2» pone sus 2 charms y pide la talla aquí mismo (${piezas.slice(1).join(', ')})`);
+    ok(p.url().endsWith('/kits.html') && JSON.stringify(k.charms) === JSON.stringify(piezas.slice(1))
+      && (k.bases || []).length === 1 && k.bases[0].id === piezas[0] && !k.bases[0].talla,
+      `«Brazalete + 2» pone sus 2 charms y su brazalete sin talla, y pide la talla aquí mismo (${piezas.slice(1).join(', ')})`);
     const tk = await kit.locator('.kit-tallas .tbtn:not([aria-disabled])').first().getAttribute('data-talla');
     await kit.locator(`.kit-tallas .tbtn[data-talla="${tk}"]`).click();
     await p.waitForTimeout(200);
