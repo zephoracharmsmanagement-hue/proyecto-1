@@ -7,10 +7,10 @@ Pedido del propietario (2026-12-07): la llegada de los anuncios tiene que ser
 sencilla y dejar ver las joyas ahí mismo. Cada anuncio conserva su página,
 pero la página se ve como las de producto, que son las que le gustan:
 
-  · anuncio de UNA joya (Doctor Doom, las tarjetas del carrusel): es la página
+  · anuncio de UNA joya (las tarjetas del carrusel «Arma tu equipo»): es la página
     de esa joya, con la franja del anuncio y, antes del carrusel de la
     colección, «Las joyas del anuncio».
-  · anuncio de una COLECCIÓN (Spider-Verse, Tus héroes, Dos pulseras…): la foto
+  · anuncio de una COLECCIÓN (Doctor Doom, Spider-Verse, Tus héroes…): la foto
     del anuncio, el precio de todo junto con Addi y Sistecrédito, un botón que
     agrega todas las piezas, las joyas en fichas (al tocar una se abre con su
     foto y su video real) y debajo el carrusel con el resto de Marvel y las
@@ -57,6 +57,14 @@ PLANTILLA_PAGOS = 'producto-doctor-doom.html'
 # Anuncios de una COLECCIÓN. `clave` es la de la ruta (gen_llegada.ANUNCIOS).
 # `foto` es assets/llegada/<foto>.webp: la foto real del anuncio (1080×864).
 COLECCIONES = [
+    # D4 «Llegó el Doctor Doom» promete el set («La pulsera Avengers con los 5
+    # charms… Lleva 6, paga 4»), no el charm suelto: va como colección, con Doom
+    # de primero en las fichas. (Aviso de Pauta, 2026-12-07.)
+    dict(clave='doom', franja='Llegó el Doctor Doom · −10 % de Navidad', foto='doom-set',
+         alt='Pulsera Avengers con Pantera Negra, Loki, Doctor Doom, Casco de Loki y Viuda Negra',
+         ceja='Marvel', h1='Llegó el Doctor Doom', lema='Pulsera Avengers con 5 charms',
+         bases=[AV], charms=['doctor-doom', 'loki', 'casco-loki', 'viuda-negra', 'black-panther'],
+         h2='Las joyas de la colección', mas='Más de Marvel', orden='Marvel'),
     dict(clave='spider-verse', franja='Colección Spider-Verse · −10 % de Navidad', foto='spider-verse',
          alt='Pulsera Spider-Man con los charms Spider-Man, Miles Morales y Araña',
          ceja='Marvel', h1='Colección Spider-Verse', lema='Tres arañas, un mismo brazalete',
@@ -106,9 +114,7 @@ COLECCIONES = [
 CARRUSEL = ['capitan-america', 'deadpool', 'doctor-doom', 'iron-man', 'loki', 'miles-morales', 'spider-man']
 JOYAS_CARRUSEL = ['iron-man', 'doctor-doom', 'loki', 'miles-morales', 'capitan-america', 'deadpool', 'spider-man', AV]
 FRANJA_CARRUSEL = 'Arma tu equipo · −10 % de Navidad'
-UNA_JOYA = [('doom', 'doctor-doom', 'Llegó el Doctor Doom · −10 % de Navidad',
-             ['black-panther', 'loki', 'casco-loki', 'viuda-negra', AV])]
-UNA_JOYA += [('pieza-' + pid, pid, FRANJA_CARRUSEL, JOYAS_CARRUSEL) for pid in CARRUSEL]
+UNA_JOYA = [('pieza-' + pid, pid, FRANJA_CARRUSEL, JOYAS_CARRUSEL) for pid in CARRUSEL]
 UNA_JOYA += [('pulsera', AV, FRANJA_CARRUSEL, JOYAS_CARRUSEL)]
 
 
