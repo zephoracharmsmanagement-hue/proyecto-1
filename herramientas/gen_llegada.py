@@ -23,6 +23,15 @@ Tres cosas, todas idempotentes (correrlo dos veces no cambia nada):
    «nueva» (va a llegada.html) o en «hoy» (se queda en la página de siempre),
    y se queda en ese grupo en las visitas siguientes. Clarity recibe el grupo
    como etiqueta «llegada». ?llegada=nueva|hoy fuerza el grupo (para revisar).
+
+   Desde el 2026-12-07 la prueba mitad y mitad solo queda para «Así la
+   preparamos» (la bolsa que espera). Los demás anuncios van TODOS a su página
+   de anuncio, anuncio-<clave>.html (gen_anuncios.py; pedido del propietario:
+   una llegada sencilla, con forma de página de producto). La bolsa llega
+   vacía. Para revisar lo de antes: ?llegada=hoy deja la página de siempre y
+   ?llegada=nueva abre llegada.html.
+4. Al final llama a gen_anuncios.py: las páginas de anuncio salen de las de
+   producto y de kit, así que se rehacen después de ellas.
 """
 import re
 import sys
@@ -55,10 +64,12 @@ MARCAS = ('<!-- ruta-llegada: la escribe herramientas/gen_llegada.py -->', '<!--
 
 
 def ruta():
+    import gen_anuncios
     tabla = ','.join('["%s","%s"]' % par for par in ANUNCIOS)
+    con_pagina = ','.join('"%s"' % c for c in gen_anuncios.claves())
     js = (
         '(function(){try{'
-        'var q=new URLSearchParams(location.search),h=document.documentElement,g=null,f=q.get("llegada"),a="";'
+        'var q=new URLSearchParams(location.search),h=document.documentElement,w=window,g=null,f=q.get("llegada"),a="";'
         'try{g=localStorage.getItem("zc.llegada")}catch(e){}'
         'if(f==="nueva"||f==="hoy"){g=f;try{localStorage.setItem("zc.llegada",g)}catch(e){}}'
         'if(g)h.setAttribute("data-llegada",g);'
@@ -70,17 +81,27 @@ def ruta():
         'if(!a)return;'
         'var p=location.pathname.replace(/^.*\\//,"");'
         'if(a==="carrusel"){var m=p.match(/^producto-(.+)\\.html$/);a=!m?"equipo":m[1]==="pulsera-avengers"?"pulsera":"pieza-"+m[1]}'
+        'w.clarity=w.clarity||function(){(w.clarity.q=w.clarity.q||[]).push(arguments)};'
+        'var L=["llegada","p","e","sug","k","pago","pedido"];'
+        # La página de anuncio (2026-12-07): todas las visitas, sin sorteo. Lo
+        # que arma el carrito (p=, sug=…) no se pasa: la bolsa llega vacía y
+        # solo cambia cuando ella toca «Agregar». La etiqueta de Clarity la
+        # pone la propia página. Una clave sin página (no debería haberla) se
+        # queda donde está.
+        'if(a!=="vuelve"&&f!=="nueva"){'
+        'if(f==="hoy"||[' + con_pagina + '].indexOf(a)<0){w.clarity("set","llegada","hoy");w.clarity("set","llegada_anuncio",a);return}'
+        'w.zcLlega=1;L.concat("a").forEach(function(k){q.delete(k)});var s=q.toString();'
+        'location.replace("anuncio-"+a+".html"+(s?"?"+s:"")+location.hash);return}'
         # «Así la preparamos» solo cambia algo si hay una bolsa guardada de la
         # última semana: entonces abre «Tu pulsera te está esperando».
         'if(a==="vuelve"){var b=null;try{b=JSON.parse(localStorage.getItem("zephora.carrito.v1")||"null")}catch(e){}'
         'if(!b||!b.cuando||Date.now()-b.cuando>6048e5||!((b.bases||[]).length||(b.charms||[]).length))return}'
         'if(!g){g=Math.random()<.5?"nueva":"hoy";try{localStorage.setItem("zc.llegada",g)}catch(e){}h.setAttribute("data-llegada",g)}'
-        'var w=window;w.clarity=w.clarity||function(){(w.clarity.q=w.clarity.q||[]).push(arguments)};'
         'w.clarity("set","llegada",g);w.clarity("set","llegada_anuncio",a);'
         'if(g!=="nueva")return;'
         # Lo que arma el carrito (p=, sug=…) no se pasa: en llegada.html la
         # bolsa cambia solo cuando ella toca «La quiero».
-        'w.zcLlega=1;q.set("a",a);["llegada","p","e","sug","k","pago","pedido"].forEach(function(k){q.delete(k)});'
+        'w.zcLlega=1;q.set("a",a);L.forEach(function(k){q.delete(k)});'
         'location.replace("llegada.html?"+q.toString()+location.hash)'
         '}catch(e){}})()')
     return MARCAS[0] + '\n<script>' + js + '</script>\n' + MARCAS[1]
@@ -189,6 +210,9 @@ def main(escribir=None):
         print('  %s  %s' % ('escrito' if escribir else 'cambiaría', n))
     if not cambios:
         print('  gen_llegada: todo al día')
+    # Las páginas de anuncio salen de las de producto y de kit: van al final.
+    import gen_anuncios
+    cambios += gen_anuncios.main(escribir)
     return cambios
 
 
