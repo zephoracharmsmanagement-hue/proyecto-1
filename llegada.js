@@ -55,6 +55,14 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let T=null, K=null, clave='', est=null, raiz=null;
 
+/* Etiqueta de Clarity. Usa la cola de la etiqueta oficial, así que sirve
+   aunque Clarity cargue después (assets/clarity.js lo pide cuando la página
+   ya terminó). Con «if(window.clarity)», como estaba, casi nunca llegaba. */
+function marcar(k,v){
+  try{ const w=window; w.clarity=w.clarity||function(){(w.clarity.q=w.clarity.q||[]).push(arguments);}; w.clarity('set',k,String(v)); }catch(_){}
+}
+window.zcMarcar=marcar;
+
 /* El estado: la pulsera como la va dejando ella. «grupos» es una lista de
    pulseras (una sola, salvo «Dos pulseras»), cada una con su brazalete, su
    talla y sus charms. */
@@ -297,6 +305,14 @@ function arrancar(){
   if(!T||!raiz) return;
   let q; try{ q=new URLSearchParams(location.search); }catch(_){ q=new URLSearchParams(); }
   clave=q.get('a')||raiz.dataset.a||'';
+  /* La ruta pone «llegada» y «llegada_anuncio» justo antes de mandar aquí, y
+     esa cola se pierde con la página: se vuelven a poner (aviso de la
+     Sesión 5, 2026-12-06). */
+  if(document.body.classList.contains('pag-llegada')){
+    let g=null; try{ g=localStorage.getItem('zc.llegada'); }catch(_){}
+    if(g) marcar('llegada',g);
+    if(clave) marcar('llegada_anuncio',clave);
+  }
   /* La portada de la campaña Marvel (decisión 2) no se cambia para el grupo
      «hoy» de la prueba mitad y mitad: ese grupo ve la página de siempre. */
   if(raiz.dataset.portada!==undefined){
@@ -310,7 +326,7 @@ function arrancar(){
   K=KITS[clave]; est=estadoInicial(K);
   franja();
   pintar();
-  if(window.clarity) try{ clarity('set','llegada_pagina',clave); }catch(_){}
+  marcar('llegada_pagina',clave);
   /* Con la disponibilidad real: tallas agotadas en gris y piezas agotadas
      marcadas. Se repinta sin tocar lo que ella ya eligió. */
   T.alInventario(pintar);

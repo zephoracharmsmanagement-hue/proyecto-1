@@ -39,6 +39,12 @@ comprobar(/https:\/\/www\.clarity\.ms\/tag\//.test(js), 'carga la etiqueta ofici
 comprobar(/addEventListener\(\s*'load'/.test(js) && /requestIdleCallback/.test(js),
   'espera a que la página termine de cargar: no compite con fotos ni con el carrito');
 comprobar(!/fbq|facebook|_meta|crear-pago|wompi/i.test(js), 'no toca el píxel de Meta, la CAPI ni el cobro');
+/* La ruta de la llegada y llegada.js dejan etiquetas en la cola de clarity()
+   antes de que esto cargue. Si el cargador se salta cuando ya existe
+   window.clarity, esa cola basta para que Clarity no cargue nunca: pasó el
+   2026-12-06 con el grupo «hoy» de la prueba mitad y mitad. */
+comprobar(!/if\s*\(\s*window\.clarity\s*\)\s*return/.test(js),
+  'carga aunque ya exista la cola de clarity() (etiquetas puestas antes)');
 
 console.log('\n2 · En todas las páginas');
 const paginas = fs.readdirSync(RAIZ).filter(f => f.endsWith('.html')).sort();

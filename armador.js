@@ -405,7 +405,7 @@ function arrancar(r,c,tienda){
   estilos().then(()=>{ raiz.style.visibility=''; pintar(); });
   pintar();
   if(!enMarcha){ enMarcha=true; document.addEventListener('click',onClick); }
-  if(window.clarity) try{ clarity('set','llegada_pagina',clave); }catch(_){}
+  if(window.zcMarcar) window.zcMarcar('llegada_pagina',clave);
   /* Con la disponibilidad real: los charms agotados salen de la foto y quedan
      en gris en la hoja; las tallas agotadas, en gris. */
   T.alInventario(()=>{ st.charms=st.charms.filter(id=>!T.agotado(id)); repintar(); });
