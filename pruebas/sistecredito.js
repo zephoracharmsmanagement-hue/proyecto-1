@@ -312,6 +312,18 @@ async function main() {
     comprobar(scMod.MINIMO() === 50000, 'el mínimo de la tienda por defecto es $50.000');
   }
 
+  /* IPv6 (2026-12-06): no sabemos si la API de Sistecrédito acepta una IPv6, y
+     un rechazo tumba la venta. Solo pasa una IPv4; lo demás va como '0.0.0.0'. */
+  {
+    const ipS = scMod._interno.ipParaSistecredito;
+    comprobar(ipS('181.49.12.7') === '181.49.12.7', 'una IPv4 pasa tal cual a Sistecrédito');
+    comprobar(ipS('::ffff:181.49.12.7') === '181.49.12.7', 'la IPv4 dentro de «::ffff:» pasa sin el prefijo');
+    comprobar(['2800:e2:2780:1a3::5', '2800:484:7d8b:a000:1c2e:9f1:ab:12', null, '', '999.1.1.1', '1.2.3', 'basura'].every(v => ipS(v) === '0.0.0.0'),
+      'una IPv6, una vacía o una mal formada va como 0.0.0.0, nunca rompe el cobro');
+    const cuerpo = scMod._interno.cuerpoTransaccion({ referencia: 'ZC-PRUEBA', cliente: CLIENTE(), cuentas: {}, sitio: 'https://zephoracharms.com', ip: '2800:e2:2780:1a3::5' });
+    comprobar(cuerpo.client.ipAddress === '0.0.0.0', 'y así sale en la transacción', cuerpo.client.ipAddress);
+  }
+
   console.log(fallos ? `\nSistecrédito: ${fallos} en rojo` : '\nSistecrédito en verde ✓');
   if (fallos) process.exitCode = 1;
 }

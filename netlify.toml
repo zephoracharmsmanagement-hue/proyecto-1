@@ -62,6 +62,17 @@
   # Netlify.
   ignore = "[ -n \"$CACHED_COMMIT_REF\" ] && [ -n \"$COMMIT_REF\" ] && git diff --quiet \"$CACHED_COMMIT_REF\" \"$COMMIT_REF\" -- . ':(exclude)*.md'"
 
+# Vistas previas y ramas: el mismo build, pero antes se apagan el píxel de
+# Meta y Clarity en la copia que se publica (2026-12-07, aprobado por el
+# propietario). Del 20-nov al 2-dic las previas mandaron ~800 eventos al píxel.
+# Producción no pasa por aquí, y el script además se niega si CONTEXT es
+# production. pruebas/previas.js lo comprueba.
+[context.deploy-preview]
+  command = "node herramientas/previas-sin-medicion.mjs && node herramientas/catalogo-pdf.mjs"
+
+[context.branch-deploy]
+  command = "node herramientas/previas-sin-medicion.mjs && node herramientas/catalogo-pdf.mjs"
+
 [functions]
   node_bundler = "esbuild"
   # _precios.js carga los dos por require —los precios para calcular el cobro y

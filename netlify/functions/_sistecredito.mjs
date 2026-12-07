@@ -98,6 +98,17 @@ function firmaValida(ref, recibida) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
+/* Sistecrédito pide la IP de la clienta. Cuando zephoracharms.com tenga IPv6
+   (propuesto el 2026-12-06 para que la compra de servidor de Meta lleve la
+   misma IP que el píxel), la IP puede llegar en el formato nuevo, y no sabemos
+   si su API lo acepta: un rechazo tumba la venta. Por eso solo pasa una IPv4
+   (también la que viene dentro de «::ffff:»); si no hay, '0.0.0.0', que es lo
+   que ya se mandaba cuando faltaba la cabecera. A Meta sí le llega la IPv6. */
+function ipParaSistecredito(ip) {
+  const m = String(ip == null ? '' : ip).trim().match(/^(?:::ffff:)?(\d{1,3}(?:\.\d{1,3}){3})$/i);
+  return m && m[1].split('.').every(n => Number(n) <= 255) ? m[1] : '0.0.0.0';
+}
+
 function cuerpoTransaccion({ referencia, cliente, cuentas, sitio, ip }) {
   return {
     invoice: referencia,
@@ -122,7 +133,7 @@ function cuerpoTransaccion({ referencia, cliente, cuentas, sitio, ip }) {
       country: 'co',
       city: cliente.ciudad,
       address: [cliente.direccion, cliente.adicional, cliente.barrio].filter(Boolean).join(', ').slice(0, 200),
-      ipAddress: ip || '0.0.0.0',
+      ipAddress: ipParaSistecredito(ip),
     },
     extraData: { Authentication: firma(referencia) },
   };
@@ -240,4 +251,4 @@ async function aplicar(referencia, pedido, t) {
 }
 
 export { crearTransaccion, consultar, aplicar, firmaValida, configurado, mensaje, MINIMO };
-export const _interno = { cuerpoTransaccion, resumen, cabeceras, sandbox, firma };
+export const _interno = { cuerpoTransaccion, resumen, cabeceras, sandbox, firma, ipParaSistecredito };
