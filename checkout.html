@@ -168,6 +168,9 @@ button{font-family:inherit}
   background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
 .campo input:focus,.campo select:focus,.campo textarea:focus{border-color:var(--plum);outline:none}
 .campo .pista{font-size:12px;color:var(--gris);line-height:1.45}
+/* Contador de la dedicatoria: al tope cambia de color, para que se vea por qué
+   ya no deja escribir. */
+.campo .pista.al-tope{color:var(--plum);font-weight:500}
 .campo.mal input,.campo.mal select,.campo.mal textarea{border-color:var(--mal)}
 .error{font-size:12px;color:var(--mal);line-height:1.45;display:none}
 .campo.mal .error{display:block}
@@ -562,7 +565,11 @@ button{font-family:inherit}
                 <span><b>Quiero una dedicatoria escrita a mano</b><small>Sin costo, en la tarjeta que va en la caja</small></span></label>
               <div class="campo" data-c="dedicatoria" id="campo-dedicatoria" hidden>
                 <label for="dedicatoria" class="sr">Dedicatoria</label>
-                <textarea id="dedicatoria" name="dedicatoria" maxlength="200" placeholder="«Para Ana, por todo lo que aguantaste este año.»"></textarea>
+                <!-- 180 caracteres con espacios (pedido del propietario, 2026-12-09): es lo que
+                     cabe escrito a mano en la tarjeta de ~9×5 cm. crear-pago pone el
+                     mismo tope (DEDICATORIA_MAX). -->
+                <textarea id="dedicatoria" name="dedicatoria" maxlength="180" aria-describedby="dedicatoria-cuenta" placeholder="«Para Ana, por todo lo que aguantaste este año.»"></textarea>
+                <p class="pista" id="dedicatoria-cuenta">Máx. 180 caracteres, lo que cabe en la tarjeta</p>
               </div>
             </div>
             <!-- Kit de empaque (2026-11-30): plegado como las otras casillas, para
@@ -1562,6 +1569,21 @@ function plegable(casilla, campo){
   });
 }
 
+/* «Quedan X de 180» mientras escribe. El tope lo pone maxlength; esto solo dice
+   cuánto queda y, al llegar, por qué ya no deja escribir. Un texto puesto desde
+   código (un pedido guardado de cuando el tope era 200) no pasa por maxlength:
+   se recorta aquí, y la clienta lo ve antes de pagar. */
+const DEDICATORIA_MAX=180;
+function contarDedicatoria(){
+  const t=$('#dedicatoria'), n=$('#dedicatoria-cuenta');
+  if(t.value.length>DEDICATORIA_MAX) t.value=t.value.slice(0,DEDICATORIA_MAX);
+  const quedan=DEDICATORIA_MAX-t.value.length;
+  n.textContent=!t.value.length?'Máx. '+DEDICATORIA_MAX+' caracteres, lo que cabe en la tarjeta'
+    :quedan>0?'Quedan '+quedan+' de '+DEDICATORIA_MAX+' caracteres'
+    :'Llegaste al máximo: '+DEDICATORIA_MAX+' caracteres, lo que cabe en la tarjeta';
+  n.classList.toggle('al-tope',quedan<=0);
+}
+
 function error(msg){
   const caja=$('#aviso-error');
   caja.hidden=!msg;
@@ -1851,6 +1873,7 @@ Promise.all([
   $('#confirmar').addEventListener('click',confirmar);
   addEventListener('scroll',()=>{ $('#res').classList.toggle('is-compacto',scrollY>140); },{passive:true});
   plegable('#con-dedicatoria','#campo-dedicatoria');
+  $('#dedicatoria').addEventListener('input',contarDedicatoria);
   plegable('#con-notas','#campo-notas');
   /* Tocar una pieza del resumen lleva a la tienda con el pedido abierto, para
      cambiarla o quitarla (2026-12-01: en Clarity se tocaban ~45 veces por
@@ -1900,7 +1923,7 @@ Promise.all([
         if((GEO.departamentos[cl.depto]||[]).indexOf(cl.ciudad)>=0) $('#ciudad').value=cl.ciudad;
         else if(cl.ciudad){ $('#ciudad').value=OTRO; verOtra(); $('#ciudadotra').value=cl.ciudad; }
       }
-      if(cl.dedicatoria&&!$('#con-dedicatoria').checked){ const c=$('#con-dedicatoria'); c.checked=true; c.setAttribute('aria-expanded','true'); $('#campo-dedicatoria').hidden=false; $('#dedicatoria').value=cl.dedicatoria; }
+      if(cl.dedicatoria&&!$('#con-dedicatoria').checked){ const c=$('#con-dedicatoria'); c.checked=true; c.setAttribute('aria-expanded','true'); $('#campo-dedicatoria').hidden=false; $('#dedicatoria').value=cl.dedicatoria; contarDedicatoria(); }
       if(cl.notas&&!$('#con-notas').checked){ const c=$('#con-notas'); c.checked=true; c.setAttribute('aria-expanded','true'); $('#campo-notas').hidden=false; $('#notas').value=cl.notas; }
       if(cl.optin) $('#optin').checked=true;
       revisarDescuento();

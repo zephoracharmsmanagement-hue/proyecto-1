@@ -377,7 +377,20 @@ async function llenarDatos(p, d) {
     await p.check('#con-dedicatoria');
     ok(await p.locator('#campo-dedicatoria').isVisible(), 'marcar «Quiero una dedicatoria» abre su campo');
     ok(await p.evaluate(() => document.activeElement.id === 'dedicatoria'), 'con el cursor puesto para escribir');
+    /* Tope de 180 con espacios (pedido del propietario, 2026-12-09): es lo que
+       cabe a mano en la tarjeta. La clienta ve cuánto le queda y, al llegar,
+       por qué ya no deja escribir. */
+    ok(await p.getAttribute('#dedicatoria', 'maxlength') === '180', 'la dedicatoria tiene tope de 180 caracteres');
+    ok(/180/.test(await p.textContent('#dedicatoria-cuenta')), 'y lo dice antes de escribir', await p.textContent('#dedicatoria-cuenta'));
     await p.fill('#dedicatoria', 'Para Ana');
+    ok(/Quedan 172 de 180/.test(await p.textContent('#dedicatoria-cuenta')), 'mientras escribe dice cuánto queda (espacios cuentan)', await p.textContent('#dedicatoria-cuenta'));
+    await p.fill('#dedicatoria', '');
+    await p.type('#dedicatoria', 'Te quiero mucho. '.repeat(12));
+    const largo = await p.inputValue('#dedicatoria');
+    ok(largo.length === 180, 'no deja pasar de 180 al escribir', largo.length);
+    ok(/máximo/i.test(await p.textContent('#dedicatoria-cuenta'))
+      && await p.locator('#dedicatoria-cuenta.al-tope').count() === 1,
+      'al tope avisa que llegó al máximo', await p.textContent('#dedicatoria-cuenta'));
     await p.uncheck('#con-dedicatoria');
     ok(!(await p.locator('#campo-dedicatoria').isVisible()), 'desmarcarla lo vuelve a plegar');
     await p.check('#con-notas');
@@ -1111,6 +1124,17 @@ async function llenarDatos(p, d) {
     ok(['false', 'no', 1, 'sí', {}].every(v => consent(v) === false),
       'un valor colado por la API pública no fabrica un permiso',
       'probados "false", "no", 1, "sí" y {}');
+
+    /* La dedicatoria va a mano en una tarjeta: el servidor tampoco acepta más de
+       180 por la API pública, y no la recorta en silencio (quedaría una frase
+       cortada en la tarjeta): la rechaza diciendo por qué. */
+    const ded = n => Object.assign({}, bueno, { cliente: Object.assign({}, bueno.cliente, { dedicatoria: 'a'.repeat(n) }) });
+    ok((await llamar(ded(180))).codigo === 200, 'una dedicatoria de 180 caracteres pasa');
+    const ded181 = await llamar(ded(181));
+    ok(ded181.codigo === 400 && /180/.test(ded181.cuerpo.error || ''),
+      'una de 181 se rechaza y dice el máximo', ded181.cuerpo.error);
+    ok(crearPago._interno.leerCliente(Object.assign({}, bueno.cliente, { dedicatoria: '  ' + 'a'.repeat(180) + '  ' })).dedicatoria.length === 180,
+      'los espacios de las puntas no cuentan contra el tope');
 
     const inventado = await llamar(Object.assign({}, bueno, { charms: ['charm-de-oro'] }));
     ok(inventado.codigo === 400, 'rechaza una pieza que no existe en el catálogo');
