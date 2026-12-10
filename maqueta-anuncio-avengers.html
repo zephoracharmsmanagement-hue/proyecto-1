@@ -56,19 +56,31 @@ src="https://www.facebook.com/tr?id=2005297310144764&ev=PageView&noscript=1"/></
 <meta name="robots" content="noindex,follow">
 <style>
 /* Anuncio con forma de portada (herramientas/gen_anuncio_portada.py). */
+.ap-txt{text-align:center;padding:10px 14px 8px}
+.ap-txt h1{margin:0;font-size:24px;line-height:1.1}
+.ap-txt h1 i{color:var(--plum)}
 .ap-hero{margin:0;background:#0d0b0e}
 .ap-hero img{display:block;width:100%;height:auto;aspect-ratio:896/470;object-fit:cover}
-.ap-txt{text-align:center;padding:14px 18px 4px}
-.ap-txt .eyebrow{display:block;margin-bottom:4px}
-.ap-txt h1{margin:0;font-size:30px;line-height:1.08}
-.ap-txt h1 i{color:var(--plum)}
-.ap-txt .hero-badges{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 8px;margin:8px 0 0;font-size:14px;color:#4a3d4e}
-.ap-txt .hero-badges .foot-ig{color:inherit}
+/* Sin precio tachado en esta página: solo el de hoy con su −10 %. */
+main .pr-lista{display:none}
+/* Las joyas de la foto, más bajas: que la primera fila entre entera. */
+#ap-foto{padding-top:10px}
+#ap-foto .pc-meta{display:none}
+#ap-foto .pc-price{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pc[data-ap-video] .pc-img::after{content:'\25B6  video';position:absolute;right:8px;bottom:8px;padding:3px 8px;
+  border-radius:10px;background:var(--ink);color:#fff;font:500 11px/1.2 Jost,sans-serif;letter-spacing:.3px;pointer-events:none}
 .ap-sec{padding-top:18px;padding-bottom:8px}
 .ap-sec h2{margin:0;font-size:24px;line-height:1.15}
 .ap-sec .ap-pista{margin:4px 0 12px;font-size:13.5px;color:#6d6070}
-.ap-esc{padding-top:6px;padding-bottom:6px}
+.ap-esc{padding-top:14px;padding-bottom:4px;display:grid;gap:10px}
 .ap-esc .promo-esc{margin:0}
+.ap-set{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line,#e4dce6);border-radius:8px;background:#fff}
+.ap-set p{margin:0;flex:1;font-size:14px;line-height:1.35;color:#4a3d4e}
+.ap-set b{color:var(--ink)}
+.ap-set .ap-gratis{color:#1c7a4a;font-weight:600}
+.ap-set .btn{flex:none;padding:10px 14px;font-size:12px}
+.ap-esc .hero-badges{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 8px;margin:2px 0 0;font-size:13.5px;color:#4a3d4e}
+.ap-esc .hero-badges .foot-ig{color:inherit}
 .ap-mas-marvel{display:block;margin:14px auto 0;text-align:center}
 .sec,.social,.story,.pe,.trust-sec,.foot,.talla-sec{content-visibility:auto;contain-intrinsic-size:auto 900px}
 </style>
@@ -176,36 +188,43 @@ src="https://www.facebook.com/tr?id=2005297310144764&ev=PageView&noscript=1"/></
 
 <main id="top">
 
-<!-- 1 · LA FOTO DEL ANUNCIO, baja: las joyas asoman en el primer pantallazo. -->
+<!-- 1 · EL TÍTULO Y LA FOTO DEL ANUNCIO, baja: la primera fila de joyas entra
+     entera en el primer pantallazo (390×664, el navegador de Instagram). -->
+<div class="ap-txt wrap"><h1>Llegó la colección de los <i>Avengers</i></h1></div>
 <figure class="ap-hero"><img src="assets/llegada/avengers-v1.webp" alt="Pulsera Avengers con los charms Iron Man, Capitán América, Wolverine y Deadpool" width="896" height="470" fetchpriority="high" decoding="async"></figure>
-<div class="ap-txt wrap">
-  <span class="eyebrow">Marvel · Plata 925</span>
-  <h1>Llegó la colección de los <i>Avengers</i></h1>
-  <p class="hero-badges"><a class="foot-ig" href="https://instagram.com/zephora_charms">@zephora_charms<svg class="vf" viewBox="0 0 24 24" width="15" height="15" aria-label="Cuenta verificada"><circle cx="12" cy="12" r="11" fill="#1d9bf0"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a><span class="dot">·</span><span class="stars" aria-label="5 de 5 estrellas"><svg width="13" height="13" viewBox="0 0 24 24" fill="#B4657F"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#B4657F"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#B4657F"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#B4657F"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#B4657F"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg></span><span class="hero-badge-n">+2.400 pulseras creadas</span></p>
-</div>
 
-<!-- 2 · LAS JOYAS DEL ANUNCIO: las tarjetas de la portada, con su «Agregar». -->
-<section class="ap-sec wrap" id="ap-foto" aria-labelledby="ap-h-foto">
-  <h2 id="ap-h-foto">Los de la foto</h2>
-  <p class="ap-pista">Toca la foto para verlo de cerca y en video. Agrega los que quieras.</p>
+<!-- 2 · LAS JOYAS DEL ANUNCIO: las tarjetas de la portada, con su «Agregar».
+     La foto abre la ficha con el video aquí mismo. -->
+<section class="ap-sec wrap" id="ap-foto" aria-label="Las joyas de la foto">
   <div class="grid">
-    <article class="pc" data-id="iron-man" data-g="Marvel">
+    <article data-ap-video class="pc" data-id="iron-man" data-g="Marvel">
 <div class="pc-img"><img src="assets/iron-man.webp?v=20261009" alt="Iron Man" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark">Plata 925</span></div>
 <div class="pc-body"><h3 class="pc-name"><a href="producto-iron-man.html">Iron Man</a></h3><p class="pc-meta">Marvel</p>
 <div class="pc-foot"><span class="pc-price"><s class="pr-lista">$105.000</s> <b class="pr-hoy">$94.500</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-add="iron-man" aria-label="Agregar Iron Man">Agregar</button></div></div></article>
-    <article class="pc" data-id="capitan-america" data-g="Marvel">
+    <article data-ap-video class="pc" data-id="capitan-america" data-g="Marvel">
 <div class="pc-img"><img src="assets/capitan-america.webp?v=20261009" alt="Capitán América" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark">Plata 925</span></div>
 <div class="pc-body"><h3 class="pc-name"><a href="producto-capitan-america.html">Capitán América</a></h3><p class="pc-meta">Marvel</p>
 <div class="pc-foot"><span class="pc-price"><s class="pr-lista">$105.000</s> <b class="pr-hoy">$94.500</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-add="capitan-america" aria-label="Agregar Capitán América">Agregar</button></div></div></article>
-    <article class="pc" data-id="wolverine" data-g="Marvel">
+    <article data-ap-video class="pc" data-id="wolverine" data-g="Marvel">
 <div class="pc-img"><img src="assets/wolverine.webp?v=20261009" alt="Wolverine" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark">Plata 925</span></div>
 <div class="pc-body"><h3 class="pc-name"><a href="producto-wolverine.html">Wolverine</a></h3><p class="pc-meta">X-Men</p>
 <div class="pc-foot"><span class="pc-price"><s class="pr-lista">$105.000</s> <b class="pr-hoy">$94.500</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-add="wolverine" aria-label="Agregar Wolverine">Agregar</button></div></div></article>
-    <article class="pc" data-id="deadpool" data-g="Marvel">
+    <article data-ap-video class="pc" data-id="deadpool" data-g="Marvel">
 <div class="pc-img"><img src="assets/deadpool.webp?v=20261009" alt="Deadpool" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark">Plata 925</span></div>
 <div class="pc-body"><h3 class="pc-name"><a href="producto-deadpool.html">Deadpool</a></h3><p class="pc-meta">Marvel</p>
 <div class="pc-foot"><span class="pc-price"><s class="pr-lista">$105.000</s> <b class="pr-hoy">$94.500</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-add="deadpool" aria-label="Agregar Deadpool">Agregar</button></div></div></article>
   </div>
+</section>
+
+<!-- 3 · HASTA 2 GRATIS, justo después de las joyas de la foto; el atajo para
+     llevarse las de la foto (precio de calcular()), y la confianza. -->
+<section class="ap-esc wrap">
+  <div class="promo-caja promo-esc promo-esc--pp promo-esc--col" data-esc-simple><p class="promo-caja-t">✨ Hasta <b>2 piezas GRATIS</b> · la de menor valor</p><div class="cpk-s" aria-hidden="true"><span class="cpk-c"><b>+</b>Pieza</span><span class="cpk-c"><b>+</b>Pieza</span><span class="cpk-c"><b>+</b>Pieza</span><span class="cpk-c free"><b>GRATIS</b>la 4.ª</span><span class="cpk-c"><b>+</b>Pieza</span><span class="cpk-c free"><b>GRATIS</b>la 6.ª</span></div><p class="cpk-m" aria-live="polite">Con 4 piezas, <b>1 te sale GRATIS</b>. Con 6, <b>2 GRATIS</b>.</p></div>
+  <div class="ap-set">
+    <p>Los 5 de la foto: <b>$378.000</b><br><span class="ap-gratis">1 te sale GRATIS</span></p>
+    <button type="button" class="btn" data-an-llevar='{"bases": ["pulsera-avengers"], "charms": ["iron-man", "capitan-america", "wolverine", "deadpool"]}' data-an-nombre="Llegó la colección de los Avengers">Agregarlos</button>
+  </div>
+  <p class="hero-badges"><a class="foot-ig" href="https://instagram.com/zephora_charms">@zephora_charms<svg class="vf" viewBox="0 0 24 24" width="15" height="15" aria-label="Cuenta verificada"><circle cx="12" cy="12" r="11" fill="#1d9bf0"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></a><span class="dot">·</span><span class="stars" aria-label="5 de 5 estrellas"><svg width="13" height="13" viewBox="0 0 24 24" fill="#B4657F"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#B4657F"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#B4657F"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#B4657F"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#B4657F"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg></span><span class="hero-badge-n">+2.400 pulseras creadas</span></p>
 </section>
 
 <!-- 3 · LA PULSERA DE LA FOTO (aquí se elige la talla). -->
@@ -214,40 +233,35 @@ src="https://www.facebook.com/tr?id=2005297310144764&ev=PageView&noscript=1"/></
   <p class="ap-pista">Cuenta como una pieza más. Talla = tu muñeca + 2 cm. <a href="#talla">¿Cuál es la mía?</a></p>
   <div class="filters" id="b-filters" hidden></div>
   <div class="grid grid--base">
-    <article class="pc pc--b" data-id="pulsera-avengers" data-cg="clasico">
+    <article data-ap-video class="pc pc--b" data-id="pulsera-avengers" data-cg="clasico">
 <div class="pc-img"><img src="assets/pulsera-avengers.webp?v=20261009" alt="Pulsera Avengers" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark pc-mark--b">Baño de plata</span></div>
 <div class="pc-body"><h3 class="pc-name"><a href="producto-pulsera-avengers.html">Avengers</a></h3><p class="pc-meta">Edición Marvel</p>
 <div class="pc-foot"><span class="pc-price"><s class="pr-lista">$88.000</s> <b class="pr-hoy">$79.200</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-base="pulsera-avengers" aria-label="Elegir Pulsera Avengers">Elegir</button></div></div></article>
   </div>
 </section>
 
-<!-- 4 · HASTA 2 GRATIS: las casillas se llenan con lo que ella agrega. -->
-<section class="ap-esc wrap">
-  <div class="promo-caja promo-esc promo-esc--pp promo-esc--col" data-esc-simple><p class="promo-caja-t">✨ Hasta <b>2 piezas GRATIS</b> · la de menor valor</p><div class="cpk-s" aria-hidden="true"><span class="cpk-c"><b>+</b>Pieza</span><span class="cpk-c"><b>+</b>Pieza</span><span class="cpk-c"><b>+</b>Pieza</span><span class="cpk-c free"><b>GRATIS</b>la 4.ª</span><span class="cpk-c"><b>+</b>Pieza</span><span class="cpk-c free"><b>GRATIS</b>la 6.ª</span></div><p class="cpk-m" aria-live="polite">Con 4 piezas, <b>1 te sale GRATIS</b>. Con 6, <b>2 GRATIS</b>.</p></div>
-</section>
-
-<!-- 5 · MÁS HÉROES -->
+<!-- 4 · MÁS HÉROES -->
 <section class="ap-sec wrap" id="mas-heroes" aria-labelledby="ap-h-mas">
   <h2 id="ap-h-mas">Súmale más héroes</h2>
   <p class="ap-pista">Con 4 piezas, 1 te sale GRATIS. Con 6, 2 GRATIS.</p>
   <div class="grid">
-    <article class="pc" data-id="hulk" data-g="Marvel">
+    <article data-ap-video class="pc" data-id="hulk" data-g="Marvel">
 <div class="pc-img"><img src="assets/hulk.webp?v=20261009" alt="Hulk" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark">Plata 925</span></div>
 <div class="pc-body"><h3 class="pc-name"><a href="producto-hulk.html">Hulk</a></h3><p class="pc-meta">Marvel</p>
 <div class="pc-foot"><span class="pc-price"><s class="pr-lista">$105.000</s> <b class="pr-hoy">$94.500</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-add="hulk" aria-label="Agregar Hulk">Agregar</button></div></div></article>
-    <article class="pc" data-id="mjolnir-martillo-de-thor" data-g="Marvel">
+    <article data-ap-video class="pc" data-id="mjolnir-martillo-de-thor" data-g="Marvel">
 <div class="pc-img"><img src="assets/mjolnir-martillo-de-thor.webp?v=20261009" alt="Mjolnir – Martillo de Thor" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark">Plata 925</span></div>
 <div class="pc-body"><h3 class="pc-name"><a href="producto-mjolnir-martillo-de-thor.html">Mjolnir – Martillo de Thor</a></h3><p class="pc-meta">Marvel</p>
 <div class="pc-foot"><span class="pc-price"><s class="pr-lista">$105.000</s> <b class="pr-hoy">$94.500</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-add="mjolnir-martillo-de-thor" aria-label="Agregar Mjolnir – Martillo de Thor">Agregar</button></div></div></article>
-    <article class="pc" data-id="escudo-capitan-america" data-g="Marvel">
+    <article data-ap-video class="pc" data-id="escudo-capitan-america" data-g="Marvel">
 <div class="pc-img"><img src="assets/escudo-capitan-america.webp?v=20261009" alt="Escudo Capitán América" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark">Plata 925</span></div>
 <div class="pc-body"><h3 class="pc-name"><a href="producto-escudo-capitan-america.html">Escudo Capitán América</a></h3><p class="pc-meta">Dije</p>
 <div class="pc-foot"><span class="pc-price"><s class="pr-lista">$105.000</s> <b class="pr-hoy">$94.500</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-add="escudo-capitan-america" aria-label="Agregar Escudo Capitán América">Agregar</button></div></div></article>
-    <article class="pc" data-id="guantelete-del-infinito" data-g="Marvel">
+    <article data-ap-video class="pc" data-id="guantelete-del-infinito" data-g="Marvel">
 <div class="pc-img"><img src="assets/guantelete-del-infinito.webp?v=20261009" alt="Guantelete del Infinito" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark">Plata 925</span></div>
 <div class="pc-body"><h3 class="pc-name"><a href="producto-guantelete-del-infinito.html">Guantelete del Infinito</a></h3><p class="pc-meta">Marvel</p>
 <div class="pc-foot"><span class="pc-price"><s class="pr-lista">$105.000</s> <b class="pr-hoy">$94.500</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-add="guantelete-del-infinito" aria-label="Agregar Guantelete del Infinito">Agregar</button></div></div></article>
-    <article class="pc" data-id="spider-man" data-g="Marvel">
+    <article data-ap-video class="pc" data-id="spider-man" data-g="Marvel">
 <div class="pc-img"><img src="assets/spider-man.webp?v=20261009" alt="Spider-Man" width="440" height="440" loading="lazy" decoding="async"><span class="pc-mark">Plata 925</span></div>
 <div class="pc-body"><h3 class="pc-name"><a href="producto-spider-man.html">Spider-Man</a></h3><p class="pc-meta">Dije</p>
 <div class="pc-foot"><span class="pc-price"><s class="pr-lista">$105.000</s> <b class="pr-hoy">$94.500</b> <em class="pr-off">−10&nbsp;%</em></span><button class="pc-add" type="button" data-add="spider-man" aria-label="Agregar Spider-Man">Agregar</button></div></div></article>
@@ -594,6 +608,16 @@ src="https://www.facebook.com/tr?id=2005297310144764&ev=PageView&noscript=1"/></
     if(e.key==='Escape'&&lb.classList.contains('is-on')) cerrar();
   });
 })();
+</script>
+<script>
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-an-llevar]'); if(!b||!window.zcTienda) return;
+  var k=JSON.parse(b.dataset.anLlevar), c=zcTienda.carrito(), n={}, bases=[], charms=[], ag=zcTienda.agotado||function(){return false};
+  c.bases.forEach(function(x){ n[x.id]=(n[x.id]||0)+1; });
+  k.bases.forEach(function(id){ if(ag(id)) return; if(n[id]>0) n[id]--; else bases.push({id:id,talla:null}); });
+  k.charms.forEach(function(id){ if(!ag(id)&&c.charms.indexOf(id)<0) charms.push(id); });
+  zcTienda.llevar({bases:bases,charms:charms},{nombre:'Anuncio · '+b.dataset.anNombre,soloSumar:true,origen:'anuncio'});
+});
 </script>
 </body>
 </html>

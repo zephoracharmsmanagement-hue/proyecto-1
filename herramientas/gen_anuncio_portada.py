@@ -27,6 +27,9 @@ NO está enlazada a ninguna ruta: gen_llegada.py no manda aquí. Cuando el
 propietario elija el anuncio y dé su visto bueno, se le pone la clave del
 nombre del anuncio en la ruta.
 """
+import json
+import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -42,7 +45,6 @@ PAGINAS = [
          franja='Colección Avengers · −10 % de Navidad',
          foto='assets/llegada/avengers-v1.webp', foto_w=896, foto_h=470,
          foto_alt='Pulsera Avengers con los charms Iron Man, Capitán América, Wolverine y Deadpool',
-         ceja='Marvel · Plata 925',
          h1='Llegó la colección de los <i>Avengers</i>',
          titulo='Llegó la colección de los Avengers',
          de_la_foto=['iron-man', 'capitan-america', 'wolverine', 'deadpool'],
@@ -54,19 +56,31 @@ PAGINAS = [
 ESTILO = '''<meta name="robots" content="noindex,follow">
 <style>
 /* Anuncio con forma de portada (herramientas/gen_anuncio_portada.py). */
+.ap-txt{text-align:center;padding:10px 14px 8px}
+.ap-txt h1{margin:0;font-size:24px;line-height:1.1}
+.ap-txt h1 i{color:var(--plum)}
 .ap-hero{margin:0;background:#0d0b0e}
 .ap-hero img{display:block;width:100%;height:auto;aspect-ratio:896/470;object-fit:cover}
-.ap-txt{text-align:center;padding:14px 18px 4px}
-.ap-txt .eyebrow{display:block;margin-bottom:4px}
-.ap-txt h1{margin:0;font-size:30px;line-height:1.08}
-.ap-txt h1 i{color:var(--plum)}
-.ap-txt .hero-badges{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 8px;margin:8px 0 0;font-size:14px;color:#4a3d4e}
-.ap-txt .hero-badges .foot-ig{color:inherit}
+/* Sin precio tachado en esta página: solo el de hoy con su −10 %. */
+main .pr-lista{display:none}
+/* Las joyas de la foto, más bajas: que la primera fila entre entera. */
+#ap-foto{padding-top:10px}
+#ap-foto .pc-meta{display:none}
+#ap-foto .pc-price{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pc[data-ap-video] .pc-img::after{content:'\\25B6  video';position:absolute;right:8px;bottom:8px;padding:3px 8px;
+  border-radius:10px;background:var(--ink);color:#fff;font:500 11px/1.2 Jost,sans-serif;letter-spacing:.3px;pointer-events:none}
 .ap-sec{padding-top:18px;padding-bottom:8px}
 .ap-sec h2{margin:0;font-size:24px;line-height:1.15}
 .ap-sec .ap-pista{margin:4px 0 12px;font-size:13.5px;color:#6d6070}
-.ap-esc{padding-top:6px;padding-bottom:6px}
+.ap-esc{padding-top:14px;padding-bottom:4px;display:grid;gap:10px}
 .ap-esc .promo-esc{margin:0}
+.ap-set{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line,#e4dce6);border-radius:8px;background:#fff}
+.ap-set p{margin:0;flex:1;font-size:14px;line-height:1.35;color:#4a3d4e}
+.ap-set b{color:var(--ink)}
+.ap-set .ap-gratis{color:#1c7a4a;font-weight:600}
+.ap-set .btn{flex:none;padding:10px 14px;font-size:12px}
+.ap-esc .hero-badges{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 8px;margin:2px 0 0;font-size:13.5px;color:#4a3d4e}
+.ap-esc .hero-badges .foot-ig{color:inherit}
 .ap-mas-marvel{display:block;margin:14px auto 0;text-align:center}
 .sec,.social,.story,.pe,.trust-sec,.foot,.talla-sec{content-visibility:auto;contain-intrinsic-size:auto 900px}
 </style>
@@ -74,21 +88,27 @@ ESTILO = '''<meta name="robots" content="noindex,follow">
 
 CUERPO = '''<main id="top">
 
-<!-- 1 · LA FOTO DEL ANUNCIO, baja: las joyas asoman en el primer pantallazo. -->
+<!-- 1 · EL TÍTULO Y LA FOTO DEL ANUNCIO, baja: la primera fila de joyas entra
+     entera en el primer pantallazo (390×664, el navegador de Instagram). -->
+<div class="ap-txt wrap"><h1>{h1}</h1></div>
 <figure class="ap-hero"><img src="{foto}" alt="{foto_alt}" width="{foto_w}" height="{foto_h}" fetchpriority="high" decoding="async"></figure>
-<div class="ap-txt wrap">
-  <span class="eyebrow">{ceja}</span>
-  <h1>{h1}</h1>
-  {insignias}
-</div>
 
-<!-- 2 · LAS JOYAS DEL ANUNCIO: las tarjetas de la portada, con su «Agregar». -->
-<section class="ap-sec wrap" id="ap-foto" aria-labelledby="ap-h-foto">
-  <h2 id="ap-h-foto">Los de la foto</h2>
-  <p class="ap-pista">Toca la foto para verlo de cerca y en video. Agrega los que quieras.</p>
+<!-- 2 · LAS JOYAS DEL ANUNCIO: las tarjetas de la portada, con su «Agregar».
+     La foto abre la ficha con el video aquí mismo. -->
+<section class="ap-sec wrap" id="ap-foto" aria-label="Las joyas de la foto">
   <div class="grid">
 {tarjetas_foto}
   </div>
+</section>
+
+<!-- 3 · HASTA 2 GRATIS, justo después de las joyas de la foto; el atajo para
+     llevarse las de la foto (precio de calcular()), y la confianza. -->
+<section class="ap-esc wrap">
+{escalera}  <div class="ap-set">
+    <p>Los {n_set} de la foto: <b>{total_set}</b><br><span class="ap-gratis">{gratis_set}</span></p>
+    <button type="button" class="btn" data-an-llevar='{llevar}' data-an-nombre="{titulo}">Agregarlos</button>
+  </div>
+  {insignias}
 </section>
 
 <!-- 3 · LA PULSERA DE LA FOTO (aquí se elige la talla). -->
@@ -101,11 +121,7 @@ CUERPO = '''<main id="top">
   </div>
 </section>
 
-<!-- 4 · HASTA 2 GRATIS: las casillas se llenan con lo que ella agrega. -->
-<section class="ap-esc wrap">
-{escalera}</section>
-
-<!-- 5 · MÁS HÉROES -->
+<!-- 4 · MÁS HÉROES -->
 <section class="ap-sec wrap" id="mas-heroes" aria-labelledby="ap-h-mas">
   <h2 id="ap-h-mas">Súmale más héroes</h2>
   <p class="ap-pista">Con 4 piezas, 1 te sale GRATIS. Con 6, 2 GRATIS.</p>
@@ -144,6 +160,22 @@ CUERPO = '''<main id="top">
 '''
 
 
+def videos():
+    """Las piezas con video, de la lista VIDEOS de tienda.js (la misma de la ficha)."""
+    js = (RAIZ / 'tienda.js').read_text(encoding='utf-8')
+    i = js.index('const VIDEOS = new Set((')
+    return set(''.join(re.findall(r"'([^']*)'", js[i:js.index('))', i)])).split())
+
+
+def calcular(bases, charms):
+    """El total de las piezas de la foto con calcular(), la cuenta con la que se cobra."""
+    js = ("const {calcular}=require('./netlify/functions/_precios.js');"
+          "process.stdout.write(JSON.stringify(calcular(%s)))"
+          % json.dumps({'bases': [{'id': b, 'talla': '18'} for b in bases], 'charms': charms, 'pago': 'anticipado'}))
+    r = subprocess.run(['node', '-e', js], cwd=RAIZ, capture_output=True, text=True, stdin=subprocess.DEVNULL, check=True)
+    return json.loads(r.stdout)
+
+
 def pagina(p, index):
     b = gc.bloques(index)
     # El <head> y el andamiaje son los de la portada, tal cual.
@@ -151,16 +183,31 @@ def pagina(p, index):
     cabeza_ini = cabeza_ini[:cabeza_ini.index('</head>')]
     s = cabeza_ini + '</head>\n<body>\n\n' + b['ann'] + '\n\n' + b['header'] + '\n\n'
     insignias = gc._entre(index, '<p class="hero-badges">', '</p>')
+    con_video = videos()
+
+    def cartas(ids):
+        out = []
+        for pid, t in zip(ids, gc.tarjetas(index, ids)):
+            if pid in con_video:
+                t = t.replace('<article ', '<article data-ap-video ', 1)
+            out.append('    ' + t)
+        return '\n'.join(out)
+
+    t = calcular([p['base']], p['de_la_foto'])
+    n_gratis = len(t['gratis'])
     s += CUERPO.format(
         foto=p['foto'], foto_alt=p['foto_alt'], foto_w=p['foto_w'], foto_h=p['foto_h'],
-        ceja=p['ceja'], h1=p['h1'], insignias=insignias,
-        tarjetas_foto='\n'.join('    ' + t for t in gc.tarjetas(index, p['de_la_foto'])),
-        tarjeta_base='\n'.join('    ' + t for t in gc.tarjetas(index, [p['base']])),
-        tarjetas_mas='\n'.join('    ' + t for t in gc.tarjetas(index, p['mas'])),
+        h1=p['h1'], insignias=insignias, titulo=p['titulo'],
+        tarjetas_foto=cartas(p['de_la_foto']),
+        tarjeta_base=cartas([p['base']]),
+        tarjetas_mas=cartas(p['mas']),
+        n_set=1 + len(p['de_la_foto']), total_set=ga.cop(t['total']),
+        gratis_set=('%d te sale GRATIS' % n_gratis if n_gratis == 1 else '%d te salen GRATIS' % n_gratis) if n_gratis else 'Con 4 piezas, 1 te sale GRATIS',
+        llevar=json.dumps({'bases': [p['base']], 'charms': p['de_la_foto']}),
         escalera=gc.ESC_COMPACTA,
         talla=b['talla'], resenas=b['resenas'], pagos=b['pagos'],
         confianza=b['confianza'], footer=b['footer'])
-    s += '\n' + b['chrome'] + '</body>\n</html>\n'
+    s += '\n' + b['chrome'] + ga.LLEVAR + '</body>\n</html>\n'
     # La foto y el nombre de cada joya abren su ficha aquí mismo (tienda.js).
     s = s.replace('<body>', '<body data-ficha-aqui>', 1)
     s = ga.franja(s, p['franja'])
