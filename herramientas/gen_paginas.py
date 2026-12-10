@@ -16,7 +16,8 @@ ACTUALIZADO = '2 de octubre de 2026'
 # nueva diría que se actualizaron los términos o las cookies sin que cambiaran.
 ACTUALIZADO_POR_PAGINA = {
     # Finalidad nueva: el correo de después de la compra (netlify/functions/posventa.mjs).
-    'politica-de-privacidad.html': '13 de octubre de 2026',
+    # 2026-12-10: mensajes de Instagram, el asistente (Anthropic) y #eliminar-datos.
+    'politica-de-privacidad.html': '10 de diciembre de 2026',
 }
 
 PAGS = [
@@ -100,8 +101,9 @@ SHELL = '''<!DOCTYPE html>
 PRIVACIDAD = '''  <div class="note">
     <p>Zephora Charms trata tus datos personales conforme a la <b>Ley 1581 de 2012</b>, el
     <b>Decreto 1074 de 2015</b> y demás normas colombianas de protección de datos. Al escribirnos
-    por WhatsApp o al confirmar tu pedido en el sitio, autorizas el tratamiento descrito en esta
-    política para gestionar tu compra.</p>
+    por WhatsApp o por mensaje directo de Instagram (@zephora_charms), o al confirmar tu pedido en
+    el sitio, autorizas el tratamiento descrito en esta política para atenderte y gestionar tu
+    compra.</p>
   </div>
 
   <h2>1. Responsable del tratamiento</h2>
@@ -122,6 +124,9 @@ PRIVACIDAD = '''  <div class="note">
     <tr><th>Categoría</th><th>Qué incluye</th><th>Cuándo se recoge</th></tr>
     <tr><td>Datos de contacto</td><td>Nombre, apellido, celular y correo electrónico</td>
       <td>Al confirmar un pedido en el sitio o al escribirnos por WhatsApp</td></tr>
+    <tr><td>Mensajes de WhatsApp e Instagram</td><td>Tu número de WhatsApp o tu nombre de usuario e
+      identificador de Instagram, el texto de los mensajes y lo que adjuntes</td>
+      <td>Al escribirnos por WhatsApp o por mensaje directo de Instagram (@zephora_charms)</td></tr>
     <tr><td>Datos de entrega</td><td>Dirección, ciudad, barrio, indicaciones para la entrega y
       la dedicatoria, si la escribes</td>
       <td>Al confirmar un pedido</td></tr>
@@ -138,6 +143,8 @@ PRIVACIDAD = '''  <div class="note">
   <h2>3. Para qué usamos tus datos</h2>
   <ul>
     <li>Atender tus consultas y asesorarte en la elección de piezas y talla.</li>
+    <li>Responder tus mensajes de WhatsApp y de Instagram, también con un asistente automático
+      que redacta las respuestas.</li>
     <li>Gestionar tu pedido: confirmarlo, prepararlo, despacharlo y hacerle seguimiento.</li>
     <li>Coordinar la entrega con la transportadora y, si aplica, el pago contraentrega.</li>
     <li>Atender solicitudes de cambio, garantía o retracto.</li>
@@ -153,9 +160,16 @@ PRIVACIDAD = '''  <div class="note">
   <p>No vendemos ni cedemos tus datos personales. Los compartimos sólo con quienes hacen falta
   para que tu pedido llegue y para que el sitio funcione:</p>
   <ul>
-    <li><b>Meta Platforms Ireland Ltd.</b> — WhatsApp Business, con el que atendemos la venta, y
-      el píxel de Meta, que mide la efectividad de nuestros anuncios. Esto implica una
-      transferencia internacional de datos, que autorizas al usar estos canales.</li>
+    <li><b>Meta Platforms Ireland Ltd.</b> — WhatsApp Business e Instagram (mensajes directos),
+      con los que atendemos la venta, y el píxel de Meta, que mide la efectividad de nuestros
+      anuncios. Esto implica una transferencia internacional de datos, que autorizas al usar
+      estos canales.</li>
+    <li><b>Anthropic, PBC</b> (Estados Unidos) — proveedor del modelo de inteligencia artificial
+      que redacta las respuestas de nuestro asistente en WhatsApp e Instagram; recibe el texto de
+      la conversación para poder responderla. Esto implica una transferencia internacional de
+      datos, que autorizas al escribirnos por esos canales.</li>
+    <li><b>Microsoft Corporation</b> — Microsoft Clarity, que usamos para entender cómo se navega la
+      tienda y mejorarla. Los datos personales de los formularios no se graban.</li>
     <li><b>Wompi (Bancolombia)</b> — procesa los pagos en línea; recibe los datos de pago
       directamente, sin que pasen por nosotros.</li>
     <li><b>Empresas transportadoras</b> — reciben nombre, teléfono y dirección para entregar tu pedido.</li>
@@ -182,19 +196,38 @@ PRIVACIDAD = '''  <div class="note">
   de los <b>diez (10) días hábiles</b> siguientes y los reclamos dentro de los <b>quince (15) días
   hábiles</b> siguientes, según los términos de ley.</p>
 
-  <h2>6. Seguridad y conservación</h2>
+  <h2 id="eliminar-datos">6. Cómo pedir que borremos tus datos (incluidos tus mensajes de Instagram)</h2>
+  <p>Puedes pedirnos en cualquier momento que borremos tus datos personales, incluidos los
+  mensajes que nos enviaste por Instagram o por WhatsApp:</p>
+  <ol>
+    <li>Escríbenos al correo <a href="mailto:zephoracharms@gmail.com">zephoracharms@gmail.com</a> o
+      por WhatsApp al +57 301 899 0672.</li>
+    <li>Indícanos tu nombre y tu usuario de Instagram (o el número de WhatsApp desde el que nos
+      escribiste), y que quieres que borremos tus datos.</li>
+    <li>Los borramos y te confirmamos el borrado en un máximo de <b>quince (15) días hábiles</b>.</li>
+  </ol>
+  <p>Si hiciste un pedido, conservamos solo lo que la ley nos obliga a guardar (por ejemplo, para
+  la garantía y las obligaciones tributarias) y por el tiempo que exige; te lo diremos en la
+  respuesta.</p>
+
+  <h2>7. Seguridad y conservación</h2>
   <p>Aplicamos medidas razonables para proteger tus datos frente a accesos no autorizados,
   pérdida o alteración. Conservamos la información de tu pedido durante el tiempo necesario para
   atender la garantía legal y cumplir las obligaciones tributarias y comerciales aplicables.</p>
 
-  <h2>7. Menores de edad</h2>
+  <h2>8. Menores de edad</h2>
   <p>Nuestros productos pueden ser adquiridos por menores de edad únicamente con la autorización
   y el acompañamiento de sus padres o representantes legales, quienes son los responsables de
   suministrar los datos personales necesarios para la compra.</p>
 
-  <h2>8. Cambios en esta política</h2>
+  <h2>9. Cambios en esta política</h2>
   <p>Podemos actualizar esta política para reflejar cambios legales o de nuestra operación. La
   versión vigente es siempre la publicada en esta página, con su fecha de actualización.</p>
+  <script>/* Con #eliminar-datos (el enlace que Meta muestra), el salto suave se calcula
+     antes de que carguen las letras de la página; al cargar, el texto se acorta y el
+     título queda arriba, escondido. Cuando ya cargaron y el salto terminó, se vuelve a
+     ubicar. Si la persona toca o desplaza antes, no se le mueve la página. */
+  if(location.hash&&document.fonts){{var e=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(e){{var y=-1,n=0,parar=function(){{n=99;}},quieto=function(){{if(n++>25)return;if(scrollY!==y){{y=scrollY;setTimeout(quieto,150);return;}}e.scrollIntoView({{behavior:'instant',block:'start'}});}};addEventListener('touchstart',parar,{{once:true,passive:true}});addEventListener('wheel',parar,{{once:true,passive:true}});document.fonts.ready.then(function(){{setTimeout(quieto,150);}});}}}}</script>
 '''
 
 # ------------------------------------------------------------------ términos
