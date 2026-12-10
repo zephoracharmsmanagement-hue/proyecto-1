@@ -1438,8 +1438,7 @@ def main():
     # La llegada desde los anuncios (2026-12-06) va después: rehace
     # llegada.html desde campana-marvel.html y vuelve a poner la «ruta» en el
     # <head> de las páginas que abren los anuncios.
-    print('
-Llegada desde los anuncios:')
+    print('\nLlegada desde los anuncios:')
     import gen_llegada
     gen_llegada.main(escribir)
     if not escribir:
