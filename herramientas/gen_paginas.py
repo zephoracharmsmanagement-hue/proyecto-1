@@ -223,6 +223,10 @@ PRIVACIDAD = '''  <div class="note">
   <h2>9. Cambios en esta política</h2>
   <p>Podemos actualizar esta política para reflejar cambios legales o de nuestra operación. La
   versión vigente es siempre la publicada en esta página, con su fecha de actualización.</p>
+  <script>/* Con #eliminar-datos (el enlace que Meta muestra), el salto se calcula antes
+     de que carguen las letras de la página, y al cargar el texto se acorta: el título
+     queda arriba, escondido. Se vuelve a ubicar cuando ya cargaron. */
+  if(location.hash&&document.fonts)document.fonts.ready.then(function(){{var e=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(e)e.scrollIntoView({{behavior:'instant',block:'start'}});}});</script>
 '''
 
 # ------------------------------------------------------------------ términos
