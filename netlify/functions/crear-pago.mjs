@@ -80,6 +80,11 @@ function firmar(ref, centavos, moneda, secreto) {
 /* Los datos de la clienta. Se recortan y se validan aquí también: el navegador
    ya los validó, pero el navegador no es de fiar —esta función es una URL
    pública que cualquiera puede llamar sin pasar por el formulario—. */
+/* La dedicatoria va escrita a mano en una tarjeta de ~9×5 cm: caben unas 6
+   líneas de ~33 caracteres. 180 con espacios, como el maxlength de
+   checkout.html (pedido del propietario, 2026-12-09). */
+const DEDICATORIA_MAX = 180;
+
 function leerCliente(c) {
   if (!c || typeof c !== 'object') throw new PedidoInvalido('Faltan los datos de envío');
   const txt = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
@@ -97,7 +102,10 @@ function leerCliente(c) {
     adicional: txt(c.adicional, 80),
     barrio: txt(c.barrio, 80),
     notas: txt(c.notas, 400),
-    dedicatoria: txt(c.dedicatoria, 200),
+    /* Se lee entera (con un techo amplio) para poder rechazarla abajo si pasa
+       de DEDICATORIA_MAX: recortarla en silencio dejaría en la tarjeta una
+       frase cortada que nadie pidió. */
+    dedicatoria: txt(c.dedicatoria, 2000),
     /* Autorización de comunicaciones comerciales, separada de la compra.
      *
      * Se guarda con el pedido porque es la prueba de la autorización: la Ley
@@ -108,6 +116,9 @@ function leerCliente(c) {
     optin: c.optin === true,
   };
 
+  if (cliente.dedicatoria.length > DEDICATORIA_MAX) {
+    throw new PedidoInvalido(`La dedicatoria puede tener máximo ${DEDICATORIA_MAX} caracteres (lo que cabe en la tarjeta); la tuya tiene ${cliente.dedicatoria.length}`);
+  }
   if (cliente.nombre.length < 2) throw new PedidoInvalido('Falta el nombre');
   if (cliente.apellido.length < 2) throw new PedidoInvalido('Falta el apellido');
   /* El documento dejó de pedirse (decisión del propietario, 2026-10-02: las
