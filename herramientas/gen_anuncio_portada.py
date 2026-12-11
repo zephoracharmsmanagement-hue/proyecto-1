@@ -61,6 +61,8 @@ ESTILO = '''<meta name="robots" content="noindex,follow">
 .ap-txt h1 i{color:var(--plum)}
 .ap-hero{margin:0;background:#0d0b0e}
 .ap-hero img{display:block;width:100%;height:auto;aspect-ratio:896/470;object-fit:cover}
+/* En computador la foto (896 px de ancho) no se estira: va centrada sobre el fondo oscuro. */
+@media(min-width:700px){.ap-hero img{max-width:760px;margin:0 auto}.ap-txt h1{font-size:30px}}
 /* Sin precio tachado en esta página: solo el de hoy con su −10 %. */
 main .pr-lista{display:none}
 /* Las joyas de la foto, más bajas: que la primera fila entre entera. */
@@ -81,7 +83,6 @@ main .pr-lista{display:none}
 .ap-set .btn{flex:none;padding:10px 14px;font-size:12px}
 .ap-esc .hero-badges{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 8px;margin:2px 0 0;font-size:13.5px;color:#4a3d4e}
 .ap-esc .hero-badges .foot-ig{color:inherit}
-.ap-mas-marvel{display:block;margin:14px auto 0;text-align:center}
 .sec,.social,.story,.pe,.trust-sec,.foot,.talla-sec{content-visibility:auto;contain-intrinsic-size:auto 900px}
 </style>
 '''
@@ -121,19 +122,30 @@ CUERPO = '''<main id="top">
   </div>
 </section>
 
-<!-- 4 · MÁS HÉROES -->
-<section class="ap-sec wrap" id="mas-heroes" aria-labelledby="ap-h-mas">
-  <h2 id="ap-h-mas">Súmale más héroes</h2>
-  <p class="ap-pista">Con 4 piezas, 1 te sale GRATIS. Con 6, 2 GRATIS.</p>
-  <div class="grid">
-{tarjetas_mas}
-  </div>
-  <a class="btn btn--ghost ap-mas-marvel" href="coleccion-marvel.html">Ver toda la Colección Marvel</a>
+<!-- 4 · EL CARRUSEL «MÁS DE MARVEL», el de las páginas de anuncio de hoy
+     (pedido del propietario, 10-dic): abre en Marvel y deja pasar a las demás
+     colecciones. Lo pinta tienda.js. -->
+<section class="wrap an-sec an-mas" id="mas">
+  <h2>Más de Marvel</h2>
+  <p class="an-s">Y las demás colecciones: toca una y desliza.</p>
+  <div class="vit" data-vit="" data-vit-orden="Marvel">{vit_huecos}</div>
+</section>
+
+<!-- 5 · LO DE LA PÁGINA DE PRODUCTO: pagos, beneficios y acordeones, y más
+     abajo los bloques con fotos y videos (pedido del propietario, 10-dic). -->
+<section class="wrap an-sec an-info">
+      {pp_pagos}
+      {pp_bens}
+      {pp_acc}
 </section>
 
 {talla}
 
+{bloques_producto}
+
 {resenas}
+
+{historia}
 
 {pagos}
 
@@ -194,6 +206,10 @@ def pagina(p, index):
         return '\n'.join(out)
 
     t = calcular([p['base']], p['de_la_foto'])
+    # Pagos, beneficios, acordeones y bloques: los de la página de producto.
+    prod = (RAIZ / ga.PLANTILLA_PAGOS).read_text(encoding='utf-8')
+    com = ga.comunes_de(prod)
+    bv = ga.trozo(prod, '<section class="sec bv"', '</section>')
     n_gratis = len(t['gratis'])
     s += CUERPO.format(
         foto=p['foto'], foto_alt=p['foto_alt'], foto_w=p['foto_w'], foto_h=p['foto_h'],
@@ -205,15 +221,18 @@ def pagina(p, index):
         gratis_set=('%d te sale GRATIS' % n_gratis if n_gratis == 1 else '%d te salen GRATIS' % n_gratis) if n_gratis else 'Con 4 piezas, 1 te sale GRATIS',
         llevar=json.dumps({'bases': [p['base']], 'charms': p['de_la_foto']}),
         escalera=gc.ESC_COMPACTA,
+        vit_huecos=ga.VIT_HUECOS, pp_pagos=re.sub(r'price="\d+"', 'price="%d"' % t['total'], com['pagos'], count=1),
+        pp_bens=com['bens'], pp_acc=com['acc'], bloques_producto=bv, historia=b['historia'],
         talla=b['talla'], resenas=b['resenas'], pagos=b['pagos'],
         confianza=b['confianza'], footer=b['footer'])
-    s += '\n' + b['chrome'] + ga.LLEVAR + '</body>\n</html>\n'
+    s += '\n' + b['chrome'] + ga.ADDI_CERCA + '\n' + ga.LLEVAR + '</body>\n</html>\n'
     # La foto y el nombre de cada joya abren su ficha aquí mismo (tienda.js).
     s = s.replace('<body>', '<body data-ficha-aqui>', 1)
     s = ga.franja(s, p['franja'])
     s = ga.cabeza(s, p['clave'], precarga=p['foto'], titulo=p['titulo'] + ' · Zephora Charms',
                   descripcion='Charms de Marvel en Plata Esterlina 925 sobre la Pulsera Avengers.')
-    s = s.replace(ga.ESTILO, ESTILO)
+    # Los estilos de las páginas de anuncio (carrusel, bloques) y, encima, los de esta.
+    s = s.replace(ga.ESTILO, ga.ESTILO + ESTILO.split('\n', 1)[1])
     s = s.replace('https://zephoracharms.com/' + ga.archivo(p['clave']), 'https://zephoracharms.com/maqueta-' + ga.archivo(p['clave']))
     return gc.arregla_nav(s)
 
