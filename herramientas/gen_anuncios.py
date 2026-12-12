@@ -122,9 +122,15 @@ def archivo(clave):
     return 'anuncio-%s.html' % clave
 
 
+# Anuncios con forma de PORTADA: las páginas las escribe gen_anuncio_portada.py
+# (fotos y tarjetas de la portada, carrusel y bloques de producto). Aquí solo
+# va la clave, para que la ruta mande a ellas.
+PORTADA = ['avengers-marmol']
+
+
 def claves():
     """Las claves que tienen página: la ruta (gen_llegada.py) solo manda a estas."""
-    return [c['clave'] for c in COLECCIONES] + [u[0] for u in UNA_JOYA]
+    return [c['clave'] for c in COLECCIONES] + [u[0] for u in UNA_JOYA] + PORTADA
 
 
 # ───────────── Piezas comunes ─────────────

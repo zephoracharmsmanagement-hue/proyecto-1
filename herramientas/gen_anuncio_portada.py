@@ -1,4 +1,4 @@
-"""Página de anuncio «como la portada» (MAQUETA, 2026-12-10).
+"""Páginas de anuncio «como la portada» (desde 2026-12-10).
 
 Uso:  python herramientas/gen_anuncio_portada.py            (dice qué escribiría)
       python herramientas/gen_anuncio_portada.py --escribir
@@ -23,9 +23,12 @@ Todo se extrae de index.html con las funciones de gen_colecciones.py
 (bloques, tarjetas, arregla_nav): el carrito, la ficha y el visor son los de
 la portada. Los precios de las tarjetas son los de la portada (calcular()).
 
-NO está enlazada a ninguna ruta: gen_llegada.py no manda aquí. Cuando el
-propietario elija el anuncio y dé su visto bueno, se le pone la clave del
-nombre del anuncio en la ruta.
+Las de `produccion=True` se escriben como anuncio-<clave>.html y la ruta
+(gen_llegada.ANUNCIOS + gen_anuncios.PORTADA) manda a ellas; gen_llegada.py
+llama a este al final, así que se rehacen cuando cambia la portada. Las demás
+son maquetas: maqueta-anuncio-<clave>.html, solo con --maquetas.
+
+El 12-dic el propietario eligió la C («Avengers mármol») para relevar al D4.
 """
 import json
 import re
@@ -49,7 +52,7 @@ PAGINAS = [
          titulo='Llegó la colección de los Avengers',
          de_la_foto=['iron-man', 'capitan-america', 'wolverine', 'deadpool'],
          base='pulsera-avengers',
-         atajo=True),
+         atajo=True, produccion=False),
     # Opción C de la Sesión 5 (12-dic): «Colección A · mármol», la foto real de
     # los 8 charms. Reparte la venta entre más héroes (Iron Man va en 4).
     # Sin atajo: con 8 de la foto, «los 9 de la foto» es un pedido de otro
@@ -63,7 +66,7 @@ PAGINAS = [
          de_la_foto=['guantelete-del-infinito', 'deadpool', 'mjolnir-martillo-de-thor', 'iron-man',
                      'spider-man', 'capitan-america', 'escudo-capitan-america', 'hulk'],
          base='pulsera-avengers',
-         atajo=False),
+         atajo=False, produccion=True),
 ]
 
 ESTILO = '''<meta name="robots" content="noindex,follow">
@@ -248,23 +251,38 @@ def pagina(p, index):
                   descripcion='Charms de Marvel en Plata Esterlina 925 sobre la Pulsera Avengers.')
     # Los estilos de las páginas de anuncio (carrusel, bloques) y, encima, los de esta.
     s = s.replace(ga.ESTILO, ga.ESTILO + ESTILO.split('\n', 1)[1])
-    s = s.replace('https://zephoracharms.com/' + ga.archivo(p['clave']), 'https://zephoracharms.com/maqueta-' + ga.archivo(p['clave']))
+    if not p['produccion']:
+        s = s.replace('https://zephoracharms.com/' + ga.archivo(p['clave']), 'https://zephoracharms.com/maqueta-' + ga.archivo(p['clave']))
     return gc.arregla_nav(s)
 
 
-def main():
-    escribir = '--escribir' in sys.argv
-    index = (RAIZ / 'index.html').read_text(encoding='utf-8')
+def main(escribir=None):
+    if escribir is None:
+        escribir = '--escribir' in sys.argv
+    maquetas = '--maquetas' in sys.argv
+    index = (RAIZ / 'index.html').read_bytes().decode('utf-8').replace('\r\n', '\n')
+    prod = sorted(p['clave'] for p in PAGINAS if p['produccion'])
+    if prod != sorted(ga.PORTADA):
+        raise SystemExit('gen_anuncio_portada: las de producción %r no son gen_anuncios.PORTADA %r' % (prod, ga.PORTADA))
+    cambios = []
     for p in PAGINAS:
-        s = pagina(p, index)
-        # Mientras sea maqueta va como maqueta-anuncio-<clave>.html: las pruebas de
-        # pruebas/anuncios.js dan por conectada a la ruta toda anuncio-*.html.
-        destino = RAIZ / ('maqueta-' + ga.archivo(p['clave']))
-        if escribir:
-            destino.write_text(s, encoding='utf-8')
-            print('  escrito  %s  (%d KB)' % (destino.name, len(s) // 1024))
-        else:
-            print('  se escribiría  %s  (%d KB)' % (destino.name, len(s) // 1024))
+        # Una maqueta va como maqueta-anuncio-<clave>.html: pruebas/anuncios.js
+        # da por conectada a la ruta toda anuncio-*.html.
+        if not p['produccion'] and not maquetas:
+            continue
+        nombre = ('' if p['produccion'] else 'maqueta-') + ga.archivo(p['clave'])
+        nuevo = pagina(p, index).replace('\r\n', '\n').replace('\n', '\r\n')   # como el resto de las páginas
+        ruta_f = RAIZ / nombre
+        viejo = ruta_f.read_bytes().decode('utf-8') if ruta_f.exists() else None
+        if nuevo != viejo:
+            cambios.append(nombre)
+            if escribir:
+                ruta_f.write_bytes(nuevo.encode('utf-8'))
+    for n in cambios:
+        print('  %s  %s' % ('escrito' if escribir else 'cambiaría', n))
+    if not cambios:
+        print('  gen_anuncio_portada: todo al día')
+    return cambios
 
 
 if __name__ == '__main__':

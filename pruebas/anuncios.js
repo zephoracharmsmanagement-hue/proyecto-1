@@ -104,6 +104,8 @@ const ANUNCIOS = [
   ['Carrusel · Arma tu equipo', 'producto-iron-man.html', 'pieza-iron-man'],
   ['Carrusel · Arma tu equipo', 'producto-doctor-doom.html', 'pieza-doctor-doom'],
   ['Carrusel · Arma tu equipo', 'producto-pulsera-avengers.html', 'pulsera'],
+  ['NAV · Avengers marmol · Coleccion · 2026-12-12', 'index.html', 'avengers-marmol'],
+  ['NAV · Avengers marmol · Coleccion · 2026-12-12', 'coleccion-marvel.html', 'avengers-marmol'],
 ];
 
 async function contexto(b) {
@@ -135,17 +137,20 @@ async function main() {
     p.on('pageerror', e => errs.push(e.message.slice(0, 120)));
     /* Llega como desde el anuncio, con un carrito en el enlace: no debe entrar. */
     const r0 = await p.goto(`${BASE}/${f}?utm_source=ig&utm_content=x&fbclid=abc`, { waitUntil: 'load', timeout: 60000 }).catch(() => null);
-    await p.waitForFunction(() => window.zcTienda && document.querySelectorAll('.an-vit .vit-it').length > 0, null, { timeout: 30000 }).catch(() => {});
+    /* Las joyas del anuncio: la vitrina (.an-vit) o, en las de forma de portada
+       (gen_anuncio_portada.py), las tarjetas de #ap-foto. */
+    const JOYAS = '.an-vit .vit-it, #ap-foto article.pc';
+    await p.waitForFunction(s => window.zcTienda && document.querySelectorAll(s).length > 0, JOYAS, { timeout: 30000 }).catch(() => {});
     await p.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
-    const d = await p.evaluate(() => ({
-      joyas: [...document.querySelectorAll('.an-vit .vit-it')].map(i => i.dataset.vid),
+    const d = await p.evaluate(JOYAS => ({
+      joyas: [...document.querySelectorAll(JOYAS)].map(i => i.dataset.vid || i.dataset.id),
       agot: [...document.querySelectorAll('.an-vit .vit-it--agot')].map(i => i.dataset.vid),
       ancho: document.documentElement.scrollWidth,
       rotas: [...document.querySelectorAll('img')].filter(i => i.complete && !i.naturalWidth && i.offsetParent && i.loading !== 'lazy').map(i => i.getAttribute('src')),
       fijos: [...document.querySelectorAll('.sec *,.social *,.story *,.pe *,.trust-sec *,.an-mas *,.an-info *,.foot *')].filter(e => getComputedStyle(e).position === 'fixed').map(e => e.className || e.id || e.tagName),
       pestanas: [...document.querySelectorAll('.vit:not(.an-vit) .vit-tab')].length,
       h1: (document.querySelector('h1') || {}).textContent,
-    }));
+    }), JOYAS);
     const k0 = await bolsa(p).catch(() => null);
     const base = `${f}:`;
     ok(r0 && r0.status() === 200 && !errs.length, `${base} abre sin errores`, errs[0]);
@@ -155,7 +160,7 @@ async function main() {
     ok(k0 && !k0.bases.length && !k0.charms.length, `${base} la bolsa llega vacía`);
 
     /* La ficha: al tocar la foto de una joya se abre con su video real. */
-    const it = p.locator('.an-vit .vit-it').first();
+    const it = p.locator(JOYAS).first();
     await it.scrollIntoViewIfNeeded(); await it.locator('img').first().click(); await p.waitForTimeout(900);
     const fx = await p.evaluate(() => { const e = document.getElementById('ficha'); return { abierta: !!e && !e.hidden, video: e ? e.querySelectorAll('video').length : 0 }; });
     ok(fx.abierta && fx.video === 1, `${base} la ficha abre con la foto y su video`);
