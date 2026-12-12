@@ -52,7 +52,7 @@ PAGINAS = [
          titulo='Llegó la colección de los Avengers',
          de_la_foto=['iron-man', 'capitan-america', 'wolverine', 'deadpool'],
          base='pulsera-avengers',
-         atajo=True, produccion=False),
+         atajo=True, produccion=False, fuera_carrusel=[], estilo=''),
     # Opción C de la Sesión 5 (12-dic): «Colección A · mármol», la foto real de
     # los 8 charms. Reparte la venta entre más héroes (Iron Man va en 4).
     # Sin atajo: con 8 de la foto, «los 9 de la foto» es un pedido de otro
@@ -66,7 +66,14 @@ PAGINAS = [
          de_la_foto=['guantelete-del-infinito', 'deadpool', 'mjolnir-martillo-de-thor', 'iron-man',
                      'spider-man', 'capitan-america', 'escudo-capitan-america', 'hulk'],
          base='pulsera-avengers',
-         atajo=False, produccion=True),
+         atajo=False, produccion=True,
+         # Pedidos del propietario (12-dic): Doom y Casco Loki no salen en el
+         # carrusel de esta página (quedan pocos), y en el celular la foto es
+         # más baja para que el «Agregar» de la primera fila entre en el primer
+         # pantallazo (390×664).
+         fuera_carrusel=['doctor-doom', 'casco-loki'],
+         estilo='@media(max-width:699px){.ap-txt{padding:6px 14px 4px}.ap-txt h1{font-size:21px}'
+                '.ap-hero img{aspect-ratio:1080/615!important;object-position:50% 60%}#ap-foto{padding-top:6px}}\n'),
 ]
 
 ESTILO = '''<meta name="robots" content="noindex,follow">
@@ -146,7 +153,7 @@ CUERPO = '''<main id="top">
 <section class="wrap an-sec an-mas" id="mas">
   <h2>Más de Marvel</h2>
   <p class="an-s">Y las demás colecciones: toca una y desliza.</p>
-  <div class="vit" data-vit="" data-vit-orden="Marvel">{vit_huecos}</div>
+  <div class="vit" data-vit="" data-vit-orden="Marvel"{vit_sin}>{vit_huecos}</div>
 </section>
 
 <!-- 5 · LO DE LA PÁGINA DE PRODUCTO: pagos, beneficios y acordeones, y más
@@ -239,7 +246,7 @@ def pagina(p, index):
             gratis_set=('%d te sale GRATIS' % n_gratis if n_gratis == 1 else '%d te salen GRATIS' % n_gratis) if n_gratis else 'Con 4 piezas, 1 te sale GRATIS',
             llevar=json.dumps({'bases': [p['base']], 'charms': p['de_la_foto']})) if p['atajo'] else '',
         escalera=gc.ESC_COMPACTA,
-        vit_huecos=ga.VIT_HUECOS, pp_pagos=re.sub(r'price="\d+"', 'price="%d"' % t['total'], com['pagos'], count=1),
+        vit_huecos=ga.VIT_HUECOS, vit_sin=(' data-vit-sin="%s"' % ','.join(p['fuera_carrusel'])) if p['fuera_carrusel'] else '', pp_pagos=re.sub(r'price="\d+"', 'price="%d"' % t['total'], com['pagos'], count=1),
         pp_bens=com['bens'], pp_acc=com['acc'], bloques_producto=bv, historia=b['historia'],
         talla=b['talla'], resenas=b['resenas'], pagos=b['pagos'],
         confianza=b['confianza'], footer=b['footer'])
@@ -250,7 +257,7 @@ def pagina(p, index):
     s = ga.cabeza(s, p['clave'], precarga=p['foto'], titulo=p['titulo'] + ' · Zephora Charms',
                   descripcion='Charms de Marvel en Plata Esterlina 925 sobre la Pulsera Avengers.')
     # Los estilos de las páginas de anuncio (carrusel, bloques) y, encima, los de esta.
-    s = s.replace(ga.ESTILO, ga.ESTILO + ESTILO.split('\n', 1)[1])
+    s = s.replace(ga.ESTILO, ga.ESTILO + ESTILO.split('\n', 1)[1].replace('</style>', p['estilo'] + '</style>', 1))
     if not p['produccion']:
         s = s.replace('https://zephoracharms.com/' + ga.archivo(p['clave']), 'https://zephoracharms.com/maqueta-' + ga.archivo(p['clave']))
     return gc.arregla_nav(s)

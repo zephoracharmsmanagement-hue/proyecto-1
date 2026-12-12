@@ -575,16 +575,18 @@ let CAT=null, vitConStock=false;
    el ?v= de las tarjetas de index.html. */
 const VFOTO='?v=20261009';
 function pestanasDe(v){
-  const sin=v.dataset.vitSin||'', tabs=[];
-  const rel=(v.dataset.vit||'').split(',').filter(id=>id&&id!==sin&&(CH[id]||PU[id]||ANI[id]));
+  /* data-vit-sin: una o varias piezas que no salen (separadas por coma). */
+  const sinL=(v.dataset.vitSin||'').split(',').filter(Boolean), tabs=[];
+  const fuera=id=>sinL.indexOf(id)>=0;
+  const rel=(v.dataset.vit||'').split(',').filter(id=>id&&!fuera(id)&&(CH[id]||PU[id]||ANI[id]));
   if(rel.length) tabs.push([v.dataset.vitT||'Relacionados',rel]);
   const grupos={};
   /* Los anillos se eligen en su tarjeta, con talla: no van sueltos en la vitrina. */
-  DATA.charms.forEach(c=>{ const g=CAT.grupos[c.id]; if(g&&g!=='Anillos'&&c.id!==sin) (grupos[g]=grupos[g]||[]).push(c.id); });
+  DATA.charms.forEach(c=>{ const g=CAT.grupos[c.id]; if(g&&g!=='Anillos'&&!fuera(c.id)) (grupos[g]=grupos[g]||[]).push(c.id); });
   const pos=g=>{ const i=ORDEN_GRUPOS.indexOf(g); return i<0?99:i; };
   Object.keys(grupos).sort((a,b)=>pos(a)-pos(b)).forEach(g=>tabs.push([g,grupos[g]]));
-  tabs.push(['Iniciales',DATA.charms.map(c=>c.id).filter(id=>/^letra-/.test(id)&&id!==sin)]);
-  if(v.dataset.vitB!=='0') tabs.push(['Brazaletes',DATA.pulseras.map(c=>c.id).filter(id=>id!==sin)]);
+  tabs.push(['Iniciales',DATA.charms.map(c=>c.id).filter(id=>/^letra-/.test(id)&&!fuera(id))]);
+  if(v.dataset.vitB!=='0') tabs.push(['Brazaletes',DATA.pulseras.map(c=>c.id).filter(id=>!fuera(id))]);
   /* Las agotadas también se ven, al final de cada colección y marcadas
      (pedido del propietario, 2026-10-31: «para causar urgencia»). Antes se
      quitaban, y la Colección Avengers salía sin Deadpool. */
