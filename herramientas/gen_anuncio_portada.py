@@ -49,8 +49,21 @@ PAGINAS = [
          titulo='Llegó la colección de los Avengers',
          de_la_foto=['iron-man', 'capitan-america', 'wolverine', 'deadpool'],
          base='pulsera-avengers',
-         mas=['hulk', 'mjolnir-martillo-de-thor', 'escudo-capitan-america',
-              'guantelete-del-infinito', 'spider-man']),
+         atajo=True),
+    # Opción C de la Sesión 5 (12-dic): «Colección A · mármol», la foto real de
+    # los 8 charms. Reparte la venta entre más héroes (Iron Man va en 4).
+    # Sin atajo: con 8 de la foto, «los 9 de la foto» es un pedido de otro
+    # tamaño, y uno de 4 a dedo no es lo que muestra la foto.
+    dict(clave='avengers-marmol',
+         franja='Colección Avengers · −10 % de Navidad',
+         foto='assets/llegada/avengers-marmol.webp', foto_w=1080, foto_h=655,
+         foto_alt='Pulsera Avengers con los charms Guantelete del Infinito, Deadpool, Mjolnir, Iron Man, Spider-Man, Capitán América, Escudo del Capitán América y Hulk',
+         h1='Llegó la colección de los <i>Avengers</i>',
+         titulo='Llegó la colección de los Avengers',
+         de_la_foto=['guantelete-del-infinito', 'deadpool', 'mjolnir-martillo-de-thor', 'iron-man',
+                     'spider-man', 'capitan-america', 'escudo-capitan-america', 'hulk'],
+         base='pulsera-avengers',
+         atajo=False),
 ]
 
 ESTILO = '''<meta name="robots" content="noindex,follow">
@@ -60,7 +73,7 @@ ESTILO = '''<meta name="robots" content="noindex,follow">
 .ap-txt h1{margin:0;font-size:24px;line-height:1.1}
 .ap-txt h1 i{color:var(--plum)}
 .ap-hero{margin:0;background:#0d0b0e}
-.ap-hero img{display:block;width:100%;height:auto;aspect-ratio:896/470;object-fit:cover}
+.ap-hero img{display:block;width:100%;height:auto;object-fit:cover}
 /* En computador la foto (896 px de ancho) no se estira: va centrada sobre el fondo oscuro. */
 @media(min-width:700px){.ap-hero img{max-width:760px;margin:0 auto}.ap-txt h1{font-size:30px}}
 /* Sin precio tachado en esta página: solo el de hoy con su −10 %. */
@@ -87,12 +100,18 @@ main .pr-lista{display:none}
 </style>
 '''
 
+ATAJO = '''  <div class="ap-set">
+    <p>Los {n_set} de la foto: <b>{total_set}</b><br><span class="ap-gratis">{gratis_set}</span></p>
+    <button type="button" class="btn" data-an-llevar='{llevar}' data-an-nombre="{titulo}">Agregarlos</button>
+  </div>
+'''
+
 CUERPO = '''<main id="top">
 
 <!-- 1 · EL TÍTULO Y LA FOTO DEL ANUNCIO, baja: la primera fila de joyas entra
      entera en el primer pantallazo (390×664, el navegador de Instagram). -->
 <div class="ap-txt wrap"><h1>{h1}</h1></div>
-<figure class="ap-hero"><img src="{foto}" alt="{foto_alt}" width="{foto_w}" height="{foto_h}" fetchpriority="high" decoding="async"></figure>
+<figure class="ap-hero"><img src="{foto}" alt="{foto_alt}" width="{foto_w}" height="{foto_h}" style="aspect-ratio:{foto_w}/{foto_h}" fetchpriority="high" decoding="async"></figure>
 
 <!-- 2 · LAS JOYAS DEL ANUNCIO: las tarjetas de la portada, con su «Agregar».
      La foto abre la ficha con el video aquí mismo. -->
@@ -105,11 +124,7 @@ CUERPO = '''<main id="top">
 <!-- 3 · HASTA 2 GRATIS, justo después de las joyas de la foto; el atajo para
      llevarse las de la foto (precio de calcular()), y la confianza. -->
 <section class="ap-esc wrap">
-{escalera}  <div class="ap-set">
-    <p>Los {n_set} de la foto: <b>{total_set}</b><br><span class="ap-gratis">{gratis_set}</span></p>
-    <button type="button" class="btn" data-an-llevar='{llevar}' data-an-nombre="{titulo}">Agregarlos</button>
-  </div>
-  {insignias}
+{escalera}{atajo}  {insignias}
 </section>
 
 <!-- 3 · LA PULSERA DE LA FOTO (aquí se elige la talla). -->
@@ -216,10 +231,10 @@ def pagina(p, index):
         h1=p['h1'], insignias=insignias, titulo=p['titulo'],
         tarjetas_foto=cartas(p['de_la_foto']),
         tarjeta_base=cartas([p['base']]),
-        tarjetas_mas=cartas(p['mas']),
-        n_set=1 + len(p['de_la_foto']), total_set=ga.cop(t['total']),
-        gratis_set=('%d te sale GRATIS' % n_gratis if n_gratis == 1 else '%d te salen GRATIS' % n_gratis) if n_gratis else 'Con 4 piezas, 1 te sale GRATIS',
-        llevar=json.dumps({'bases': [p['base']], 'charms': p['de_la_foto']}),
+        atajo=ATAJO.format(
+            n_set=1 + len(p['de_la_foto']), total_set=ga.cop(t['total']), titulo=p['titulo'],
+            gratis_set=('%d te sale GRATIS' % n_gratis if n_gratis == 1 else '%d te salen GRATIS' % n_gratis) if n_gratis else 'Con 4 piezas, 1 te sale GRATIS',
+            llevar=json.dumps({'bases': [p['base']], 'charms': p['de_la_foto']})) if p['atajo'] else '',
         escalera=gc.ESC_COMPACTA,
         vit_huecos=ga.VIT_HUECOS, pp_pagos=re.sub(r'price="\d+"', 'price="%d"' % t['total'], com['pagos'], count=1),
         pp_bens=com['bens'], pp_acc=com['acc'], bloques_producto=bv, historia=b['historia'],
