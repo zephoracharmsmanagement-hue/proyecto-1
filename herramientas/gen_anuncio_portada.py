@@ -67,13 +67,12 @@ PAGINAS = [
                      'spider-man', 'capitan-america', 'escudo-capitan-america', 'hulk'],
          base='pulsera-avengers',
          atajo=False, produccion=True,
-         # Pedidos del propietario (12-dic): Doom y Casco Loki no salen en el
-         # carrusel de esta página (quedan pocos), y en el celular la foto es
-         # más baja para que el «Agregar» de la primera fila entre en el primer
-         # pantallazo (390×664).
+         # Pedido del propietario (12-dic): Doom y Casco Loki no salen en el
+         # carrusel de esta página (quedan pocos). La foto va entera: se probó
+         # una más baja para que el «Agregar» entrara en el primer pantallazo y
+         # le pareció muy recortada.
          fuera_carrusel=['doctor-doom', 'casco-loki'],
-         estilo='@media(max-width:699px){.ap-txt{padding:6px 14px 4px}.ap-txt h1{font-size:21px}'
-                '.ap-hero img{aspect-ratio:1080/615!important;object-position:50% 60%}#ap-foto{padding-top:6px}}\n'),
+         estilo=''),
 ]
 
 ESTILO = '''<meta name="robots" content="noindex,follow">
