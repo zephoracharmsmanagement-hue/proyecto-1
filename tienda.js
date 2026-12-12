@@ -2778,8 +2778,9 @@ document.addEventListener('click',e=>{
     const t=ver.closest('.pc'), id=t&&t.dataset.id;
     /* En una página de campaña la foto y el nombre abren la ficha ahí mismo:
        ir a la página de la pieza la sacaría del tema, a un sitio con todo el
-       menú de la tienda (pedido del propietario, 2026-11-20). */
-    if(id && document.body.classList.contains('pag-campana') && (CH[id]||PU[id]||ANI[id])){
+       menú de la tienda (pedido del propietario, 2026-11-20). Igual en las
+       páginas de anuncio con <body data-ficha-aqui> (gen_anuncio_portada.py). */
+    if(id && (document.body.classList.contains('pag-campana')||'fichaAqui' in document.body.dataset) && (CH[id]||PU[id]||ANI[id])){
       e.preventDefault(); abrirFicha(id); return;
     }
     if(id && t.classList.contains('pc--pp')){
