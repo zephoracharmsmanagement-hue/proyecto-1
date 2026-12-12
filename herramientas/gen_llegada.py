@@ -52,6 +52,8 @@ ANUNCIOS = [
     ('d1 · oferta', 'oferta'),
     ('arma tu equipo', 'carrusel'),
     ('asi la preparamos', 'vuelve'),
+    # Relevo del D4 (12-dic): «NAV · Avengers marmol · Coleccion · 2026-12-12».
+    ('avengers marmol', 'avengers-marmol'),
 ]
 # Las páginas que abren los anuncios que hoy corren (link_url leído el
 # 2026-12-06). Las 8 de producto son las tarjetas 2 a 9 del carrusel.
@@ -213,6 +215,9 @@ def main(escribir=None):
     # Las páginas de anuncio salen de las de producto y de kit: van al final.
     import gen_anuncios
     cambios += gen_anuncios.main(escribir)
+    # Y las de forma de portada, que salen de index.html.
+    import gen_anuncio_portada
+    cambios += gen_anuncio_portada.main(escribir)
     return cambios
 
 
