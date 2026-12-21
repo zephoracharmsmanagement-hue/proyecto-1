@@ -63,20 +63,37 @@ PAGINAS = [
          foto_alt='Pulsera Avengers con los charms Guantelete del Infinito, Deadpool, Mjolnir, Iron Man, Spider-Man, Capitán América, Escudo del Capitán América y Hulk',
          h1='Llegó la colección de los <i>Avengers</i>',
          titulo='Llegó la colección de los Avengers',
-         # 21-dic (Clarity, 3 días): la Avengers se agotó en todas las tallas e
-         # Iron Man y Mjolnir en 0. Van charms con 7 o más y dos pulseras que sí
-         # hay: Spider-Man (18 a 20) y la Clásica (20 y 21, muñeca grande).
-         de_la_foto=['guantelete-del-infinito', 'wolverine', 'escudo-capitan-america', 'miles-morales',
-                     'black-panther', 'viuda-negra', 'hulk', 'casco-iron-man'],
-         bases=['pulsera-spider-man', 'pulsera-clasica-cierre-barril'], h_base='Elige tu pulsera',
-         # Las reseñas y los medios de pago, justo debajo de la pulsera: en el
-         # celular solo el 7 % llegaba a las reseñas y el 4 % a los pagos.
+         de_la_foto=['guantelete-del-infinito', 'deadpool', 'mjolnir-martillo-de-thor', 'iron-man',
+                     'spider-man', 'capitan-america', 'escudo-capitan-america', 'hulk'],
+         # La foto y las piezas se quedan: el anuncio se pausó el 21-dic (la
+         # Avengers en 0) y vuelve con la reposición de fin de mes, con esta
+         # misma imagen. Lo que sí cambia (Clarity, 3 días): reseñas y medios
+         # de pago bajo la pulsera; en el celular solo el 7 % llegaba a las
+         # reseñas y el 4 % a los pagos.
+         bases=['pulsera-avengers'], h_base='La pulsera de la foto',
          confianza_arriba=True,
          atajo=False, produccion=True,
          # Pedido del propietario (12-dic): Doom y Casco Loki no salen en el
          # carrusel de esta página (quedan pocos). La foto va entera: se probó
          # una más baja para que el «Agregar» entrara en el primer pantallazo y
          # le pareció muy recortada.
+         fuera_carrusel=['doctor-doom', 'casco-loki'],
+         estilo=''),
+    # 21-dic: la misma página con lo que sí hay, para un anuncio nuevo mientras
+    # la Avengers está agotada. Foto de la Sesión 4 (recortes reales sobre el
+    # mismo mármol): pulsera Spider-Man y charms con 7 o más. La Clásica va
+    # de segunda pulsera para muñeca grande (tallas 20 y 21).
+    dict(clave='heroes-marmol',
+         franja='Colección Marvel · −10 % de Navidad',
+         foto='assets/llegada/heroes-marmol.webp', foto_w=1080, foto_h=655,
+         foto_alt='Pulsera Spider-Man con los charms Guantelete del Infinito, Wolverine, Escudo del Capitán América, Black Panther, Casco Iron Man, Miles Morales, Hulk y Viuda Negra',
+         h1='Tus héroes, <i>en tu muñeca</i>',
+         titulo='Tus héroes, en tu muñeca',
+         de_la_foto=['guantelete-del-infinito', 'wolverine', 'escudo-capitan-america', 'black-panther',
+                     'casco-iron-man', 'miles-morales', 'hulk', 'viuda-negra'],
+         bases=['pulsera-spider-man', 'pulsera-clasica-cierre-barril'], h_base='Elige tu pulsera',
+         confianza_arriba=True,
+         atajo=False, produccion=False,
          fuera_carrusel=['doctor-doom', 'casco-loki'],
          estilo=''),
 ]
