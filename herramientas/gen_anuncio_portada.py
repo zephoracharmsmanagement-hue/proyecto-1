@@ -70,7 +70,15 @@ PAGINAS = [
          # misma imagen. Lo que sí cambia (Clarity, 3 días): reseñas y medios
          # de pago bajo la pulsera; en el celular solo el 7 % llegaba a las
          # reseñas y el 4 % a los pagos.
-         bases=['pulsera-avengers'], h_base='La pulsera de la foto',
+         # Pedido del propietario (21-dic): que se vean las agotadas de la foto
+         # —con su «agotado» y su «Avísame»—, para que no parezca que la página
+         # no muestra lo del anuncio, pero que haya más opciones: otras dos
+         # pulseras y los héroes que sí hay. La disponibilidad la pinta
+         # tienda.js en vivo: con la reposición vuelven solas.
+         bases=['pulsera-avengers', 'pulsera-spider-man', 'pulsera-clasica-cierre-barril'],
+         h_base='Elige tu pulsera',
+         otros=['wolverine', 'miles-morales', 'black-panther', 'viuda-negra', 'casco-iron-man', 'arana'],
+         h_otros='Más héroes para tu pulsera',
          confianza_arriba=True,
          atajo=False, produccion=True,
          # Pedido del propietario (12-dic): Doom y Casco Loki no salen en el
@@ -132,6 +140,16 @@ main .pr-lista{display:none}
 </style>
 '''
 
+# Los héroes que no salen en la foto, justo debajo de los de la foto.
+OTROS = '''
+<section class="ap-sec wrap" id="ap-mas" aria-labelledby="ap-h-mas">
+  <h2 id="ap-h-mas">{h}</h2>
+  <div class="grid">
+{tarjetas}
+  </div>
+</section>
+'''
+
 ATAJO = '''  <div class="ap-set">
     <p>Los {n_set} de la foto: <b>{total_set}</b><br><span class="ap-gratis">{gratis_set}</span></p>
     <button type="button" class="btn" data-an-llevar='{llevar}' data-an-nombre="{titulo}">Agregarlos</button>
@@ -152,7 +170,7 @@ CUERPO = '''<main id="top">
 {tarjetas_foto}
   </div>
 </section>
-
+{otros}
 <!-- 3 · HASTA 2 GRATIS, justo después de las joyas de la foto; el atajo para
      llevarse las de la foto (precio de calcular()), y la confianza. -->
 <section class="ap-esc wrap">
@@ -258,6 +276,7 @@ def pagina(p, index):
         foto=p['foto'], foto_alt=p['foto_alt'], foto_w=p['foto_w'], foto_h=p['foto_h'],
         h1=p['h1'], insignias=insignias, titulo=p['titulo'],
         tarjetas_foto=cartas(p['de_la_foto']),
+        otros=(OTROS.format(h=p['h_otros'], tarjetas=cartas(p['otros'])) if p.get('otros') else ''),
         tarjeta_base=cartas(p['bases']), h_base=p['h_base'],
         atajo=ATAJO.format(
             n_set=1 + len(p['de_la_foto']), total_set=ga.cop(t['total']), titulo=p['titulo'],
