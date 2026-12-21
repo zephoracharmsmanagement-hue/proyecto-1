@@ -51,7 +51,7 @@ PAGINAS = [
          h1='Llegó la colección de los <i>Avengers</i>',
          titulo='Llegó la colección de los Avengers',
          de_la_foto=['iron-man', 'capitan-america', 'wolverine', 'deadpool'],
-         base='pulsera-avengers',
+         bases=['pulsera-avengers'], h_base='La pulsera de la foto',
          atajo=True, produccion=False, fuera_carrusel=[], estilo=''),
     # Opción C de la Sesión 5 (12-dic): «Colección A · mármol», la foto real de
     # los 8 charms. Reparte la venta entre más héroes (Iron Man va en 4).
@@ -63,9 +63,15 @@ PAGINAS = [
          foto_alt='Pulsera Avengers con los charms Guantelete del Infinito, Deadpool, Mjolnir, Iron Man, Spider-Man, Capitán América, Escudo del Capitán América y Hulk',
          h1='Llegó la colección de los <i>Avengers</i>',
          titulo='Llegó la colección de los Avengers',
-         de_la_foto=['guantelete-del-infinito', 'deadpool', 'mjolnir-martillo-de-thor', 'iron-man',
-                     'spider-man', 'capitan-america', 'escudo-capitan-america', 'hulk'],
-         base='pulsera-avengers',
+         # 21-dic (Clarity, 3 días): la Avengers se agotó en todas las tallas e
+         # Iron Man y Mjolnir en 0. Van charms con 7 o más y dos pulseras que sí
+         # hay: Spider-Man (18 a 20) y la Clásica (20 y 21, muñeca grande).
+         de_la_foto=['guantelete-del-infinito', 'wolverine', 'escudo-capitan-america', 'miles-morales',
+                     'black-panther', 'viuda-negra', 'hulk', 'casco-iron-man'],
+         bases=['pulsera-spider-man', 'pulsera-clasica-cierre-barril'], h_base='Elige tu pulsera',
+         # Las reseñas y los medios de pago, justo debajo de la pulsera: en el
+         # celular solo el 7 % llegaba a las reseñas y el 4 % a los pagos.
+         confianza_arriba=True,
          atajo=False, produccion=True,
          # Pedido del propietario (12-dic): Doom y Casco Loki no salen en el
          # carrusel de esta página (quedan pocos). La foto va entera: se probó
@@ -138,14 +144,14 @@ CUERPO = '''<main id="top">
 
 <!-- 3 · LA PULSERA DE LA FOTO (aquí se elige la talla). -->
 <section class="ap-sec wrap" id="brazaletes" aria-labelledby="ap-h-base">
-  <h2 id="ap-h-base">La pulsera de la foto</h2>
+  <h2 id="ap-h-base">{h_base}</h2>
   <p class="ap-pista">Cuenta como una pieza más. Talla = tu muñeca + 2 cm. <a href="#talla">¿Cuál es la mía?</a></p>
   <div class="filters" id="b-filters" hidden></div>
   <div class="grid grid--base">
 {tarjeta_base}
   </div>
 </section>
-
+{arriba}
 <!-- 4 · EL CARRUSEL «MÁS DE MARVEL», el de las páginas de anuncio de hoy
      (pedido del propietario, 10-dic): abre en Marvel y deja pasar a las demás
      colecciones. Lo pinta tienda.js. -->
@@ -167,11 +173,7 @@ CUERPO = '''<main id="top">
 
 {bloques_producto}
 
-{resenas}
-
-{historia}
-
-{pagos}
+{abajo}
 
 {confianza}
 
@@ -229,7 +231,7 @@ def pagina(p, index):
             out.append('    ' + t)
         return '\n'.join(out)
 
-    t = calcular([p['base']], p['de_la_foto'])
+    t = calcular(p['bases'][:1], p['de_la_foto'])
     # Pagos, beneficios, acordeones y bloques: los de la página de producto.
     prod = (RAIZ / ga.PLANTILLA_PAGOS).read_text(encoding='utf-8')
     com = ga.comunes_de(prod)
@@ -239,22 +241,26 @@ def pagina(p, index):
         foto=p['foto'], foto_alt=p['foto_alt'], foto_w=p['foto_w'], foto_h=p['foto_h'],
         h1=p['h1'], insignias=insignias, titulo=p['titulo'],
         tarjetas_foto=cartas(p['de_la_foto']),
-        tarjeta_base=cartas([p['base']]),
+        tarjeta_base=cartas(p['bases']), h_base=p['h_base'],
         atajo=ATAJO.format(
             n_set=1 + len(p['de_la_foto']), total_set=ga.cop(t['total']), titulo=p['titulo'],
             gratis_set=('%d te sale GRATIS' % n_gratis if n_gratis == 1 else '%d te salen GRATIS' % n_gratis) if n_gratis else 'Con 4 piezas, 1 te sale GRATIS',
-            llevar=json.dumps({'bases': [p['base']], 'charms': p['de_la_foto']})) if p['atajo'] else '',
+            llevar=json.dumps({'bases': p['bases'][:1], 'charms': p['de_la_foto']})) if p['atajo'] else '',
         escalera=gc.ESC_COMPACTA,
         vit_huecos=ga.VIT_HUECOS, vit_sin=(' data-vit-sin="%s"' % ','.join(p['fuera_carrusel'])) if p['fuera_carrusel'] else '', pp_pagos=re.sub(r'price="\d+"', 'price="%d"' % t['total'], com['pagos'], count=1),
         pp_bens=com['bens'], pp_acc=com['acc'], bloques_producto=bv, historia=b['historia'],
-        talla=b['talla'], resenas=b['resenas'], pagos=b['pagos'],
+        talla=b['talla'],
+        # Con confianza_arriba, reseñas y pagos suben bajo la pulsera y la
+        # historia sale (página más corta: tras la mitad quedaba el 9 %).
+        arriba=('\n' + b['resenas'] + '\n\n' + b['pagos'] + '\n') if p.get('confianza_arriba') else '',
+        abajo='' if p.get('confianza_arriba') else b['resenas'] + '\n\n' + b['historia'] + '\n\n' + b['pagos'],
         confianza=b['confianza'], footer=b['footer'])
     s += '\n' + b['chrome'] + ga.ADDI_CERCA + '\n' + ga.LLEVAR + '</body>\n</html>\n'
     # La foto y el nombre de cada joya abren su ficha aquí mismo (tienda.js).
     s = s.replace('<body>', '<body data-ficha-aqui>', 1)
     s = ga.franja(s, p['franja'])
     s = ga.cabeza(s, p['clave'], precarga=p['foto'], titulo=p['titulo'] + ' · Zephora Charms',
-                  descripcion='Charms de Marvel en Plata Esterlina 925 sobre la Pulsera Avengers.')
+                  descripcion='Charms de Marvel en Plata Esterlina 925 para armar tu pulsera.')
     # Los estilos de las páginas de anuncio (carrusel, bloques) y, encima, los de esta.
     s = s.replace(ga.ESTILO, ga.ESTILO + ESTILO.split('\n', 1)[1].replace('</style>', p['estilo'] + '</style>', 1))
     if not p['produccion']:
