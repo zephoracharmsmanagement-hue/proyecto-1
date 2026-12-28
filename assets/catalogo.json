@@ -177,7 +177,8 @@
   "pulsera-corazon-abierto": 82800,
   "pulsera-corazon-infinito": 82800,
   "pulsera-corazon-arbol-de-la-vida": 82800,
-  "pulsera-barril-pandora": 82800
+  "pulsera-barril-pandora": 82800,
+  "pulsera-corazon-pandora": 82800
  },
  "lista": {
   "mickey-mouse": 105000,
@@ -356,7 +357,8 @@
   "pulsera-corazon-abierto": 92000,
   "pulsera-corazon-infinito": 92000,
   "pulsera-corazon-arbol-de-la-vida": 92000,
-  "pulsera-barril-pandora": 92000
+  "pulsera-barril-pandora": 92000,
+  "pulsera-corazon-pandora": 92000
  },
  "nombres": {
   "mickey-mouse": "Mickey Mouse",
@@ -535,7 +537,8 @@
   "pulsera-corazon-abierto": "Pulsera Corazón Abierto",
   "pulsera-corazon-infinito": "Pulsera Corazón Infinito",
   "pulsera-corazon-arbol-de-la-vida": "Pulsera Corazón Árbol de la Vida",
-  "pulsera-barril-pandora": "Pulsera Barril Pandora"
+  "pulsera-barril-pandora": "Pulsera Barril Pandora",
+  "pulsera-corazon-pandora": "Pulsera Corazón Pandora"
  },
  "pulseras": [
   "pulsera-corona-con-cristales",
@@ -560,7 +563,8 @@
   "pulsera-corazon-abierto",
   "pulsera-corazon-infinito",
   "pulsera-corazon-arbol-de-la-vida",
-  "pulsera-barril-pandora"
+  "pulsera-barril-pandora",
+  "pulsera-corazon-pandora"
  ],
  "grupos": {
   "minnie-mouse": "Disney",
@@ -833,6 +837,7 @@
   "pulsera-corazon-infinito": "pulsera-corazon-infinito.webp",
   "pulsera-corazon-arbol-de-la-vida": "pulsera-corazon-arbol-de-la-vida.webp",
   "pulsera-barril-pandora": "pulsera-barril-pandora.webp",
+  "pulsera-corazon-pandora": "pulsera-corazon-pandora.webp",
   "pulsera-corona-pave": "pulsera-corona-pave.webp",
   "pulsera-mano-de-hamsa": "pulsera-mano-de-hamsa.webp",
   "pulsera-corazon-luminoso": "pulsera-corazon-luminoso.webp",

@@ -68,6 +68,7 @@ const modeloAnillo = id => {
    cambia: es el que manda el píxel. */
 const TITULO_FEED = {
   'pulsera-barril-pandora': 'Pulsera Barril',
+  'pulsera-corazon-pandora': 'Pulsera Cierre Corazón',
 };
 
 /* Igual que grupoDe() en disponibilidad.mjs: brazaletes e iniciales no traen

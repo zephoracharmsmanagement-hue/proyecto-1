@@ -1111,6 +1111,11 @@
       "precio": 96000,
       "stock": 0,
       "familia": "colgante"
+    },
+    "pulsera-corazon-pandora": {
+      "tipo": "pulsera",
+      "precio": 92000,
+      "tallas": {}
     }
   }
 }
