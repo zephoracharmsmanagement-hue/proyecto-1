@@ -123,9 +123,10 @@ function grupoDe(id, it) {
  *
  * Tope de 40 resultados: un grupo más una lista larga de ids no puede volver
  * a cargar el catálogo entero, que es justo lo que esto viene a evitar. Hoy
- * el grupo más grande (Símbolos) son 39, así que un grupo solo nunca se corta.
+ * el grupo más grande (Símbolos) pasó de 39 a más de 40 con las piezas nuevas
+ * del 28-dic; con 50 un grupo solo sigue sin cortarse.
  */
-const TOPE = 40;
+const TOPE = 50;
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
 
 function leerFiltro(req) {

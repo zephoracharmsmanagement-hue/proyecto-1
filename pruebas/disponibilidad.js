@@ -323,22 +323,25 @@ async function main() {
     comprobar(d.reglas && d.aviso, 'y aun así van reglas y aviso');
   }
 
-  console.log('\n12 · Más de 40 → se recorta');
+  console.log('\n12 · Más de 50 → se recorta');
   {
-    /* Símbolos (39) más dos de Marvel: 41, uno más que el tope. */
-    const marvelIds = Object.keys(items).filter(id => require(path.join(RAIZ, 'netlify', 'functions', '_precios.js')).grupos[id] === 'Marvel').slice(0, 2);
+    /* Símbolos más los Marvel que falten para 51, uno más que el tope (50 desde el
+       28-dic). Se cuenta Símbolos en vez de fijarlo: crece con cada pedido. */
+    const grupos = require(path.join(RAIZ, 'netlify', 'functions', '_precios.js')).grupos;
+    const nSimb = Object.keys(items).filter(id => grupos[id] === 'Símbolos').length;
+    const marvelIds = Object.keys(items).filter(id => grupos[id] === 'Marvel').slice(0, 51 - nSimb);
     const { d, largo } = await pedirCon('?grupo=Simbolos&ids=' + marvelIds.join(','));
     tam['Simbolos + 2 ids (recortado)'] = largo;
-    comprobar(d.piezas.length + d.brazaletes.length === 40 && d.devueltas === 40 && d.recortado === true,
-      'pasado de 40 se devuelven 40 y recortado: true', `${d.devueltas}/${d.recortado}`);
+    comprobar(d.piezas.length + d.brazaletes.length === 50 && d.devueltas === 50 && d.recortado === true,
+      'pasado de 50 se devuelven 50 y recortado: true', `${d.devueltas}/${d.recortado}`);
     comprobar(marvelIds.every(id => d.piezas.some(x => x.id === id)),
       'las piezas pedidas por id entran todas: lo que se recorta es del grupo');
     /* El caso que importa: un brazalete va al final del catálogo, y recortando
        en ese orden se caía justo la pieza que la clienta nombró. El bot la
        habría dado por agotada. */
     const ultimoMarvel = Object.keys(items).filter(id => require(path.join(RAIZ, 'netlify', 'functions', '_precios.js')).grupos[id] === 'Marvel').pop();
-    const { d: mix } = await pedirCon(`?grupo=Simbolos&ids=${idPulsera},${ultimoMarvel}`);
-    comprobar(mix.recortado === true && mix.devueltas === 40, 'Símbolos + un brazalete + un Marvel: 41 → 40', `${mix.devueltas}/${mix.recortado}`);
+    const { d: mix } = await pedirCon(`?grupo=Simbolos&ids=${marvelIds.slice(0, 49 - nSimb).join(',')},${idPulsera},${ultimoMarvel}`);
+    comprobar(mix.recortado === true && mix.devueltas === 50, 'Símbolos + Marvel + un brazalete + el último Marvel: 51 → 50', `${mix.devueltas}/${mix.recortado}`);
     comprobar(mix.brazaletes.some(x => x.id === idPulsera) && mix.piezas.some(x => x.id === ultimoMarvel),
       'y el brazalete y el Marvel pedidos aparecen los dos', `${idPulsera}, ${ultimoMarvel}`);
     comprobar(mix.piezas.every(x => x.tipo === 'charm') && mix.brazaletes.every(x => x.tipo === 'brazalete'),

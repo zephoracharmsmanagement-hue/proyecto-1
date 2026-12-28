@@ -1087,6 +1087,24 @@
         "20": 2,
         "21": 2
       }
+    },
+    "virgen-de-guadalupe": {
+      "tipo": "charm",
+      "precio": 104000,
+      "stock": 0,
+      "familia": "colgante"
+    },
+    "mundo-azul": {
+      "tipo": "charm",
+      "precio": 92000,
+      "stock": 0,
+      "familia": "pasador"
+    },
+    "maleta-i-love-travel": {
+      "tipo": "charm",
+      "precio": 92000,
+      "stock": 0,
+      "familia": "pasador"
     }
   }
 }
