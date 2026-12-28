@@ -347,6 +347,7 @@ const FOTOS = {
   'mjolnir-martillo-de-thor': ['mjolnir-martillo-de-thor-2.webp', 'mjolnir-martillo-de-thor-3.webp'],
   'spider-man': ['spider-man-2.webp'],
   'dalmata': ['dalmata-2.webp'],
+  'maleta-i-love-travel': ['maleta-i-love-travel-2.webp'],
 };
 
 /* Las joyas con video propio (grabados por el propietario, 2026-10-01). El
