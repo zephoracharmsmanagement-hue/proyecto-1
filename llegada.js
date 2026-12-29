@@ -32,7 +32,7 @@ const KITS={
     charms:['black-panther','loki','doctor-doom','casco-loki','viuda-negra'],cambio:MARVEL,boton:'La quiero completa'},
   'spider-verse':{foto:'spider-verse',franja:'−10 % · Lleva 4, paga 3',titulo:'Kit Spider-Verse',sub:'Pulsera Spider-Man',
     base:'pulsera-spider-man',charms:['spider-man','miles-morales','arana'],cambio:SPIDER.concat(MARVEL)},
-  'oferta':{foto:'oferta',franja:'Navidad · −10 % en toda la tienda',titulo:'El regalo de Navidad',sub:'Pulsera Corona Pavé',
+  'oferta':{foto:'oferta',franja:'Navidad · −10 % en charms',titulo:'El regalo de Navidad',sub:'Pulsera Corona Pavé',
     base:'pulsera-corona-pave',charms:['atrapasuenos-azul','capitan-america','esfera-azul-con-cristales','spider-man','iron-man'],
     cambio:AZULES.concat(MARVEL)},
   'tus-heroes':{foto:'tus-heroes',franja:'−10 % · Lleva 4, paga 3',titulo:'Tus héroes, en tu muñeca',sub:'Kit Avengers',

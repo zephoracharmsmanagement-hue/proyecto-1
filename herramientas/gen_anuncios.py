@@ -88,7 +88,7 @@ COLECCIONES = [
          bases=['pulsera-corona-pave'], charms=['letra-n', 'leo', 'esfera-azul-con-cristales'],
          elegir='Elegir mi inicial y mi signo', h2='Las joyas del anuncio',
          mas='Elige tu inicial y tu signo', mas_s='Toca «Iniciales» o «Zodiaco» y agrega los tuyos.', orden='Iniciales,Zodiaco'),
-    dict(clave='oferta', franja='Navidad · −10 % en toda la tienda', foto='oferta',
+    dict(clave='oferta', franja='Navidad · −10 % en charms', foto='oferta',
          alt='Pulsera Corona Pavé con cinco charms',
          ceja='Navidad', h1='El regalo de Navidad', lema='Pulsera Corona Pavé con 5 charms',
          bases=['pulsera-corona-pave'], charms=['atrapasuenos-azul', 'capitan-america', 'esfera-azul-con-cristales', 'spider-man', 'iron-man'],

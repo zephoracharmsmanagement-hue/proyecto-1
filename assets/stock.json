@@ -562,14 +562,14 @@
     },
     "pulsera-copo-de-nieve": {
       "tipo": "pulsera",
-      "precio": 88000,
+      "precio": 94000,
       "tallas": {
         "18": 2
       }
     },
     "pulsera-corazon-luminoso": {
       "tipo": "pulsera",
-      "precio": 92000,
+      "precio": 94000,
       "tallas": {
         "19": 1,
         "20": 1
@@ -577,14 +577,14 @@
     },
     "pulsera-trebol-verde": {
       "tipo": "pulsera",
-      "precio": 88000,
+      "precio": 94000,
       "tallas": {
         "20": 2
       }
     },
     "pulsera-mano-de-hamsa": {
       "tipo": "pulsera",
-      "precio": 92000,
+      "precio": 94000,
       "tallas": {
         "18": 2,
         "20": 1
@@ -592,14 +592,14 @@
     },
     "pulsera-sol-con-cadena-seguridad": {
       "tipo": "pulsera",
-      "precio": 98000,
+      "precio": 94000,
       "tallas": {
         "19": 2
       }
     },
     "pulsera-corazon-rosado-con-cadena": {
       "tipo": "pulsera",
-      "precio": 98000,
+      "precio": 94000,
       "tallas": {
         "18": 1,
         "19": 1,
@@ -609,7 +609,7 @@
     },
     "pulsera-corazon-pave": {
       "tipo": "pulsera",
-      "precio": 92000,
+      "precio": 94000,
       "tallas": {
         "18": 1,
         "19": 1
@@ -617,7 +617,7 @@
     },
     "pulsera-corazon-pave-pequeno": {
       "tipo": "pulsera",
-      "precio": 88000,
+      "precio": 94000,
       "tallas": {
         "17": 1,
         "18": 1,
@@ -627,7 +627,7 @@
     },
     "pulsera-corazon-con-diamante": {
       "tipo": "pulsera",
-      "precio": 88000,
+      "precio": 94000,
       "tallas": {
         "17": 1,
         "19": 1,
@@ -637,7 +637,7 @@
     },
     "pulsera-corazon-liso": {
       "tipo": "pulsera",
-      "precio": 88000,
+      "precio": 94000,
       "tallas": {
         "17": 2,
         "18": 2,
@@ -647,7 +647,7 @@
     },
     "pulsera-clasica-cierre-barril": {
       "tipo": "pulsera",
-      "precio": 88000,
+      "precio": 94000,
       "tallas": {
         "20": 3,
         "21": 3
@@ -655,7 +655,7 @@
     },
     "pulsera-corona-con-cristales": {
       "tipo": "pulsera",
-      "precio": 92000,
+      "precio": 94000,
       "tallas": {
         "17": 2,
         "19": 2,
@@ -664,7 +664,7 @@
     },
     "pulsera-corona-pave": {
       "tipo": "pulsera",
-      "precio": 92000,
+      "precio": 94000,
       "tallas": {
         "17": 2,
         "18": 2,
@@ -684,7 +684,7 @@
     },
     "pulsera-avengers": {
       "tipo": "pulsera",
-      "precio": 88000,
+      "precio": 94000,
       "tallas": {
         "18": 8,
         "19": 8,
@@ -693,7 +693,7 @@
     },
     "pulsera-spider-man": {
       "tipo": "pulsera",
-      "precio": 88000,
+      "precio": 94000,
       "tallas": {
         "18": 0,
         "19": 0,
@@ -702,14 +702,14 @@
     },
     "pulsera-mono-rosa-con-cadena": {
       "tipo": "pulsera",
-      "precio": 98000,
+      "precio": 94000,
       "tallas": {
         "18": 1
       }
     },
     "pulsera-candado-rosa-con-cadena": {
       "tipo": "pulsera",
-      "precio": 98000,
+      "precio": 94000,
       "tallas": {
         "18": 1,
         "20": 2
@@ -849,12 +849,12 @@
     },
     "pulsera-mickey-mouse-pave": {
       "tipo": "pulsera",
-      "precio": 92000,
+      "precio": 94000,
       "tallas": {}
     },
     "pulsera-rosa-clasica": {
       "tipo": "pulsera",
-      "precio": 88000,
+      "precio": 94000,
       "tallas": {}
     },
     "cenicienta": {
@@ -955,7 +955,7 @@
     },
     "pulsera-corazon-abierto": {
       "tipo": "pulsera",
-      "precio": 92000,
+      "precio": 94000,
       "tallas": {
         "19": 1,
         "20": 1
@@ -963,7 +963,7 @@
     },
     "pulsera-corazon-infinito": {
       "tipo": "pulsera",
-      "precio": 92000,
+      "precio": 94000,
       "tallas": {
         "19": 1,
         "20": 1
@@ -971,7 +971,7 @@
     },
     "pulsera-corazon-arbol-de-la-vida": {
       "tipo": "pulsera",
-      "precio": 92000,
+      "precio": 94000,
       "tallas": {
         "18": 1,
         "19": 1,
@@ -1082,7 +1082,7 @@
     },
     "pulsera-barril-pandora": {
       "tipo": "pulsera",
-      "precio": 92000,
+      "precio": 94000,
       "tallas": {
         "20": 2,
         "21": 2
@@ -1114,7 +1114,7 @@
     },
     "pulsera-corazon-pandora": {
       "tipo": "pulsera",
-      "precio": 92000,
+      "precio": 94000,
       "tallas": {}
     }
   }
