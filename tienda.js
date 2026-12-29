@@ -367,7 +367,7 @@ const VIDEOS = new Set((
   +'osito-con-rosa-y-corazon mickey-mouse charm-psicologia blancanieves cenicienta jasmine princesa-bella '
   +'letra-a letra-b letra-c letra-d letra-e letra-f letra-g letra-h letra-i letra-j letra-k letra-l letra-m '
   +'letra-n letra-o letra-p letra-r letra-s letra-t letra-u letra-v letra-w letra-x letra-y letra-z '
-  +'luciernaga-you-are-my-light corazon-de-filigrana casa-de-los-globos groot-bebe casco-iron-man '
+  +'corazon-de-filigrana casa-de-los-globos groot-bebe casco-iron-man '
   +'mascara-spider-man-roja esfera-telarana-spider-man spider-man-pave mascara-un-gran-poder '
   +'esfera-azul-con-cristales pulpo-azul-cristal libra sagitario leo tauro aries virgo capricornio geminis '
   +'escorpio cadena-seguridad-love-forever osito-graduacion mariposas-tricolor-colgantes '
@@ -427,7 +427,10 @@ const FOTOS_HD = new Set((
   +'torre-eiffel-y-camara tortuga-marina-cristal trebol-verde-giratorio virgen-maria virgo wall-e '
   +'wolverine'
 ).split(' '));
-const hdDe=src=>{ const m=/assets\/([^/?]+)\.webp/.exec(src||''); return m&&FOTOS_HD.has(m[1])?'assets/hd/'+m[1]+'.webp?v=20261009':src; };
+/* Fotos HD reemplazadas después del 9-oct: llevan su propia versión para que
+   el celular no siga mostrando la vieja (las .webp van con una semana de caché). */
+const HD_V = { 'luciernaga-you-are-my-light': '20261228' };
+const hdDe=src=>{ const m=/assets\/([^/?]+)\.webp/.exec(src||''); return m&&FOTOS_HD.has(m[1])?'assets/hd/'+m[1]+'.webp?v='+(HD_V[m[1]]||'20261009'):src; };
 
 /* Varios brazaletes por pedido (2026-11-23, pedido del propietario: una clienta
    quiso dos Mano de Hamsa y hubo que cerrarle la venta por WhatsApp). `bases`
