@@ -490,8 +490,9 @@ const U = BASE + '/index.html';
   // ---- Portada: brazaletes por unidades (Avengers primero), favoritos por unidades, reseñas en carrusel ----
   /* Ventas, existencias y reseñas simuladas: la prueba no puede depender de lo
      que se haya vendido hoy. Brazaletes (2027-01-01): un solo nivel, la
-     Pulsera Avengers primero y después la de más unidades libres —el Trébol
-     Verde, que en la página viene casi al final—.
+     Pulsera Avengers primero aunque tenga menos, y después la de más unidades
+     libres sumando tallas —el Trébol Verde, que en la página viene casi al
+     final—. Sale de disponibilidad, no de mas-vendidos.
      «Los charms favoritos» se arman con los de MÁS UNIDADES LIBRES (pedido del
      propietario, 2026-10-18): Wolverine tiene 9 y abre; una inicial, un clip y
      un brazalete con más unidades no entran, y uno con 2 tampoco. Cada favorito
@@ -503,9 +504,12 @@ const U = BASE + '/index.html';
     q.on('pageerror', e => errores.push('portada: ' + e.message));
     const brz = 'pulsera-trebol-verde', ch = 'wolverine';
     const libres = { 'wolverine': 9, 'iron-man': 5, 'deadpool': 5, 'stitch': 4, 'atrapasuenos-azul': 4,
-      'letra-a': 20, 'clip-forever-multicolor': 15, 'pulsera-avengers': 30, 'pulsera-trebol-verde': 12, 'hulk': 2 };
+      'letra-a': 20, 'clip-forever-multicolor': 15, 'pulsera-avengers': 30, 'hulk': 2 };
     await q.route(/\/\.netlify\/functions\/mas-vendidos/, r => r.fulfill({ json: { ventasRegistradas: 5, minimoLibres: 3,
       vendidas: [{ id: 'deadpool', unidades: 5 }, { id: brz, unidades: 3 }], disponibles: libres } }));
+    /* Los brazaletes se ordenan con la disponibilidad real, no con mas-vendidos. */
+    await q.route(/\/\.netlify\/functions\/disponibilidad/, r => r.fulfill({ json: { fuente: 'conteo-menos-apartado', piezas: [], empaques: [],
+      brazaletes: [{ id: 'pulsera-avengers', tallas: { 19: 2 }, agotado: false }, { id: brz, tallas: { 19: 40, 20: 2 }, agotado: false }] } }));
     await q.route(/\/\.netlify\/functions\/resenas/, r => r.fulfill({ json: { total: 4, promedio: 4.8, resenas: [
       { estrellas: 5, texto: 'Con foto', nombre: 'Ana', ciudad: 'Cali', verificada: false, fotos: ['/resenas?medio=x%2Fy%2Ff1.jpg'], video: null },
       { estrellas: 4, texto: 'Solo texto', nombre: 'Bea', ciudad: '', verificada: false, fotos: [], video: null },

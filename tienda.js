@@ -3120,11 +3120,9 @@ if(catBtn&&catMenu){
  * netlify/functions/mas-vendidos —las mismas ventas de la página «Más
  * vendidos» y las mismas unidades libres que disponibilidad.mjs—.
  *
- *  · Brazaletes: la Pulsera Avengers primero y después las de MÁS UNIDADES
- *    LIBRES (pedido del propietario, 2027-01-01; antes, lo más vendido dentro
- *    de cada nivel de precio). `disponibles` solo trae las de 3 o más: las
- *    demás empatan en 0 y quedan en el orden de la página, que ya viene por
- *    unidades.
+ *  · Brazaletes: ya no se ordenan aquí sino en ordenarBrazaletes(), con la
+ *    disponibilidad real (2027-01-01). mas-vendidos cuenta las tallas que
+ *    trae stock.json y se queda corto con lo que llegó después del conteo.
  *  · «Los charms favoritos»: los charms con MÁS UNIDADES LIBRES (pedido del
  *    propietario, 2026-10-18; antes eran los más vendidos). Solo con 3 o más,
  *    que es lo que el servidor manda en `disponibles`: así nunca se destaca
@@ -3136,6 +3134,28 @@ if(catBtn&&catMenu){
  *
  * Si la función no responde, la página queda como venía: los favoritos que
  * eligió el propietario, que también están en el catálogo. */
+/* Brazaletes de la portada: la Pulsera Avengers primero y después los de MÁS
+   UNIDADES LIBRES, sumando sus tallas (pedido del propietario, 2027-01-01;
+   antes, lo más vendido dentro de cada nivel de precio). Sale de la
+   disponibilidad real, la misma con la que se cobra; sin ella la página queda
+   en el orden en que viene escrita, que ya es por unidades. Empate → ese
+   mismo orden. */
+function ordenarBrazaletes(){
+  if(!DISP) return;
+  const libresB=id=>{ const r=real(id); if(!r) return 0;
+    return r.tallas?Object.values(r.tallas).reduce((n,v)=>n+(+v>0?+v:0),0):(+r.disponible||0); };
+  const peso=el=>el.dataset.id==='pulsera-avengers'?1e6:libresB(el.dataset.id);
+  document.querySelectorAll('#brazaletes .rail').forEach(cont=>{
+    /* Al meter tarjetas por delante, Chrome «ancla» el carrusel a la que ya
+       se veía y lo corre a la derecha (visto en la vista previa, 1.171 px).
+       Si la clienta no lo había movido, vuelve a donde estaba; si ya lo
+       había deslizado, se respeta. */
+    const antes=cont.scrollLeft;
+    const cs=[...cont.children].filter(el=>el.matches('.pc'));
+    cs.map((el,i)=>[el,i]).sort((a,b)=>peso(b[0])-peso(a[0])||a[1]-b[1]).forEach(([el])=>cont.appendChild(el));
+    if(antes<40) cont.scrollLeft=antes;
+  });
+}
 const FAV_TOPE=12, FAV_SIN=new Set(['Clips','Cadenas']);
 function ordenarPorVentas(d){
   const u={}; (d&&d.vendidas||[]).forEach(v=>{ u[v.id]=v.unidades; });
@@ -3145,18 +3165,6 @@ function ordenarPorVentas(d){
     const cs=[...cont.children].filter(el=>el.matches('.pc'));
     cs.map((el,i)=>[el,i]).sort((a,b)=>peso(b[0])-peso(a[0])||a[1]-b[1]).forEach(([el])=>cont.appendChild(el));
   };
-  /* Al meter tarjetas por delante, Chrome «ancla» el carrusel a la que ya se
-     veía y lo corre a la derecha: el más vendido quedaba fuera de vista (visto
-     en la vista previa, 1.171 px). Si la clienta no lo había movido, vuelve a
-     donde estaba; si ya lo había deslizado, se respeta. */
-  const rieles=[...document.querySelectorAll('#brazaletes .rail')];
-  const antes=rieles.map(r=>r.scrollLeft);
-  const pesoB=el=>el.dataset.id==='pulsera-avengers'?1e6:(libres[el.dataset.id]||0);
-  if(Object.keys(libres).length) rieles.forEach(cont=>{
-    const cs=[...cont.children].filter(el=>el.matches('.pc'));
-    cs.map((el,i)=>[el,i]).sort((a,b)=>pesoB(b[0])-pesoB(a[0])||a[1]-b[1]).forEach(([el])=>cont.appendChild(el));
-  });
-  rieles.forEach((r,i)=>{ if(antes[i]<40) r.scrollLeft=antes[i]; });
 
   const top=$('#rail-top'), resto=$('#resto-grid');
   if(top&&resto){
@@ -3686,6 +3694,7 @@ fetch('.netlify/functions/disponibilidad',{cache:'no-cache'})
     alLlegarInventario();
     pintarEmpaque(empUlt.piezas,empUlt.subtotal);
     ordenarMarvel();
+    ordenarBrazaletes();
     /* Señal de que ya manda el dato real, como `con-stock` lo es del conteo.
        Las pruebas esperan por esta y no por aquella: desde que las etiquetas
        solo salen con dato real, esperar `con-stock` pasaba por suerte de
