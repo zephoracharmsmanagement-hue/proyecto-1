@@ -60,17 +60,17 @@ COLECCIONES = [
     # D4 «Llegó el Doctor Doom» promete el set («La pulsera Avengers con los 5
     # charms… Lleva 6, paga 4»), no el charm suelto: va como colección, con Doom
     # de primero en las fichas. (Aviso de Pauta, 2026-12-07.)
-    dict(clave='doom', franja='Llegó el Doctor Doom · −10 % de Navidad', foto='doom-set',
+    dict(clave='doom', franja='Llegó el Doctor Doom · Lleva 6, paga 4', foto='doom-set',
          alt='Pulsera Avengers con Pantera Negra, Loki, Doctor Doom, Casco de Loki y Viuda Negra',
          ceja='Marvel', h1='Llegó el Doctor Doom', lema='Pulsera Avengers con 5 charms',
          bases=[AV], charms=['doctor-doom', 'loki', 'casco-loki', 'viuda-negra', 'black-panther'],
          h2='Las joyas de la colección', mas='Más de Marvel', orden='Marvel'),
-    dict(clave='spider-verse', franja='Colección Spider-Verse · −10 % de Navidad', foto='spider-verse',
+    dict(clave='spider-verse', franja='Colección Spider-Verse · Lleva 4, paga 3', foto='spider-verse',
          alt='Pulsera Spider-Man con los charms Spider-Man, Miles Morales y Araña',
          ceja='Marvel', h1='Colección Spider-Verse', lema='Tres arañas, un mismo brazalete',
          bases=['pulsera-spider-man'], charms=['spider-man', 'miles-morales', 'arana'],
          h2='Las joyas de la colección', mas='Más de Marvel', orden='Marvel'),
-    dict(clave='tus-heroes', franja='Tus héroes, en tu muñeca · −10 % de Navidad', foto='tus-heroes',
+    dict(clave='tus-heroes', franja='Tus héroes, en tu muñeca · Lleva 4, paga 3', foto='tus-heroes',
          alt='Pulsera Avengers con Mjolnir, Capitán América, Wolverine, Deadpool e Iron Man',
          ceja='Marvel', h1='Tus héroes, en tu muñeca', lema='Pulsera Avengers con 5 charms',
          bases=[AV], charms=['mjolnir-martillo-de-thor', 'capitan-america', 'wolverine', 'deadpool', 'iron-man'],
@@ -82,15 +82,15 @@ COLECCIONES = [
          h2='Las joyas de la colección', mas='Más de Marvel', orden='Marvel'),
     # La letra y el signo los pone ella: el botón baja al carrusel, que abre en
     # «Iniciales» y «Zodiaco», en vez de agregar la N y Leo de la foto.
-    dict(clave='inicial-signo', franja='Tu inicial y tu signo · −10 % de Navidad', foto='inicial-signo',
+    dict(clave='inicial-signo', franja='Tu inicial y tu signo · Lleva 4, paga 3', foto='inicial-signo',
          alt='Pulsera Corona Pavé con una letra, un signo y una esfera azul',
          ceja='Para ti', h1='Tu inicial y tu signo', lema='Pulsera Corona Pavé con tu letra, tu signo y una esfera azul',
          bases=['pulsera-corona-pave'], charms=['letra-n', 'leo', 'esfera-azul-con-cristales'],
          elegir='Elegir mi inicial y mi signo', h2='Las joyas del anuncio',
          mas='Elige tu inicial y tu signo', mas_s='Toca «Iniciales» o «Zodiaco» y agrega los tuyos.', orden='Iniciales,Zodiaco'),
-    dict(clave='oferta', franja='Navidad · −10 % en toda la tienda', foto='oferta',
+    dict(clave='oferta', franja='Regala una historia · Lleva 4, paga 3', foto='oferta',
          alt='Pulsera Corona Pavé con cinco charms',
-         ceja='Navidad', h1='El regalo de Navidad', lema='Pulsera Corona Pavé con 5 charms',
+         ceja='Para regalar', h1='El regalo perfecto', lema='Pulsera Corona Pavé con 5 charms',
          bases=['pulsera-corona-pave'], charms=['atrapasuenos-azul', 'capitan-america', 'esfera-azul-con-cristales', 'spider-man', 'iron-man'],
          h2='Las joyas del anuncio', mas='Más colecciones', mas_s='Toca una colección y desliza.', orden='Marvel,Símbolos,Muranos'),
     dict(clave='dos-pulseras', franja='Con 4 charms, las 2 pulseras van gratis', foto='dos-pulseras', pulseras_gratis=True,
@@ -104,7 +104,7 @@ COLECCIONES = [
          bases=[AV, AV], charms=['spider-man', 'capitan-america', 'iron-man', 'hulk'],
          h2='Las joyas del anuncio', mas='Más de Marvel', orden='Marvel'),
     # Carrusel «Arma tu equipo», tarjetas 1 y 10 (las que abren la colección).
-    dict(clave='equipo', franja='Arma tu equipo · −10 % de Navidad', foto=None, alt='',
+    dict(clave='equipo', franja='Arma tu equipo · Lleva 4, paga 3', foto=None, alt='',
          ceja='Marvel', h1='Arma tu equipo', lema='Pulsera Avengers con 4 charms',
          bases=[AV], charms=['iron-man', 'doctor-doom', 'loki', 'miles-morales'],
          h2='Las joyas del anuncio', mas='Más de Marvel', orden='Marvel'),
@@ -113,7 +113,7 @@ COLECCIONES = [
 # Anuncios de UNA joya: (clave, id del producto, franja, las demás joyas del anuncio).
 CARRUSEL = ['capitan-america', 'deadpool', 'doctor-doom', 'iron-man', 'loki', 'miles-morales', 'spider-man']
 JOYAS_CARRUSEL = ['iron-man', 'doctor-doom', 'loki', 'miles-morales', 'capitan-america', 'deadpool', 'spider-man', AV]
-FRANJA_CARRUSEL = 'Arma tu equipo · −10 % de Navidad'
+FRANJA_CARRUSEL = 'Arma tu equipo · Lleva 4, paga 3'
 UNA_JOYA = [('pieza-' + pid, pid, FRANJA_CARRUSEL, JOYAS_CARRUSEL) for pid in CARRUSEL]
 UNA_JOYA += [('pulsera', AV, FRANJA_CARRUSEL, JOYAS_CARRUSEL)]
 

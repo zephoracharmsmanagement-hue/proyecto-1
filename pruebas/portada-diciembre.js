@@ -41,7 +41,7 @@ const charms = Object.keys(INV).filter(k => INV[k].tipo === 'charm' && INV[k].st
     const archivos = [...sec.matchAll(/assets\/([\w-]+\.webp)/g)].map(m => m[1]);
     ok(archivos.length === 4 && archivos.every(f => fs.existsSync(path.join(RAIZ, 'assets', f))),
       'dos banners, cada uno con su imagen de celular y de computador, y los cuatro archivos existen', archivos.join(', '));
-    ok((sec.match(/<h1/g) || []).length === 1 && /fetchpriority="high"/.test(sec.split('hbanner-slide')[1]),
+    ok((sec.match(/<h1/g) || []).length === 1 && /fetchpriority="high"/.test(sec.split(/<div class="hbanner-slide[^"]*">/)[1] || ''),
       'un solo <h1> y la primera imagen con prioridad de carga');
     ok(!/black friday/i.test(sec) && !/\bantes\b|precio anterior/i.test(sec), 'sin restos de Black Friday ni «antes»');
   }
