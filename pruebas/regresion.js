@@ -487,9 +487,11 @@ const U = BASE + '/index.html';
     out.push(`  las páginas legales tienen margen a los lados en el celular (${margen} px): ${margen >= 12 ? 'sí ✓' : 'NO ✗'}`);
   }
 
-  // ---- Portada: brazaletes por ventas, favoritos por unidades, reseñas en carrusel ----
+  // ---- Portada: brazaletes por unidades (Avengers primero), favoritos por unidades, reseñas en carrusel ----
   /* Ventas, existencias y reseñas simuladas: la prueba no puede depender de lo
-     que se haya vendido hoy. Un brazalete «vendió» y tiene que abrir su nivel.
+     que se haya vendido hoy. Brazaletes (2027-01-01): un solo nivel, la
+     Pulsera Avengers primero y después la de más unidades libres —el Trébol
+     Verde, que en la página viene casi al final—.
      «Los charms favoritos» se arman con los de MÁS UNIDADES LIBRES (pedido del
      propietario, 2026-10-18): Wolverine tiene 9 y abre; una inicial, un clip y
      un brazalete con más unidades no entran, y uno con 2 tampoco. Cada favorito
@@ -501,7 +503,7 @@ const U = BASE + '/index.html';
     q.on('pageerror', e => errores.push('portada: ' + e.message));
     const brz = 'pulsera-trebol-verde', ch = 'wolverine';
     const libres = { 'wolverine': 9, 'iron-man': 5, 'deadpool': 5, 'stitch': 4, 'atrapasuenos-azul': 4,
-      'letra-a': 20, 'clip-forever-multicolor': 15, 'pulsera-avengers': 30, 'hulk': 2 };
+      'letra-a': 20, 'clip-forever-multicolor': 15, 'pulsera-avengers': 30, 'pulsera-trebol-verde': 12, 'hulk': 2 };
     await q.route(/\/\.netlify\/functions\/mas-vendidos/, r => r.fulfill({ json: { ventasRegistradas: 5, minimoLibres: 3,
       vendidas: [{ id: 'deadpool', unidades: 5 }, { id: brz, unidades: 3 }], disponibles: libres } }));
     await q.route(/\/\.netlify\/functions\/resenas/, r => r.fulfill({ json: { total: 4, promedio: 4.8, resenas: [
@@ -515,7 +517,7 @@ const U = BASE + '/index.html';
     const r = await q.evaluate(([brz, ch]) => {
       const nivel = document.querySelector(`#brazaletes .pc[data-id="${brz}"]`).closest('.rail');
       return {
-        brz: nivel.querySelector('.pc').dataset.id,
+        brz: [...nivel.querySelectorAll('.pc')].slice(0, 2).map(c => c.dataset.id).join(),
         top: document.querySelector('#rail-top .pc').dataset.id,
         /* El primero en el orden y también a la vista: al insertar por delante,
            Chrome corría el carrusel para seguir mostrando el que ya se veía. */
@@ -543,7 +545,7 @@ const U = BASE + '/index.html';
           return 'ok'; })(),
         contacto: (document.querySelector('#menu-panel .menu-contacto') || {}).textContent || '',
         nivelesVisibles: [...document.querySelectorAll('#brazaletes .tier')].filter(t => t.offsetParent !== null).length,
-        verMas: (document.getElementById('b-mas') || {}).textContent || '',
+        verMasOculto: !document.getElementById('b-mas-wrap') || document.getElementById('b-mas-wrap').hidden,
         favVis: [...document.querySelectorAll('#resto-grid > .pc:not([hidden])')].map(c => c.dataset.id).sort().join(),
         inyectado: !!document.querySelector('#tst-rail img[src="x"]'),
         puntos: document.querySelectorAll('#tst-pts i').length,
@@ -552,7 +554,7 @@ const U = BASE + '/index.html';
       };
     }, [brz, ch]);
     out.push('\nPortada: lo más vendido primero y reseñas en carrusel'
-      + `\n  el brazalete más vendido abre su nivel: ${r.brz === brz ? 'sí ✓' : 'NO ✗ (' + r.brz + ')'}`
+      + `\n  brazaletes: la Avengers abre y le sigue el de más unidades libres: ${r.brz === 'pulsera-avengers,' + brz ? 'sí ✓' : 'NO ✗ (' + r.brz + ')'}`
       + `\n  el charm con más unidades libres encabeza «Favoritos»: ${r.top === ch ? 'sí ✓' : 'NO ✗ (' + r.top + ')'}`
       + `\n  y es el que se ve primero en el catálogo con ese filtro: ${r.aLaVista === ch ? 'sí ✓' : 'NO ✗ (' + r.aLaVista + ')'}`
       + `\n  favoritos = los charms con 3 o más, por unidades y, en empate, el que más vendió (deadpool antes que iron-man): ${r.favs.join(',') === 'wolverine,deadpool,iron-man,stitch,atrapasuenos-azul' ? 'sí ✓' : 'NO ✗ (' + r.favs.join(',') + ')'}`
@@ -563,18 +565,13 @@ const U = BASE + '/index.html';
       + `\n  la portada no se ensancha (${r.ancho}px): ${r.ancho <= 390 ? 'sí ✓' : 'NO ✗'}`
       + `\n  botón flotante de WhatsApp: uno, abajo a la derecha sobre la barra, con evento Contact: ${r.wa === 'ok' ? 'sí ✓' : 'NO ✗ (' + r.wa + ')'}`
       + `\n  el menú ☰ trae Contacto con el WhatsApp y el correo: ${/301 899 0672/.test(r.contacto) && /zephoracharms@gmail\.com/.test(r.contacto) ? 'sí ✓' : 'NO ✗ (' + r.contacto.trim() + ')'}`
-      + `\n  brazaletes: solo el primer nivel a la vista y «${r.verMas}»: ${r.nivelesVisibles === 1 && /Ver más brazaletes · \d+ modelos/.test(r.verMas) ? 'sí ✓' : 'NO ✗ (' + r.nivelesVisibles + ' niveles)'}`
+      + `\n  brazaletes: un solo nivel, a la vista, y sin «Ver más»: ${r.nivelesVisibles === 1 && r.verMasOculto ? 'sí ✓' : 'NO ✗ (' + r.nivelesVisibles + ' niveles)'}`
       + `\n  el filtro «Favoritos» muestra los favoritos rehechos con el inventario: ${r.favVis === [...r.favs].sort().join() ? 'sí ✓' : 'NO ✗ (' + r.favVis + ')'}`);
-    const niveles = () => q.evaluate(() => [...document.querySelectorAll('#brazaletes .tier')].filter(t => t.offsetParent !== null).length);
-    const total = await q.evaluate(() => document.querySelectorAll('#brazaletes .tier').length);
     await q.evaluate(() => document.querySelector('#b-filters [data-cf="corazon"]').click());
-    const conFiltro = await niveles();
+    const soloCorazon = await q.evaluate(() => [...document.querySelectorAll('#brazaletes .pc')].filter(p => !p.hidden).every(p => p.dataset.cg === 'corazon'));
     await q.evaluate(() => document.querySelector('#b-filters [data-cf="todos"]').click());
-    const sinFiltro = await niveles();
-    await q.click('#b-mas');
-    const abiertos = await niveles();
-    out.push(`  un subfiltro muestra todos los niveles que lo cumplen (${conFiltro}) y «Todos» vuelve a uno (${sinFiltro}): ${conFiltro > 1 && sinFiltro === 1 ? 'sí ✓' : 'NO ✗'}`
-      + `\n  «Ver más brazaletes» despliega los ${total} niveles (${abiertos}): ${abiertos === total ? 'sí ✓' : 'NO ✗'}`);
+    const todas = await q.evaluate(() => [...document.querySelectorAll('#brazaletes .pc')].filter(p => !p.hidden).length);
+    out.push(`  el subfiltro «Cierre corazón» deja solo esos y «Todos» vuelve a los ${todas}: ${soloCorazon && todas === 24 ? 'sí ✓' : 'NO ✗'}`);
     /* Lo que vio el propietario: abrir «Ver todos», buscar un favorito y no
        encontrarlo. Ahora la tarjeta aparece en la cuadrícula y el contador
        dice lo que se ve. */

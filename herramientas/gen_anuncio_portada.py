@@ -45,7 +45,7 @@ RAIZ = gc.RAIZ
 PAGINAS = [
     # Opción A de la Sesión 5: «Avengers v1», la publicación original.
     dict(clave='avengers',
-         franja='Colección Avengers · −10 % de Navidad',
+         franja='Colección Avengers · Lleva 4, paga 3',
          foto='assets/llegada/avengers-v1.webp', foto_w=896, foto_h=470,
          foto_alt='Pulsera Avengers con los charms Iron Man, Capitán América, Wolverine y Deadpool',
          h1='Llegó la colección de los <i>Avengers</i>',
@@ -58,7 +58,7 @@ PAGINAS = [
     # Sin atajo: con 8 de la foto, «los 9 de la foto» es un pedido de otro
     # tamaño, y uno de 4 a dedo no es lo que muestra la foto.
     dict(clave='avengers-marmol',
-         franja='Colección Avengers · −10 % de Navidad',
+         franja='Colección Avengers · Lleva 4, paga 3',
          foto='assets/llegada/avengers-marmol.webp', foto_w=1080, foto_h=655,
          foto_alt='Pulsera Avengers con los charms Guantelete del Infinito, Deadpool, Mjolnir, Iron Man, Spider-Man, Capitán América, Escudo del Capitán América y Hulk',
          h1='Llegó la colección de los <i>Avengers</i>',
@@ -92,7 +92,7 @@ PAGINAS = [
     # mismo mármol): pulsera Spider-Man y charms con 7 o más. La Clásica va
     # de segunda pulsera para muñeca grande (tallas 20 y 21).
     dict(clave='heroes-marmol',
-         franja='Colección Marvel · −10 % de Navidad',
+         franja='Colección Marvel · Lleva 4, paga 3',
          foto='assets/llegada/heroes-marmol.webp', foto_w=1080, foto_h=655,
          foto_alt='Pulsera Spider-Man con los charms Guantelete del Infinito, Wolverine, Escudo del Capitán América, Black Panther, Casco Iron Man, Miles Morales, Hulk y Viuda Negra',
          h1='Tus héroes, <i>en tu muñeca</i>',
@@ -116,7 +116,7 @@ ESTILO = '''<meta name="robots" content="noindex,follow">
 .ap-hero img{display:block;width:100%;height:auto;object-fit:cover}
 /* En computador la foto (896 px de ancho) no se estira: va centrada sobre el fondo oscuro. */
 @media(min-width:700px){.ap-hero img{max-width:760px;margin:0 auto}.ap-txt h1{font-size:30px}}
-/* Sin precio tachado en esta página: solo el de hoy con su −10 %. */
+/* Sin precio tachado en esta página: solo el precio de hoy. */
 main .pr-lista{display:none}
 /* Las joyas de la foto, más bajas: que la primera fila entre entera. */
 #ap-foto{padding-top:10px}

@@ -31,7 +31,7 @@ const DATA={"charms": [{"id": "mickey-mouse", "n": "Mickey Mouse", "p": 105000},
 
    Tras este bloque, en toda la página `x.p` es lo que se cobra HOY y
    `x.lista` el precio de lista; `x.off` es el % (0 sin oferta). */
-const OFERTA={nombre:"Navidad",hasta:"2026-12-31",charms:10,brazaletes:0};
+const OFERTA=null;
 const OFERTA_FIN=OFERTA?Date.parse(OFERTA.hasta+'T23:59:59-05:00'):0;
 const ofertaVigente=()=>!!OFERTA&&Date.now()<=OFERTA_FIN;
 (function(){
@@ -3120,9 +3120,11 @@ if(catBtn&&catMenu){
  * netlify/functions/mas-vendidos —las mismas ventas de la página «Más
  * vendidos» y las mismas unidades libres que disponibilidad.mjs—.
  *
- *  · Brazaletes: lo más vendido primero, dentro de cada nivel de precio
- *    (pedido del propietario, 2026-10-02). Los niveles se quedan —el de
- *    $78.000 va primero y es donde están hoy los que más se venden—.
+ *  · Brazaletes: la Pulsera Avengers primero y después las de MÁS UNIDADES
+ *    LIBRES (pedido del propietario, 2027-01-01; antes, lo más vendido dentro
+ *    de cada nivel de precio). `disponibles` solo trae las de 3 o más: las
+ *    demás empatan en 0 y quedan en el orden de la página, que ya viene por
+ *    unidades.
  *  · «Los charms favoritos»: los charms con MÁS UNIDADES LIBRES (pedido del
  *    propietario, 2026-10-18; antes eran los más vendidos). Solo con 3 o más,
  *    que es lo que el servidor manda en `disponibles`: así nunca se destaca
@@ -3149,7 +3151,11 @@ function ordenarPorVentas(d){
      donde estaba; si ya lo había deslizado, se respeta. */
   const rieles=[...document.querySelectorAll('#brazaletes .rail')];
   const antes=rieles.map(r=>r.scrollLeft);
-  if(Object.keys(u).length) rieles.forEach(reordenar);
+  const pesoB=el=>el.dataset.id==='pulsera-avengers'?1e6:(libres[el.dataset.id]||0);
+  if(Object.keys(libres).length) rieles.forEach(cont=>{
+    const cs=[...cont.children].filter(el=>el.matches('.pc'));
+    cs.map((el,i)=>[el,i]).sort((a,b)=>pesoB(b[0])-pesoB(a[0])||a[1]-b[1]).forEach(([el])=>cont.appendChild(el));
+  });
   rieles.forEach((r,i)=>{ if(antes[i]<40) r.scrollLeft=antes[i]; });
 
   const top=$('#rail-top'), resto=$('#resto-grid');
